@@ -123,6 +123,7 @@ class ResolvedMcoImageOriginal {
   final File file;
   final String relativePath;
   final McoImageOriginalFormat format;
+  final ui.Size naturalSize;
   final LottieComposition? lottieComposition;
   final bool isAnimatedRaster;
 
@@ -130,9 +131,18 @@ class ResolvedMcoImageOriginal {
     required this.file,
     required this.relativePath,
     required this.format,
+    required this.naturalSize,
     this.lottieComposition,
     this.isAnimatedRaster = false,
   });
+
+  ui.Size displaySizeAtScale(double scale, {double? maxSize}) {
+    var size = ui.Size(naturalSize.width * scale, naturalSize.height * scale);
+    if (maxSize != null && size.longestSide > maxSize) {
+      size *= maxSize / size.longestSide;
+    }
+    return size;
+  }
 
   bool get isLottie =>
       format == McoImageOriginalFormat.lottieJson ||
@@ -290,16 +300,25 @@ class McoImagePackOriginals {
           file: file,
           relativePath: relativePath,
           format: format,
+          naturalSize: ui.Size(
+            composition.bounds.width.toDouble(),
+            composition.bounds.height.toDouble(),
+          ),
           lottieComposition: composition,
         );
       }
 
       final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
       var isAnimatedRaster = false;
+      late ui.Size naturalSize;
       try {
         final descriptor = await ui.ImageDescriptor.encoded(buffer);
         try {
           if (descriptor.width <= 0 || descriptor.height <= 0) return null;
+          naturalSize = ui.Size(
+            descriptor.width.toDouble(),
+            descriptor.height.toDouble(),
+          );
         } finally {
           descriptor.dispose();
         }
@@ -320,6 +339,7 @@ class McoImagePackOriginals {
         file: file,
         relativePath: relativePath,
         format: format,
+        naturalSize: naturalSize,
         isAnimatedRaster: isAnimatedRaster,
       );
     } catch (_) {

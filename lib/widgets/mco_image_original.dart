@@ -17,13 +17,9 @@ import 'mco_image_message.dart';
 /// (Lottie/webp/png/gif/jpg) from an installed *.mcoimg.pack when the
 /// payload identity hash matches a pack item. Falls back to rendering the
 /// received LoRa version when the image is unknown or the original file is
-/// missing. While the original lookup is pending, the widget reserves the same
-/// box that a found original would use. If no original exists, it falls back to
-/// the normal full-size MCOimg render instead of keeping the replacement scale.
-/// Keeping found originals stable is important for reverse chat lists: if an
-/// async original image load changes an old message height below the viewport,
-/// Flutter may repeatedly correct the scroll offset while the user scrolls
-/// back to newer messages.
+/// missing. Found originals use their natural dimensions multiplied by the
+/// replacement scale; Lottie also applies its dedicated size percentage. If
+/// no original exists, the normal full-size MCOimg render is used.
 class MCOImageOriginalOrFallback extends StatefulWidget {
   final String text;
   final MCOImage image;
@@ -189,9 +185,6 @@ class _MCOImageOriginalOrFallbackState
     final longestSide = widget.image.width > widget.image.height
         ? widget.image.width
         : widget.image.height;
-    final lottieMaxSize = widget.maxSize <= 20
-        ? widget.maxSize
-        : 20 + (widget.maxSize - 20) * ((lottieScalePercent - 10) / 90);
     final displayScale = widget.forceLora || widget.expandOriginalToMaxSize
         ? widget.maxSize / longestSide
         : (imageScale > widget.maxSize / longestSide
@@ -225,15 +218,18 @@ class _MCOImageOriginalOrFallbackState
               : replacementSizedFallback();
         }
 
-        final resolvedDisplayScale = resolved.isLottie
-            ? lottieMaxSize / longestSide
-            : displayScale;
-        final resolvedDisplayWidth = widget.image.width * resolvedDisplayScale;
-        final resolvedDisplayHeight =
-            widget.image.height * resolvedDisplayScale;
+        final resolvedDisplaySize = resolved.isLottie
+            ? resolved.displaySizeAtScale(
+                imageScale * lottieScalePercent / 100,
+                maxSize: widget.expandOriginalToMaxSize ? widget.maxSize : null,
+              )
+            : (widget.expandOriginalToMaxSize
+                  ? resolved.displaySizeAtScale(
+                      widget.maxSize / resolved.naturalSize.longestSide,
+                    )
+                  : resolved.displaySizeAtScale(imageScale));
 
-        // Nearest-neighbor keeps hard pixel edges when the stable chat box
-        // scales a small pack original up to the LoRa message size.
+        // Nearest-neighbor preserves hard pixel edges when scaling originals.
         final filterQuality = settings.mcoImageScaleNearestNeighbor
             ? FilterQuality.none
             : FilterQuality.medium;
@@ -282,8 +278,8 @@ class _MCOImageOriginalOrFallbackState
         }
 
         return SizedBox(
-          width: resolvedDisplayWidth,
-          height: resolvedDisplayHeight,
+          width: resolvedDisplaySize.width,
+          height: resolvedDisplaySize.height,
           child: imageWidget,
         );
       },

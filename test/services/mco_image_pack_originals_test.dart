@@ -1,7 +1,38 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/services/mco_image_pack_originals.dart';
 
 void main() {
+  group('MCOimg pack original display sizing', () {
+    test('scales from natural dimensions instead of MCOimg dimensions', () {
+      final original = ResolvedMcoImageOriginal(
+        file: File('replacement.png'),
+        relativePath: 'pack/replacement.png',
+        format: McoImageOriginalFormat.png,
+        naturalSize: const ui.Size(128, 64),
+      );
+
+      expect(original.displaySizeAtScale(1), const ui.Size(128, 64));
+      expect(original.displaySizeAtScale(2), const ui.Size(256, 128));
+    });
+
+    test('caps a constrained preview without changing its aspect ratio', () {
+      final original = ResolvedMcoImageOriginal(
+        file: File('animation.lottie'),
+        relativePath: 'pack/animation.lottie',
+        format: McoImageOriginalFormat.lottie,
+        naturalSize: const ui.Size(512, 256),
+      );
+
+      expect(
+        original.displaySizeAtScale(2, maxSize: 200),
+        const ui.Size(200, 100),
+      );
+    });
+  });
+
   group('MCOimg pack original formats', () {
     test('recognizes the compound Lottie suffix explicitly', () {
       expect(
