@@ -100,6 +100,7 @@ import '../widgets/channel_sender_name_dialog.dart';
 import '../widgets/channel_sender_name_line.dart';
 import '../widgets/chat_additional_actions_menu.dart';
 import '../widgets/mcoa_chat_bubble_box.dart';
+import '../widgets/conditional_intrinsic_width.dart';
 import '../widgets/composer_text_builder.dart';
 import '../widgets/chat_zoom_wrapper.dart';
 import '../widgets/emoji_picker.dart';
@@ -6869,4 +6870,4 @@ class _ComposerEncoding {
 /// shrinks to its row or, asking for infinite width, blows the bubble up to
 /// its maximum. The intrinsic pass is not worth paying on every bubble.
 Widget _stretchToContentWhen(bool condition, Widget child) =>
-    condition ? IntrinsicWidth(child: child) : child;
+    ConditionalIntrinsicWidth(enabled: condition, child: child);

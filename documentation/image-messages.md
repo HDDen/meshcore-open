@@ -151,6 +151,11 @@ MCOimg raster images use the same compact rectangle painting in chat, the canvas
 
 Legacy MCOimg v1/v2 images remain readable. The canvas editor creates only v3/v4: importing a legacy image preserves its pixels and dimensions but selects v3 and calculates a new encoded result. The original file is not modified.
 
+The channel bubble retains the mounted sticker/original-image subtree when delayed
+sending or propagation retries finish, including failure. Changing intrinsic-width
+sizing must not reload the pack original or restart its animation; the failure surface
+and status remain independent of sticker content.
+
 ### Active outgoing image retries
 
 While AEIC chunks are still monitored for propagation or being retried, the
