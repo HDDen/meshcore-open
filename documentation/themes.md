@@ -74,6 +74,9 @@ Repeater CLI send uses composer send-button colors. Link overrides include under
 unset links use the standard style. Message SNR/RSSI uses its override or quality ramp;
 external signal indicators and failed-message semantic warnings keep their roles.
 
+Unsupported packet/image placeholders inherit the incoming/outgoing message text color;
+inside a quote they inherit its quote-text color.
+
 Hop text is independent of the general badge color. Simplified mentions stay transparent
 and inherit message text; mention background/text overrides affect only bordered mentions.
 Avatars remain independent of Chats colors. Individual channel/group background/foreground

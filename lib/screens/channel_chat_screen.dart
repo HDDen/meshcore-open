@@ -2260,12 +2260,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                             context,
                             unsupportedMcoImageVersion,
                             mcoImageMetadata.currentMaxSupportedVersion,
+                            textColor,
                             textScale,
                           )
                         else if (unknownAppData != null)
                           _buildUnknownAppDataMessage(
                             context,
                             unknownAppData,
+                            textColor,
                             textScale,
                           )
                         else if (gifId != null)
@@ -3004,15 +3006,16 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     BuildContext context,
     int received,
     int current,
+    Color textColor,
     double textScale,
   ) {
     return _buildPlaceholderText(
-      context,
       MCOImageMessage.unsupportedFormatText(
         context,
         receivedVersion: received,
         currentMaxSupportedVersion: current,
       ),
+      textColor,
       textScale,
     );
   }
@@ -3022,25 +3025,26 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   Widget _buildUnknownAppDataMessage(
     BuildContext context,
     UnknownChannelAppData data,
+    Color textColor,
     double textScale,
   ) {
     return _buildPlaceholderText(
-      context,
       unknownAppDataPlaceholderText(context.l10n, data),
+      textColor,
       textScale,
     );
   }
 
   Widget _buildPlaceholderText(
-    BuildContext context,
     String text,
+    Color textColor,
     double textScale,
   ) {
     return Text(
       text,
       style: TextStyle(
         fontSize: 12 * textScale,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
+        color: textColor,
         fontStyle: FontStyle.italic,
       ),
     );
@@ -3264,12 +3268,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         context,
         unsupportedMcoImageVersion,
         mcoImageMetadata.currentMaxSupportedVersion,
+        previewTextColor,
         textScale,
       );
     } else if (unknownAppData != null) {
       contentPreview = _buildUnknownAppDataMessage(
         context,
         unknownAppData,
+        previewTextColor,
         textScale,
       );
     } else {
@@ -4591,10 +4597,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         context,
         unsupportedMcoImageVersion,
         mcoImageMetadata.currentMaxSupportedVersion,
+        previewTextColor,
         textScale,
       );
     } else if (unknownAppData != null) {
-      preview = _buildUnknownAppDataMessage(context, unknownAppData, textScale);
+      preview = _buildUnknownAppDataMessage(context, unknownAppData, previewTextColor, textScale);
     } else {
       preview = Text(
         message.text,

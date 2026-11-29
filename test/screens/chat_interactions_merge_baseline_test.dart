@@ -376,6 +376,58 @@ void main() {
   });
   tearDown(PrefsManager.reset);
 
+  for (final outgoing in [false, true]) {
+    for (final wire in ['mcoapp-unknown:0x0100', 'mcoimg-unsupported:255']) {
+      testWidgets('unsupported channel packet uses message ink ($wire, outgoing=$outgoing)',
+          (tester) async {
+        final node = _PagedNode();
+        final settings = AppSettingsService();
+        final scale = ChatTextScaleService();
+        addTearDown(node.dispose);
+        addTearDown(settings.dispose);
+        addTearDown(scale.dispose);
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 2));
+        });
+        node.setChannelMessagesForTest(_channel.index, [
+          _channelPost('unsupported-theme', wire, 1).copyWith(isOutgoing: outgoing),
+        ]);
+        const incomingInk = Color(0xFF123456);
+        const outgoingInk = Color(0xFF654321);
+        await tester.pumpWidget(MultiProvider(
+          providers: [
+            ChangeNotifierProvider<MeshCoreConnector>.value(value: node),
+            ChangeNotifierProvider<AppSettingsService>.value(value: settings),
+            ChangeNotifierProvider<ChatTextScaleService>.value(value: scale),
+          ],
+          child: MaterialApp(
+            theme: ThemeData.dark().copyWith(extensions: const [
+              McoaThemeStyle(McoaThemeOptions(colors: {
+                'incoming_text': incomingInk,
+                'outgoing_text': outgoingInk,
+                'incoming_background': Color(0xFFE0E0E0),
+                'outgoing_background': Color(0xFFE0E0E0),
+              })),
+            ]),
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ChannelChatScreen(channel: _channel),
+          ),
+        ));
+        await tester.pumpAndSettle();
+        final placeholder = find.byWidgetPredicate((widget) =>
+            widget is Text && widget.style?.fontStyle == FontStyle.italic);
+        expect(placeholder, findsOneWidget);
+        final text = tester.widget<Text>(placeholder);
+        expect(text.style?.color, outgoing ? outgoingInk : incomingInk);
+        expect(text.data, isNot(wire));
+        expect(text.data, contains(wire.startsWith('mcoapp') ? '0x0100' : '255'));
+      });
+    }
+  }
+
   for (final inChannel in [false, true]) {
     final scope = inChannel ? 'channel' : 'contact';
     for (final outgoing in [false, true]) {
