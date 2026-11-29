@@ -1,0 +1,11 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/settings.md",
+      "archive": "documentation/archive/settings-2026-11-26/settings.md",
+      "bytes": 71094,
+      "sha256": "2e9bf89e0318fa5cd6ae27f470dd3fab40cf7b7a4825626a3f066f8d0a49b126"
+    }
+  ]
+}

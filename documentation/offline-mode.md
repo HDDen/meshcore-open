@@ -1,52 +1,86 @@
 # Offline Mode
 
-When no radio is connected, the app keeps showing the last radio you connected to, read-only.
+The default mode shows one saved radio read-only. Startup still opens Scanner; use
+its bottom **Offline** button to enter saved Channels. With no saved radio/data the
+button is disabled. Opening it stops scanning and cancels/disconnects active recovery
+before loading saved data. Startup TCP autoconnect is defined in
+[Startup and navigation](scanner-and-connection.md#startup-and-navigation).
 
 ## What you see
 
-- **Launch.** The app opens the scanner. Its bottom **Offline** button opens the last radio's saved Channels in the upstream read-only mode. The button is disabled until a radio profile has been saved. If `legacyOffline` is unlocked, the same button opens the former saved-history picker instead.
-- **TCP autoconnect at launch.** If the last successfully connected radio used TCP and TCP Autoconnect is enabled, the app attempts that radio's saved host and port while showing the scanner; Channels opens after the TCP handshake. It does not use a subsequently edited, unconnected address. If the connection fails, the saved data stays visible. Web, explicit legacy offline sessions and manual disconnections do not trigger this startup attempt.
-- **Contacts, channels, messages, unread counts and the map** show that radio's saved data. Chats open, scroll, search and jump as usual.
-- **App bar.** The battery and signal indicators are replaced by a **Connect** button (icon only on narrow screens). The subtitle reads "Offline · *radio name*". While the app is connecting, or a dropped link will be retried, a "Reconnecting…" chip shows instead; tapping it opens the same sheet.
-- **Message box.** Each chat replaces the message box with "Connect to a radio to send messages" and a Connect button. Text you typed before the link dropped is kept and comes back when the radio reconnects.
+Contacts, channels, chats, unread state and map use the saved radio's data. Chats can
+scroll, search and jump. The header shows **Offline · radio name** and Connect instead
+of live battery/signal (icon-only on narrow screens). Connecting/recovery shows a
+Reconnecting chip opening the same Connect sheet. A read-only composer offers Connect;
+a draft typed before loss is retained for reconnect.
+
+A completed new connection from Scanner/USB/TCP/review opens Channels as the sole main
+screen. Reconnect from the sheet retains the current screen. Disconnect confirmation
+leaves the saved screen offline; it does not force a return to Scanner. Without saved
+data, Scanner is the fallback. Recovery/cancellation rules live in
+[connections](scanner-and-connection.md#mobile-reconnect-after-background-suspension).
 
 ## Connecting
 
-The Connect button and the overflow menu's **Connect** entry (it replaces **Disconnect** while offline) open a sheet with:
+| Sheet action | Availability/effect |
+|---|---|
+| Reconnect to name | Last BLE/TCP radio with usable saved endpoint/ID, non-Web; direct attempt without Scanner |
+| Choose a radio | Opens Scanner; Web or a supported saved USB transport opens USB instead |
+| Stop reconnecting | Cancels a pending automatic reconnect |
 
-- **Reconnect to *name*.** For a Bluetooth or TCP radio. It connects directly, without the scanner. Not offered on web.
-- **Choose a radio.** Opens the scanner (Bluetooth, USB or TCP). For a USB radio, or on web, it opens the USB screen.
-- **Stop reconnecting.** Shown while an automatic reconnect is pending.
-
-After a connection made from the scanner, USB, TCP or review mode, the app shows Channels as its only screen. Reconnecting from the sheet keeps you on the screen you were on.
-
-**Disconnect** asks for confirmation and then leaves you on the same screen, offline. The app no longer returns to the scanner when a radio disconnects.
+The header/overflow uses Connect only when idle. While connecting, recovering or waiting
+for a retry/cooldown, the menu offers Disconnect so that work can be cancelled. Manual
+attempts remain possible during [TCP cooldown](scanner-and-connection.md#tcp-reconnect-pause).
+USB has no direct reconnect action; choose USB and its port again.
 
 ## What is available offline
 
-Available: reading, scrolling, opening chats, search and jump, copy, message details and paths, path maps, translating a message for reading, notification mode, chat background, text size, channel region labels, contact groups, app settings, message filter settings, themes and language.
+| Available | Unavailable/disabled |
+|---|---|
+| Read, scroll, search/jump, copy, message details/paths and path maps | Sending text/reactions/replies, resend, GIF/image/location/contact sharing and map pins |
+| Reading translation, text size, chat background, notification mode, saved region labels | Add/edit/delete channels, join/leave communities, refresh radio lists |
+| Saved contacts/groups and read-only room chat without login | Contact add/remove/favourite/share/adverts; discovery import/export/delete; forget path and live path trace |
+| App settings, message-filter settings, themes and language | Radio settings/commands, region fetching, repeater/room login, management and telemetry |
+| Locally saved routing overrides for the next send | Clear chat, message/bulk delete, spam/not-spam changes |
 
-Unavailable (shown disabled or hidden):
-
-- Sending: messages, reactions, replies, resend, GIFs, images, location and contact sharing, map pins.
-- Channels: add, edit, delete, join or leave a community, pull to refresh.
-- Contacts: add (clipboard, QR, discovered), remove, favourite, share, adverts, path trace, forget path, discovered-contact import/export and delete.
-- Repeaters and rooms: login, management and telemetry. Tapping a room opens its saved chat without a login, read-only.
-- Region fetching, radio settings and other radio commands in Settings.
-- Changing stored history: clear chat, delete messages, bulk delete, mark spam / not spam.
-
-Routing overrides in the routing sheet can still be chosen offline; they are saved on the phone and used on the next send ("Path saved locally").
+Routing-sheet overrides are saved locally (“Path saved locally”) and used on the next
+send; they do not send a radio command now. Notification taps can open the saved chat.
 
 ## Notes
 
-- Notification taps open the saved chat even while offline.
-- Only one radio is remembered: the last one that completed a connection. Review mode never replaces it, and the remembered radio's data is shown again when a review session ends.
-- Connecting to a different radio replaces the shown data with that radio's.
-- The remembered radio is stored in the app-wide preference `last_radio`.
-- USB radios cannot be reconnected from the sheet; use **Choose a radio**.
+- `last_radio` remembers the last radio that completed connection, not every known node.
+- Review mode does not replace it; ending review restores that radio's saved data.
+- Connecting to another radio changes the displayed scope to that radio.
+- The last-radio record selects storage; it does not import or replace a node key.
+- SQLite stores, themes and additional identities retain their existing ownership.
 
 ## MCOa integration
 
-MCOa keeps its existing SQLite stores, theme settings and additional identities. The last-radio record selects the storage scope to show; it never imports or replaces a node key. Normal offline mode uses the saved list ordering, while the old merged-history picker retains its own alphabetical ordering.
+Normal offline mode uses the saved list ordering. A separately enabled legacy mode
+uses the old picker: combined history first, then individual saved scopes, with its
+own alphabetical ordering. It is disabled by default; public builds cannot unlock it.
+The Scanner Offline button remains available for the normal mode. Legacy-specific
+activation belongs to private-module documentation, not these instructions.
 
-The old Offline button on connection screens is disabled and hidden by default. An independent private-module activation can restore this legacy picker for one saved scope or combined history. The public build cannot unlock it. This does not disable or replace the new default last-radio offline view. A legacy session must be closed before connecting so live frames cannot be stored under its synthetic scope.
+Legacy history permits reading/search/map/gallery/canvas but blocks sending, live
+contact/channel operations, repeater/room login, wardrive, discovery and trace. Close
+a legacy session before BLE/USB/TCP connection so live frames cannot enter its synthetic
+scope. It does not replace the default last-radio mode.
+
+## Sources and verification
+
+[Offline button](../lib/widgets/offline_history_button.dart),
+[Connect sheet](../lib/widgets/connect_sheet.dart),
+[last-radio storage](../lib/storage/last_radio_store.dart),
+[offline guard](../lib/helpers/offline_mode_helper.dart),
+[composer](../lib/widgets/offline_composer_bar.dart).
+For behavior changes the owner can run:
+
+```powershell
+flutter test test/screens/offline_mode_test.dart test/helpers/startup_tcp_autoconnect_test.dart test/helpers/connection_menu_state_test.dart
+```
+
+On-device checks cover saved-data/no-data startup, cancellation during TCP recovery,
+draft preservation and choosing another radio. Synthetic tests do not establish native
+background reliability. Documentation edits need no Flutter tests or generation.
+Original descriptions are in the [archive](archive/connections-offline-2026-11-26/README.md).

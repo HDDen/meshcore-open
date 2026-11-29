@@ -2,6 +2,10 @@
 
 MeshCore Open is an open-source Flutter client for MeshCore LoRa mesh networking devices. These guides describe current user-facing features and their requirements. Reviewed against app `9.5.0+18` on October 11, 2026. Hardware behavior still depends on platform, radio, and firmware.
 
+For development tasks, use the [source/documentation task map](../CLAUDE.md)
+and [development workflow](development-workflow.md). Read only the relevant guide
+section; historical reports are not required startup reading.
+
 ## Start here
 
 1. Use compatible MeshCore companion firmware and [connect a radio](scanner-and-connection.md).
@@ -15,14 +19,19 @@ For the optional Linux development environment and profiling tools, see
 ## Table of Contents
 
 1. [Scanner & Connection](scanner-and-connection.md) - BLE scanning, USB serial, and TCP connection with automatic reconnect
+   - [Offline mode](offline-mode.md) — сохранённая нода, Connect, доступные действия и прежний режим истории.
    - [Диагностика фонового режима iOS](ios-background-diagnostics.md) — счётчики кадров, снимки аудио и сбор журнала.
    - [Энергосбережение встроенного удержания iOS](ios-immortalizer-power.md) — экспериментальные настройки, проверки и сборка.
 2. [Navigation](navigation.md) - App flow, device screen, and quick-switch navigation
 3. [Contacts](contacts.md) - Contact management, groups, discovery, nearby-node scan, discovered-contact import/export, and sharing
 4. [Chat & Messaging](chat-and-messaging.md) - Direct messages, location sharing, message status, reactions, and retries
 5. [Channels](channels.md) - Broadcast channels, communities, channel chat, and auto-resend
+   - [Фильтр сообщений](message-filter.md) — правила, обучение, скрытые сообщения и прежний блокировщик.
 6. [Map & Location](map-and-location.md) - Node map, shared pins, path tracing, line-of-sight, and offline caching
+   - [Трассировка пути](path-tracing.md) — построение маршрута, ограничения хешей, последний результат и анимация.
 7. [Settings](settings.md) - Device settings, app settings, radio configuration, and exports
+   - [Резервное копирование и восстановление](backup-and-restore.md) — импорт по разделам, пароли, форматы и ограничения.
+   - [Дополнительные ключи и отправители](additional-identities.md) — хранилище, история и выбор идентичности.
    - [Quick actions](quick-actions.md) - Header widgets and visible-only live radio readings.
 8. [Notifications](notifications.md) - System notifications, replies from watches and Android Auto, unread badges, and notification preferences
 9. [Repeater Management](repeater-management.md) - Repeater hub, status, CLI, telemetry, and neighbors
@@ -36,6 +45,8 @@ For the optional Linux development environment and profiling tools, see
 17. [Review Mode](review-mode.md) - Simulated radio and reviewer instructions for Google Play and App Store review
 18. [Network Map](network-map.md) - Online repeater map, adding and managing repeaters from it, opt-in uploads, and hiding a repeater
 19. [Энергосбережение](power-saving.md) — профили, радиостатистика, интервалы батареи и GPS ноды
+   - [Учёт фоновой работы](background-activity.md) — границы незавершённых операций и CPU-политика.
+   - [Проверка энергосбережения](power-saving-validation.md) — команды владельцу и сценарии на устройстве.
 20. [Диагностический CPU-off на Android](android-cpu-wake-lock-experiment.md) — параметр сборки `MCO_DIAGNOSTIC_CPU_OFF` (по умолчанию `false`), команды сборки и проверки
 21. [Хранилище истории](message-history-storage.md) — WAL/FULL, создание новой SQLite-базы и режим освобождения страниц
 22. [MCOtxt для браузера](mcotxt-js.md) — автономный ES6-кодек, размеры текста и демо с метаданными

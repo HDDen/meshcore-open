@@ -1,0 +1,17 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/channels.md",
+      "archive": "documentation/archive/channels-filtering-2026-11-26/channels.md",
+      "bytes": 33520,
+      "sha256": "26e831f622ca3e71b4e2abc77ce44346d72b21749d0f07d37f68fad2a43954fa"
+    },
+    {
+      "source": "documentation/regions.md",
+      "archive": "documentation/archive/channels-filtering-2026-11-26/regions.md",
+      "bytes": 9877,
+      "sha256": "4998a06b1d9f1c2b7b1c660d1e9dcf98977c32766bcd047070ddb524b69ff37c"
+    }
+  ]
+}

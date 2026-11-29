@@ -1,5 +1,10 @@
 # How to contribute to Meshcore Open
 
+For owner-authorized local fork work, [AGENTS.md](AGENTS.md) defines the agent
+workflow: the owner runs validation, generators and builds and makes commits.
+The commands below are contributor/owner responsibilities, not instructions for
+an agent to execute them. Consult this guide when preparing branch/PR work.
+
 Before submitting any pull requests (PR), please review the following information.
 
 Unsolicited PRs without previous discussion or open issues may be

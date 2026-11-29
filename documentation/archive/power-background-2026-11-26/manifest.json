@@ -1,0 +1,17 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/power-saving.md",
+      "archive": "documentation/archive/power-background-2026-11-26/power-saving.md",
+      "bytes": 52268,
+      "sha256": "935a7d9c3fe474b8ef5bf1e00cd857b164c5d7638ee73219db8f4a47d92b236e"
+    },
+    {
+      "source": "documentation/background-activity.md",
+      "archive": "documentation/archive/power-background-2026-11-26/background-activity.md",
+      "bytes": 113866,
+      "sha256": "7ff41ea9e113a75d5a0b7edc46c430700210cb9311359ff8abe9c8cac576f8b0"
+    }
+  ]
+}

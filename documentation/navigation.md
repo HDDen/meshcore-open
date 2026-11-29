@@ -5,11 +5,16 @@
 The app follows this general flow:
 
 ```
-Launch → Scanner Screen → [Connect via BLE/USB/TCP] → Channels Screen
-Launch (a radio connected before) → Channels Screen (offline until connected)
+Launch → Scanner Screen
+  ├─ [BLE/USB/TCP connection succeeds] → Channels Screen
+  ├─ [Offline, saved data available] → Saved Channels (read-only)
+  └─ [Eligible saved TCP + Autoconnect] → Connect saved endpoint → Channels on success
 ```
 
 After connecting, the three main screens (Contacts, Channels, Map) are accessible via a persistent bottom navigation bar called the **QuickSwitchBar**.
+Startup autoconnect and cancellation conditions are defined in
+[Connections](scanner-and-connection.md#startup-and-navigation); saved-data entry and
+read-only behavior are defined in [Offline mode](offline-mode.md).
 
 ## Quick Switch Bar
 
@@ -58,7 +63,9 @@ remain outside the scrolling area.
 ## Full Navigation Graph
 
 ```
-ScannerScreen (root when no radio is remembered; otherwise pushed from the connect sheet)
+ScannerScreen (normal startup root; also available through Choose a radio)
+  ├─ [Offline, saved data] → saved ChannelsScreen (read-only)
+  ├─ [eligible startup TCP autoconnect] → ChannelsScreen on success
   ├─ [BLE connect] → ChannelsScreen as the only route
   ├─ [TCP icon button] → push → TcpScreen
   │     └─ [TCP connected] → ChannelsScreen as the only route

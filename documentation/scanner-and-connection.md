@@ -1,262 +1,233 @@
 # Scanner & Connection
 
-## Mobile reconnect after background suspension
+## Startup and navigation
 
-On Android and iOS, returning to the app immediately retries a lost BLE or TCP connection instead of waiting for the scheduled backoff. A pending timer is accelerated without adding a second attempt, and an active connection attempt is not duplicated. On iOS, a connection attempt whose readiness wait has exceeded 20 seconds is cancelled and retried. Failed attempts continue through the normal reconnect backoff. Already connected CoreBluetooth peripherals resume service discovery without waiting for a new connection event. Manual disconnects and offline history do not trigger this recovery.
+The app starts on Scanner (unsupported web browsers see Chrome Required). Opening
+saved history is an explicit **Offline** action; it does not replace startup scanning.
+Offline data, the Connect sheet and legacy history are described in [Offline mode](offline-mode.md).
 
-The Contacts, Channels and Map header menus show **Disconnect** while connecting, recovering, waiting for an automatic retry (including the TCP cooldown), or restarting a transport. Confirming it manually disconnects and cancels automatic recovery. Only an idle disconnected/scanning session offers **Connect**.
+After the first frame, startup attempts the **last successfully connected TCP radio**
+if TCP Autoconnect is enabled and its saved endpoint is valid. It uses that radio's
+host/port, not a subsequently edited but unconnected address. Web, review mode,
+explicit legacy-offline sessions, manual cancellation, an existing attempt/retry
+and the TCP cooldown suppress this startup attempt. Failure does not discard saved data.
+The TCP screen's own autoconnect is separate but obeys the same suppression policy.
 
-## TCP reconnect pause
-
-After five consecutive TCP attempts that end before initial synchronization completes, or five unexpected disconnects within one minute, automatic TCP connection attempts pause for 30 seconds. The initial sync includes contacts, channels and queued messages; receiving SELF_INFO alone does not reset this counter. Completing sync resets the incomplete-attempt counter, while rapid disconnects are still counted over the rolling minute.
-
-The pause is shared by startup, background recovery and the TCP screen. Reopening that screen or resuming the app cannot bypass it. During the pause you can edit the address and connect manually, including to another node. Manual attempts do not extend or cancel the current pause. Automatic recovery may resume after the pause unless you manually disconnected or cancelled recovery. Failure counters are separate for different endpoints; changing an address does not bypass an already active pause. These counters are held only in memory and do not affect BLE or USB.
+A successful scanner/USB/TCP/review connection opens Channels as the only main screen.
+Reconnect from the Connect sheet retains the current screen. Manual disconnect or
+loss of a saved radio normally leaves its data visible read-only; it does not force
+a return to Scanner. Without saved data, Scanner remains the fallback.
 
 ## BLE Scanner (Home Screen)
 
-The scanner is shown on launch when no radio has been remembered. Otherwise the app opens Channels with the last radio's saved data; see [offline mode](offline-mode.md).
+Scanner has USB/TCP transport buttons, a Bluetooth warning, device list, Scan toggle
+and bottom Offline button. TCP is unavailable on Web; USB is supported on Android,
+Windows/Linux/macOS and Chrome Web. Bluetooth-off disables scanning; Android can offer
+Enable Bluetooth. Empty-state text distinguishes searching from idle.
 
-### How to Access
+The status strip distinguishes disconnected (grey), scanning (blue), connecting or
+disconnecting (orange), and connected (green). A device tile shows name (Unknown Device
+fallback), ID, RSSI and Connect; tapping the row also connects. Android commonly shows
+a BLE MAC, while iOS/macOS use a system UUID.
 
-- Opens automatically when the app starts
-- Returns here after a manual disconnect or a non-recoverable USB/TCP connection loss
-- Accessible by navigating back from a connected session
+| RSSI | Color |
+|---|---|
+| At least −60 dBm | Green |
+| −70 to −60 dBm | Light green |
+| −80 to −70 dBm | Amber |
+| −90 to −80 dBm | Orange |
+| Below −90 dBm | Red |
 
-### What the User Sees
+The last two tiers share an icon shape. Discovery filters the advertised Nordic UART
+service, allowing nonstandard device names; stock name prefixes are not the only
+criterion. Android uses low-latency scanning; scans normally stop after 10 s.
+iOS/macOS wait for adapter initialization; turning Bluetooth off stops scanning.
 
-**App Bar**: Centered title "Scanner".
-
-**Bluetooth-Off Warning Banner** (conditional): Appears when the Bluetooth adapter is off, showing a `bluetooth_disabled` icon, a warning message, and on Android, an "Enable Bluetooth" button.
-
-**Status Bar**: A full-width colored strip reflecting the current connection state:
-
-| State | Text | Color |
-|---|---|---|
-| Disconnected | "Not connected" | Grey |
-| Scanning | "Scanning..." | Blue |
-| Connecting | "Connecting..." | Orange |
-| Connected | "Connected to \<device name\>" | Green |
-| Disconnecting | "Disconnecting..." | Orange |
-
-The TCP cleanup applies to Android, iOS, Windows, Linux and macOS; the shared BLE cleanup applies wherever the BLE backend is supported. For BLE/TCP, a stalled subscription cancellation, BLE platform reply or model release is limited to three seconds per cleanup step; several stalled steps can add up. The app records the failed stage in the debug log and continues disconnecting. TCP socket shutdown also has a three-second limit and force-closes the old socket on exit. A manual disconnect does not enable automatic reconnect. Native USB close and offline review-storage cleanup keep their existing completion rules.
-
-**Device List**: When no devices are found, shows a large Bluetooth icon with a prompt. The prompt text is dynamic: "Searching for devices..." while actively scanning, or "Tap Scan to search" when idle. When devices are found, shows a scrollable list of `DeviceTile` widgets.
-
-**App Bar Actions**: Icon buttons in the top-right corner of the app bar:
-- **USB** icon button - Opens USB connection screen (Android, Windows, Linux, macOS, Chrome web only)
-- **TCP/IP** icon button - Stops BLE discovery before opening the TCP connection screen (all non-web platforms). Opening the saved TCP transport follows the same rule; the app waits for any BLE scan startup to finish before stopping it.
-
-**Bottom actions**:
-- **Offline** - Opens saved history without connecting to a radio
-- **BLE Scan** - Toggles BLE scanning on/off; shows a spinner when scanning. **Disabled** (greyed out, not tappable) when Bluetooth is off
-
-The upstream node-purchase banner is disabled in this fork. Its retained DNS
-configuration code does not perform banner-related network requests, read or
-write its cache, or schedule refresh timers while disabled. There is no setting
-to enable it; a DNS record or previously cached configuration cannot turn it on.
-
-### Device Tile
-
-Each discovered device is displayed as a list tile showing:
-- **Signal strength icon** (color-coded by RSSI):
-  - Green: >= -60 dBm (excellent)
-  - Light green: -60 to -70 dBm (good)
-  - Amber: -70 to -80 dBm (fair)
-  - Orange: -80 to -90 dBm (weak)
-  - Red: < -90 dBm (poor)
-- **RSSI value** in dBm (e.g., "-72 dBm")
-- **Device name** (falls back to "Unknown Device")
-- **Device ID** (BLE MAC address on Android; a system-assigned UUID on iOS/macOS)
-- **Connect button** (the entire tile row is also tappable — both trigger connection)
-
-Note: The weak (-80 to -90 dBm) and poor (< -90 dBm) tiers share the same icon shape and are only differentiated by color (orange vs. red).
-
-### How Scanning Works
-
-- Filters for devices advertising the Nordic UART Service UUID (so community forks with non-standard names are still found). Known name prefixes used by stock firmware builds for reference: `MeshCore-`, `Whisper-`, `WisCore-`, `Seeed`, `Lilygo`, `HT-`, `LowMesh_MC_`, `NRF52`
-- Uses low-latency scan mode on Android
-- Scans for 10 seconds then auto-stops
-- On iOS/macOS, waits for BLE adapter initialization before starting
-- If Bluetooth is turned off during a scan, scanning stops immediately
+Opening TCP, including the saved transport, waits for any scan startup and stops BLE
+scanning first. The upstream purchase banner is disabled: no related DNS/cache work,
+refresh timer or user setting enables it, even with old cached configuration.
 
 ### Connecting to a Device
 
-Tap a device tile or its Connect button:
-1. The connector stops scanning and transitions to "connecting"
-2. Connects to the device with a 15-second timeout (6 seconds on Linux)
-3. Requests MTU 185 bytes for optimal throughput
-4. Discovers BLE services and locates the Nordic UART Service
-5. Subscribes to TX notifications for receiving data
-6. On success, automatically navigates to the Channels screen
-7. On failure, shows a red error snackbar
+Tap a device, stop scanning, connect (15-s timeout, 6 s on Linux), request MTU 185
+where supported, discover Nordic UART services and subscribe to TX notifications.
+Successful connection opens Channels; errors show a snackbar. Message/device sync
+continues through the existing connector flow; a received SELF_INFO alone is not
+proof that the entire initial sync has completed.
 
 ### Offline History
 
-The default offline mode opens the last remembered radio automatically and offers a Connect sheet. The old Offline source picker on BLE, USB and TCP screens is hidden and disabled by default. The private module can unlock it with its independent legacy-offline activation phrase. Once unlocked, it offers:
-
-- **Shared mode** first: combines saved contacts, channels and messages from every known node scope.
-- One entry for each previously connected node: opens only that node's locally stored history and UI state.
-
-Offline history is read-only with respect to the radio. Chats, message search, the map, the MCOimg gallery and canvas remain available, but message sending, contact/channel changes, repeater or room login, wardrive, discovery, tracing and live device settings are blocked. The chat composer is disabled. Starting BLE, USB or TCP while offline history is open is rejected until the user leaves that mode.
-
-### Connection Loss and Recovery
-
-- A recoverable BLE loss keeps the current screen open and shows a red reconnecting snackbar. Pending messages remain queued while the connector retries indefinitely; after a successful handshake they resume naturally and a green reconnected snackbar is shown.
-- Manual disconnect stays on the current screen with saved radio data, read-only. The Connect action can reconnect or choose another radio.
-- При потере USB-соединения текущий экран остаётся открыт для чтения. BLE и ранее установленный TCP поддерживают автоматическое восстановление; особенности TCP описаны в разделе [Automatic Reconnect](#automatic-reconnect).
-- On Android, the foreground-service notification reflects connected/reconnecting state. The service retains the main Flutter engine; it does not contain a second BLE connector.
-
----
+The bottom button opens the saved last-radio view by default. A separately enabled
+legacy picker can choose a saved scope or merged history. Availability, read-only
+limits and leaving legacy sessions are defined only in [Offline mode](offline-mode.md).
 
 ## USB Connection
 
-### How to Access
+Open USB from Scanner. Port tiles show friendly name and, when different, raw port
+name. Tap to connect; success opens Channels, failure refreshes ports and reports
+platform-specific causes such as permissions, missing/busy ports, detachment or timeout.
+Desktop discovery polls every 2 s while idle; mobile uses manual Scan. Polling pauses
+while connecting/connected. BLE/TCP switchers replace the transport page, so Back
+returns to Scanner rather than walking through transport pages.
 
-From the Scanner screen, tap the **USB** icon button in the app bar.
-
-### What the User Sees
-
-- A colored status bar at the top (same color scheme as BLE scanner)
-- A list of detected USB serial ports, each showing:
-  - Friendly display name
-  - Raw port name (subtitle, only shown when it differs from the display name)
-  - Chevron trailing icon (the entire tile is tappable to connect)
-- Transport switcher buttons (outlined, not FABs) to switch to BLE or TCP (these use `pushReplacement`, so back navigation returns to Scanner, not between USB/TCP)
-- A legacy **Offline** history picker, visible only after its private-module activation
-
-### Key Interactions
-
-- On desktop (Windows, Linux, macOS): ports are polled every 2 seconds for hot-plug detection (polling pauses while connecting/connected)
-- On mobile: tap the "Scan" FAB to manually refresh
-- Tap a port tile to connect
-- On successful connection, navigates to Channels screen
-- On connection failure, the port list automatically refreshes
-- Platform-specific error messages for common USB failures (permission denied, device missing, device detached, device busy, driver missing, port invalid, timeout, and more)
+USB loss does not automatically reconnect; saved data remains available for reading.
+Choose a radio/USB to connect again. The legacy history action is available only when
+that separate mode is enabled.
 
 ### Linux USB backend
 
-Desktop USB uses the vendored `third_party/flserial` package. On Linux its
-reader waits for the Dart callback before delivering bytes received immediately
-after opening a port. FIFO mutexes are initialized before the reader starts.
-The existing handshake and close/reconnect ordering are unchanged.
+Desktop uses vendored `third_party/flserial`. Linux initializes FIFO mutexes before
+starting its reader and waits for the Dart callback before delivering immediate
+post-open bytes. Linux/macOS native reads wait up to 10 ms in select; short RX bursts
+may accumulate until that deadline before queued TX/close is checked. Scheduler latency
+also applies. Windows retains its native timeout; handshake/close ordering is unchanged.
 
-The Linux/macOS native reader uses a 10 ms read timeout so an idle open port
-can sleep in select instead of continuously polling. Short RX bursts may be
-collected until that deadline, and queued TX/close is checked afterwards;
-actual latency also depends on the host scheduler. Windows keeps its existing
-native timeout. This change requires rebuilding the native library. It adds
-no radio polling or new application HTTP requests. Native CPU savings and
-USB-radio behavior must be checked on the target platform; Flutter tests with
-fake USB transports do not measure them.
-
-After updating from a build that used the Git dependency, developers must run
-`flutter pub get` and rebuild the Linux app. A Dart hot reload does not replace
-the native library. The GLIBC baud-symbol compatibility patch applies to x86-64;
-other architectures retain their previous libc bindings. See
-[vendored backend notes](../third_party/flserial/PATCHES.md) for the native test.
-
----
+Native changes require dependency resolution and a rebuild, not hot reload. The GLIBC
+baud-symbol patch is x86-64 only; other architectures keep their libc bindings. See
+[backend patches](../third_party/flserial/PATCHES.md) for the native test. Fake transports
+do not measure USB behavior or native CPU savings; no extra radio polling/HTTP is implied.
 
 ## TCP Connection
 
+Open TCP/IP from Scanner (non-Web). Enter host and port **1–65535**; invalid input,
+timeout and connection failure show error snackbars. Connect shows progress; the status
+strip identifies the actual endpoint. Fields/bookmarks retain endpoint information;
+a later edit is not evidence of a successful connection to that address.
+
 ### Переход после автоматического восстановления
 
-Если исходная попытка не удалась, TCP-экран продолжает отслеживать состояние
-соединения. Успешная последующая попытка, в том числе через встроенный Tailscale,
-переводит на экран каналов после получения `SELF_INFO`. Возвращаться стрелкой
-«Назад» и подключаться вручную повторно не требуется.
-
-Открытый сокет без завершённого handshake ещё не запускает переход. Если поверх
-TCP-экрана открыто другое окно, переход откладывается до возврата на TCP-экран.
-Повторные уведомления и завершение подготовки предыдущего сокета не создают
-дубликат перехода и не закрывают новую сессию. Закладка сохраняет адрес реально
-подключённого endpoint, а не изменённый текст поля ввода.
-
-Проверки владельца:
-
-```powershell
-flutter test test/screens/tcp_flow_test.dart test/screens/tcp_reconnect_navigation_test.dart --reporter expanded
-flutter analyze
-```
-
-На устройстве дополнительно проверить несколько неудачных попыток Tailscale с
-последующим восстановлением доступности ноды. UI-тесты используют синтетический
-коннектор и не подтверждают работу реальной сети Tailscale.
-
-### Встроенный Tailscale и переход на BLE
-
-В сборке со встроенным Tailscale успешное подключение к ноде по BLE отключает
-неиспользуемую сеть Tailscale, сохраняя авторизацию. Работающий Tailscale-прокси
-сохраняет сеть даже без подключённых клиентов. Обычный LAN-прокси и BLE-раздача
-сами по себе не требуют Tailscale. Если при BLE-подключении выключить
-Tailscale-раздачу или TCP-раздачу прокси, сеть тоже остановится.
-
-Для следующего Tailscale-подключения можно снова запустить сеть с сохранённым
-аккаунтом; повторный вход нужен только при истечении или отзыве авторизации.
-Простое открытие TCP-настроек и автоматическое восстановление действующего
-Tailscale-подключения этим правилом не отключаются.
-
-### How to Access
-
-From the Scanner screen, tap the **TCP/IP** icon button in the app bar.
-
-### What the User Sees
-
-- A colored status bar at the top
-- **Host address** text field
-- **Port number** text field
-- **Connect** button
-- Transport switcher buttons (outlined, not FABs) to switch to USB or BLE
-- A legacy **Offline** history picker, visible only after its private-module activation
-
-### Key Interactions
-
-- Last-used host and port are pre-populated from saved settings
-- Tap Connect to validate inputs and connect
-  - Host must not be empty
-  - Port must be a number between 1 and 65535
-  - Validation errors are shown as red snackbars
-- The Connect button shows a spinner and "Connecting..." label while in progress
-- The status bar shows the specific host:port being connected to (e.g., "Connecting to 192.168.1.1:5000")
-- On success, navigates to Channels screen and saves the host/port to settings
-- On connection, the status bar shows the active TCP endpoint (e.g., "Connected to 192.168.1.1:5000")
-- Error messages for timeout, unsupported platform, and connection failures
+The TCP screen observes later successful attempts after an initial failure, including
+Tailscale recovery. It navigates once the handshake reaches SELF_INFO, not merely when
+a socket opens. If another route covers it, navigation waits until TCP is visible.
+Repeated notifications/old preparation cannot duplicate navigation or close a newer
+session. The saved bookmark uses the actual connected endpoint, not changed field text.
+Full contacts/channel/message sync remains a separate milestone for failure accounting.
 
 ### Automatic Reconnect
 
-- При обрыве ранее установленного TCP без ручного отключения приложение автоматически восстанавливает тот же host и port, используя общий с BLE backoff. Первые шесть пауз — 1/2/4/8/16/30 секунд; затем исходный предел — 30 секунд. Параметр энергосбережения **«Пауза переподключений в фоне»** позволяет увеличить поздние паузы только при неактивном приложении; возврат в приложение пересчитывает ожидание по обычному расписанию. Фоновая служба сохраняет прежние правила работы во время повторов. Подробности — [переподключения в фоне](power-saving.md#переподключения-в-фоне).
-- Only a link that completed its handshake is reconnected; a first connection to a wrong address is not retried. A manual disconnect, or connecting over BLE or USB, cancels it.
-- The socket uses TCP keepalive (probes after 30 seconds of silence, every 10 seconds, 3 tries), so a dead link is noticed in about a minute instead of the system default of hours.
-- USB is not reconnected automatically: losing a USB link usually means the cable was unplugged.
+Unexpected loss of a previously handshaken TCP link retries the **same endpoint**;
+a first dial to a wrong address is not automatically repeated. BLE and TCP share the
+normal 1/2/4/8/16/30-s early backoff. Later background delays can increase by the selected
+[power-saving policy](power-saving.md#переподключения-в-фоне). Manual disconnect/cancel
+or switching to BLE/USB cancels recovery.
 
+TCP keepalive uses 30 s idle, 10-s probe intervals and 3 probes: a dead link is usually
+noticed around a minute, subject to platform execution/network behavior. USB has no
+automatic reconnect. Recoverable BLE loss keeps the current screen and pending sends;
+a successful handshake resumes queued work, with reconnecting/reconnected feedback.
+Android's foreground service reflects this state and retains the main Flutter engine;
+it does not create a second BLE connector.
+
+## TCP reconnect pause
+
+[Cooldown](../lib/helpers/tcp_reconnect_pause.dart) pauses **automatic TCP attempts for
+30 s** after either five consecutive attempts ending before full initial sync or five
+unexpected losses within a rolling minute. Contacts, channels and queued-message sync
+must finish: SELF_INFO alone does not clear incomplete-attempt history. Full sync clears
+that consecutive counter, while rapid losses still count within the minute.
+
+Startup, recovery and reopening TCP share the pause. Resuming the app cannot bypass it.
+Manual attempts, including another endpoint, remain available and neither clear nor
+extend an active pause. Changing endpoints resets failure accumulation but not an active
+cooldown. After expiry, automation can resume unless explicitly cancelled. Counters are
+process-local and do not affect BLE/USB.
+
+## Mobile reconnect after background suspension
+
+On Android/iOS, returning to the app accelerates a pending BLE/TCP recovery timer without
+creating a second attempt. An active attempt is not duplicated; iOS cancels/retries a
+readiness wait older than 20 s. Already-connected CoreBluetooth peripherals can resume
+service discovery without another connection event. Subsequent failures use normal
+backoff. Manual disconnect, explicit offline viewing and TCP cooldown remain respected.
+
+The Contacts/Channels/Map menus show **Disconnect** during connect, recovery, scheduled
+retry (including cooldown) and transport restart. Confirming it cancels automatic recovery.
+Only idle disconnected/scanning sessions offer Connect; this is based on work state,
+not merely whether a socket is currently open.
+
+## Disconnect and cleanup
+
+BLE/TCP cleanup limits stalled subscription cancellation, BLE platform replies and
+model release to **3 s per step**; several stalled steps can add up. Failed stages are
+logged and cleanup continues. TCP socket shutdown also has a 3-s limit and force-closes
+the old socket on exit. This does not enable recovery after manual disconnect.
+Native USB close and offline review-storage cleanup retain their own completion rules.
+Actual outstanding operations remain subject to [background-work tracking](background-activity.md).
+
+## Platform-specific background behavior
+
+### Встроенный Tailscale и переход на BLE
+
+Successful BLE connection stops unused embedded Tailscale while preserving authorization.
+A running Tailscale proxy keeps the network even without clients; LAN proxy/BLE sharing
+do not require it. Switching off Tailscale/TCP sharing while BLE is connected also stops
+that network. Opening TCP settings or recovering an existing Tailscale link does not
+trigger this stop. Later Tailscale use reuses the account unless authorization expired
+or was revoked. Private proxy internals belong to private-module documentation.
+
+Changing TX Power, radio parameters or path-hash size through companion proxy does not
+require disconnecting its clients. A settings verification uses the existing connection.
 
 ### Интерфейс iOS во время фоновой работы
 
-При выключении встроенного удержания в фоне аудио прекращается сразу, а ранее включённая защита UI/GPU сохраняется до полной активации приложения и сцены. Это не позволяет открывать подготовку текста во время ещё не завершённого native-перехода.
+When background retention is disabled, audio stops immediately but existing UI/GPU
+protection remains until both app and scene fully activate. Compatibility protection
+pauses UI updates while preserving screen/draft; Dart/transport/timers run only while
+iOS allows execution. Full activation removes the app's GPU prohibition and requests
+a fresh frame. Without compatibility or with `MCO_IOS_RENDER_GUARD=false`, the extra
+native GPU guard is not enabled. A queued recheck accounts for Flutter's own foreground
+handler; it cannot stop an already-running GPU command or repair corrupted glyphs.
 
-При активной защите совместимости iOS native-состояние приложения и оконной сцены приостанавливает обновление интерфейса, сохраняя экран и введённый текст. Дополнительно запрещаются GPU-вызовы соответствующего Flutter engine; обработка Dart, таймеров и транспорта продолжается, пока iOS разрешает процессу работать. После полной активации снимается собственный GPU-запрет и запрашивается кадр с актуальными данными. Без активной совместимости либо при сборке с `MCO_IOS_RENDER_GUARD=false` дополнительный native-запрет не включается.
+The built-in TCP background backend uses ImmortalizerJailed. Its overlay is blue for
+manual permission and red for prohibition; after 5 s without dragging it folds into
+an edge handle. Tap/drag restores it; position/collapse survive foreground return and
+hiding cancels its one-shot UI timer. Manual Off persists across restart. Silent audio
+starts only in the background, not for Control Center alone, and stops on return.
+BLE/USB alone do not qualify as TCP retention. An old injected backend prevents a second
+built-in backend; it should not also be injected into an IPA already containing it.
 
-Встроенный режим фонового TCP использует отдельный native backend ImmortalizerJailed. При разрешённом TCP-сценарии кнопка с песочными часами доступна поверх приложения: синяя означает ручное разрешение, красная — запрет. Через 5 секунд без перетаскивания она уменьшается и сворачивается в полупрозрачную ручку у края экрана; нажатие или перетаскивание ручки возвращает кнопку. Позиция и свёрнутое состояние сохраняются после возврата из фона. При скрытии кнопки её однократный UI-таймер отменяется. Ручной запрет сохраняется после перезапуска до включения кнопкой. Само неслышное аудио работает только после ухода приложения в фон и освобождается при возврате; открытие Control Center само по себе его не запускает. BLE/USB-подключение не является TCP-причиной. Готовность к переходу в фон и фактическое воспроизведение различаются: в native console `iOSExecution` возможны `armed=1`, `audio=0` при открытом приложении. В IPA со встроенным backend не нужно дополнительно внедрять прежнюю dylib; обнаружение старой инъекции блокирует второй backend. Работа private API и отсутствие дефекта символов требуют проверки на устройстве; подтверждённой экономии батареи пока нет.
+Diagnostics distinguish readiness from audio activity (`armed=1, audio=0` can be normal
+in foreground). `iOSRendering` keeps `gate=uiPipeline`; `nativeGpuGuard`/`gpuDisabled`
+report availability/state. Full return normally has `gpuDisabled=false`; an unavailable
+engine can report `nativeGpuGuard=false, gpuDisabled=null`. Use an iOS rebuild and
+on-device verification for render changes; record transition logs and whether navigation
+or refresh changes a glyph defect. Private-API behavior and battery savings are not
+established by synthetic tests.
 
-В журнале `iOSRendering` сохраняется `gate=uiPipeline`; новые поля `nativeGpuGuard` и `gpuDisabled` показывают доступность дополнительной защиты и состояние GPU в момент записи. При полном возврате обычное значение — `gpuDisabled=false`; если engine ещё недоступен, возможны `nativeGpuGuard=false, gpuDisabled=null`. Отдельный повтор проверки в очереди main thread учитывает собственный foreground-обработчик Flutter; он не гарантирует остановку уже выполняющейся GPU-команды или восстановление повреждённых символов. Для применения требуется пересобрать iOS-приложение, результат обхода ожидает проверки на устройстве. При повторении дефекта сохраните эти строки вокруг перехода в фон/возврата и отметьте, сохраняется ли проблема после навигации и обновления данных.
-
-Для исследования расхода iOS добавлены событийные снимки `iOSExecutionStats`
-и сводки `iOSFrameStats`. Копирование журнала приложения запрашивает свежий
-снимок без запуска аудио или изменения удержания. Поля, единицы измерения и
-порядок сбора описаны в [диагностике фонового режима](ios-background-diagnostics.md).
+See [iOS power options](ios-immortalizer-power.md) for scenario eligibility and
+[background diagnostics](ios-background-diagnostics.md) for `iOSExecutionStats`,
+`iOSFrameStats`, units and collection. Copying app logs requests a snapshot without
+starting audio or changing retention.
 
 ### Experimental iOS background TCP receiver
 
-The iOS research branch adds a separate native background receiver. With **Keep TCP-connection alive in background** enabled, the TCP screen accepts a Wi-Fi SSID and saves it with the endpoint and its bookmark. It first tries to read the current SSID; if none is available, a manual connection can ask for it. After a successful foreground connection it saves an `NEAppPushManager` configuration for that SSID and endpoint. Connection diagnostics use the `iOS TCP` log tag.
+This is a separate research receiver, not the UI-retention backend. With background
+TCP enabled, the TCP screen stores SSID with endpoint/bookmark, tries the current SSID
+and can ask on manual dial if unavailable. After a successful foreground connection it
+saves `NEAppPushManager` configuration; diagnostics use `iOS TCP`. Background TCP defaults
+on (also Android), preserving an explicitly saved Off value.
 
-Background TCP now defaults to enabled, including on Android; a previously saved disabled setting stays disabled. The iOS receiver opens its own connection and can fetch pending messages and show notifications. It does not keep the Flutter interface running or save the fetched messages into the app history. Successful configuration does not prove that the receiver is active or that background delivery works on a particular iPhone.
+The receiver opens its own connection, can drain pending messages and notify, but does
+not keep Flutter UI running or save fetched messages to app history. With phantom-channel
+suppression it checks the slot: empty name plus all-zero key suppresses notification;
+lookup timeout allows notification. Configuration success does not prove activation or
+delivery on an iPhone. Foreground sharing, history reconciliation and disabling an already
+saved receiver still need work/device verification. Check signing, entitlements and target
+on a Mac for the build profile; normal BLE proxy peripheral background mode is retained.
 
-With **Suppress phantom channels** enabled, the receiver checks the channel slot
-with the radio before posting its notification. It suppresses slots with an
-empty name and an all-zero key. If the slot lookup times out, notification
-delivery continues.
+## Sources and verification
 
-This feature remains experimental. The merge preserves the earlier research implementation; reliable sharing of the node with the foreground connection, history reconciliation, and disabling an already saved receiver require further work or device verification. Validate the iOS signing/entitlements and the deployment target for the chosen build profile on a Mac before relying on it. The normal BLE peripheral mode for the companion proxy remains in the app's background-mode configuration.
+Start with [startup](../lib/helpers/startup_tcp_autoconnect.dart),
+[cooldown](../lib/helpers/tcp_reconnect_pause.dart),
+[menu state](../lib/helpers/connection_menu_state.dart),
+[Connect sheet](../lib/widgets/connect_sheet.dart), connector transport managers and
+[offline behavior](offline-mode.md). For changed behavior the owner selects tests, e.g.:
 
+```powershell
+flutter test test/helpers/startup_tcp_autoconnect_test.dart test/helpers/tcp_reconnect_pause_test.dart test/helpers/connection_menu_state_test.dart
+flutter test test/screens/tcp_flow_test.dart test/screens/tcp_reconnect_navigation_test.dart test/screens/usb_flow_test.dart
+```
 
-Companion-proxy radio settings: changing TX Power, radio parameters or path-hash size does not require disconnecting clients. The proxy server invalidates cached configuration after accepted commands and obtains current values over its existing node connection when clients verify settings. A CLI power read and the settings dialog should therefore agree. This correction must be installed on the proxy server; existing licences do not need reissuing.
+For native USB changes the owner also runs `flutter pub get` and rebuilds the target;
+see backend/platform guides. No generation or Flutter tests are needed for editing this
+text. Original descriptions are in the [archive](archive/connections-offline-2026-11-26/README.md).

@@ -87,7 +87,9 @@ See [channels](channels.md), [routing paths](routing-paths.md), and [protocol me
 
 ## Per-channel message display filter (MCOa)
 
-Tap the funnel between the sending region and unread count in a channel header.
+Tap the funnel beside the sending region, or the first chat-menu item **Region filter**.
+The sending-region text stays on one line, followed by spacing and the clickable filter;
+there is no unread-count label. The line can scroll horizontally for long names.
 The dialog **Show messages from regions** starts with **No region**, then
 **Unknown regions**, followed by known region names. Every switch starts on.
 Save applies the switches; Cancel leaves the filter unchanged.
@@ -98,7 +100,8 @@ Unknown regions includes unresolved region codes and older messages without
 region metadata. Disabled names no longer in the region list remain in the
 dialog so they can be re-enabled.
 
-An outlined funnel means unrestricted display. A filled funnel shows the first
+An outlined funnel with **No filter** means unrestricted display; this label truncates
+with an ellipsis if needed. A filled funnel shows the first
 allowed category and `+n` for the others; **None** means every listed category
 is disabled. This filters incoming, outgoing and shared-history rows in that
 channel's transcript. It does not delete messages, change spam verdicts, mark
@@ -113,4 +116,7 @@ preferences backend. The channel-settings backup includes this option in
 the destination channel and preserves an existing destination choice, including
 an explicit empty denylist. Official MeshCore format omits the option.
 
-В шапке канала назначенный регион и фильтр регионов отображаются в одну строку без переноса и многоточия. Счётчик непрочитанных из этой строки убран. Очень длинную строку можно прокрутить горизонтально.
+В шапке канала имя назначенного региона и подпись активного фильтра отображаются
+в одну строку без переноса и многоточия; длинную строку можно прокрутить горизонтально.
+При отсутствии ограничений подпись «Без фильтра» занимает оставшееся место и при
+необходимости сокращается многоточием. Счётчик непрочитанных из этой строки убран.

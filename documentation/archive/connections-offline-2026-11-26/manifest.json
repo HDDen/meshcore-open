@@ -1,0 +1,23 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/scanner-and-connection.md",
+      "archive": "documentation/archive/connections-offline-2026-11-26/scanner-and-connection.md",
+      "bytes": 24089,
+      "sha256": "2474cbeabca4653303547de9a282de5fc3398c53f574a3aa7b7ce770a560dd47"
+    },
+    {
+      "source": "documentation/offline-mode.md",
+      "archive": "documentation/archive/connections-offline-2026-11-26/offline-mode.md",
+      "bytes": 4633,
+      "sha256": "95993a9d6ee2dbb998377cbc1a287055f7d8dee1751c545f128765001826fcc8"
+    },
+    {
+      "source": "documentation/troubleshooting.md",
+      "archive": "documentation/archive/connections-offline-2026-11-26/troubleshooting.md",
+      "bytes": 3090,
+      "sha256": "f181ac3ec19380f7137310c8a7a942dc07cc81f0a647546c3e22b4f1ef99a627"
+    }
+  ]
+}

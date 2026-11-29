@@ -1,0 +1,17 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/design.md",
+      "archive": "documentation/archive/design-themes-2026-11-26/design.md",
+      "bytes": 24865,
+      "sha256": "b1d9b77a6fe5d0787068c81ee56b42b392adc223aae16c7d601cd590b739ef1d"
+    },
+    {
+      "source": "documentation/themes.md",
+      "archive": "documentation/archive/design-themes-2026-11-26/themes.md",
+      "bytes": 16038,
+      "sha256": "7653a9e58cde6b63fde743154ea26207a86b4212c48d90940eb4a4fa988852f1"
+    }
+  ]
+}

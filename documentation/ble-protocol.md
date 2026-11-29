@@ -61,13 +61,12 @@ enum MeshCoreConnectionState {
    direct and room messages. Direct and room messages are retained until the
    contact list is available.
 
-## Auto-Reconnect (BLE Only)
+## Auto-Reconnect
 
-On unexpected disconnection, auto-reconnect with exponential backoff:
-- Delays: 1s, 2s, 4s, 8s, 16s, 30s, 30s...
-- Resets on successful connection
-- Disabled for manual disconnects
-- Not available for USB or TCP
+BLE and TCP use the shared reconnect scheduler; manual cancellation disables
+recovery. TCP also has a cooldown for unstable sessions. USB requires an explicit
+reconnect. See [connection/recovery behavior](scanner-and-connection.md) and
+[power-saving intervals](power-saving.md) rather than duplicating policy here.
 
 ## Protocol Constants
 

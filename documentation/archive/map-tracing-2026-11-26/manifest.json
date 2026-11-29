@@ -1,0 +1,11 @@
+{
+  "snapshot_date": "2026-11-26",
+  "files": [
+    {
+      "source": "documentation/map-and-location.md",
+      "archive": "documentation/archive/map-tracing-2026-11-26/map-and-location.md",
+      "bytes": 26265,
+      "sha256": "c5b93bdd25c3bebd6cdcf67175eda3572fad57b61fa032872255268f0d01c1ba"
+    }
+  ]
+}
