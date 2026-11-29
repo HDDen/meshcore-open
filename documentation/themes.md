@@ -80,6 +80,11 @@ Avatars remain independent of Chats colors. Individual channel/group background/
 wins over its corresponding theme slot, then ordinary fallback. Individual foreground
 covers title/preview/service, not the independent index/unread slots.
 
+Explicitly resetting an individual channel card background/text color to the theme is
+remembered across refresh/restart and renamed-channel inheritance. An older color from
+another radio or former name does not override this reset. Transparent color remains
+an explicit color choice, separate from using the theme.
+
 ### Search fields
 
 Preview Channels shows the real shared search field; Contacts uses its contact variant.

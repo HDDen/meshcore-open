@@ -15,8 +15,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 // a value set on the node wins from then on. A clearing by names reaches
 // every setting of a scope.
 
-const _nodeA = '7020f1bd19aabbccddeeff00112233445566778899aabbccddeeff0011223344';
-const _nodeB = 'afdad95d3a00112233445566778899aabbccddeeff00112233445566778899aa';
+const _nodeA =
+    '750e0ae079527cb99acaef913ba09db67c657b74c570f34c9e1be88b728c5a9f';
+const _nodeB =
+    'c27347f7c181f10fe5db856aa59f6fab678137bb618b0eb39670b8a46caf03ea';
 
 Uint8List _psk(int fill) =>
     Uint8List.fromList(List<int>.generate(16, (i) => (fill + i) & 0xFF));
@@ -42,52 +44,135 @@ void main() {
     PrefsManager.reset();
   });
 
-  test('U08b baseline: inherited URL true cannot override a saved false after rename', () async {
-    final a = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
-    final b = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
-    a.replaceChannels([_channel(1, 'Горы')]);
-    b.replaceChannels([_channel(5, 'Горы')]);
-    await a.saveUrlImagesEnabled(1, true);
+  test(
+    'U08b baseline: inherited URL true cannot override a saved false after rename',
+    () async {
+      final a = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
+      final b = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
+      a.replaceChannels([_channel(1, 'Горы')]);
+      b.replaceChannels([_channel(5, 'Горы')]);
+      await a.saveUrlImagesEnabled(1, true);
 
-    final bKey = b.channelStorageKey(b.keyForUrlImages, 5)!;
-    expect(PrefsManager.instance.containsKey(bKey), isFalse);
-    expect(await b.loadUrlImagesEnabled(5), isTrue);
-    await b.saveUrlImagesEnabled(5, false);
-    expect(PrefsManager.instance.getBool(bKey), isFalse);
-    expect(await a.loadUrlImagesEnabled(1), isTrue);
+      final bKey = b.channelStorageKey(b.keyForUrlImages, 5)!;
+      expect(PrefsManager.instance.containsKey(bKey), isFalse);
+      expect(await b.loadUrlImagesEnabled(5), isTrue);
+      await b.saveUrlImagesEnabled(5, false);
+      expect(PrefsManager.instance.getBool(bKey), isFalse);
+      expect(await a.loadUrlImagesEnabled(1), isTrue);
 
-    await ChannelIdentities.instance.link(
-      ChannelIdentity(_id(1), 'Горы'),
-      ChannelIdentity(_id(1), 'Горы-2026'),
+      await ChannelIdentities.instance.link(
+        ChannelIdentity(_id(1), 'Горы'),
+        ChannelIdentity(_id(1), 'Горы-2026'),
+      );
+      b.replaceChannels([_channel(5, 'Горы-2026')]);
+      expect(await b.loadUrlImagesEnabled(5), isFalse);
+
+      // Recreate the identity cache and store, with the channel in another slot.
+      // A physical slot number must not become the setting's identity.
+      ChannelIdentities.instance.resetForTesting();
+      await ChannelIdentities.instance.load();
+      final reopened = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
+      reopened.replaceChannels([_channel(7, 'Горы-2026')]);
+      expect(await reopened.loadUrlImagesEnabled(7), isFalse);
+      expect(await a.loadUrlImagesEnabled(1), isTrue);
+    },
+  );
+
+  test(
+    'U08b baseline: URL choice never leaks into an unrelated channel name',
+    () async {
+      final settings = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
+      settings.replaceChannels([_channel(1, 'Горы')]);
+      await settings.saveUrlImagesEnabled(1, true);
+      final originalKey = settings.channelStorageKey(
+        settings.keyForUrlImages,
+        1,
+      )!;
+      settings.replaceChannels([_channel(1, 'Море', fill: 2)]);
+      final otherKey = settings.channelStorageKey(settings.keyForUrlImages, 1)!;
+      expect(otherKey, isNot(originalKey));
+      expect(PrefsManager.instance.containsKey(otherKey), isFalse);
+      // Do not freeze the planned unset return value (false -> null); freeze
+      // that reading an unrelated empty choice never persists an explicit off.
+      await settings.loadUrlImagesEnabled(1);
+      expect(PrefsManager.instance.containsKey(otherKey), isFalse);
+      expect(PrefsManager.instance.getBool(originalKey), isTrue);
+    },
+  );
+
+  for (final foreground in [false, true]) {
+    test(
+      'explicit theme color survives inherited colors and reopen (text=$foreground)',
+      () async {
+        final a = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
+        final b = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
+        a.replaceChannels([_channel(1, 'Color')]);
+        b.replaceChannels([_channel(5, 'Color')]);
+        Future<void> save(ChannelSettingsStore store, int index, int? color) =>
+            foreground
+            ? store.saveWidgetTextColor(index, color)
+            : store.saveWidgetColor(index, color);
+        Future<int?> load(ChannelSettingsStore store, int index) => foreground
+            ? store.loadWidgetTextColor(index)
+            : store.loadWidgetColor(index);
+        const oldColor = 0xff112233;
+        const newColor = 0xffabcdef;
+        await save(a, 1, oldColor);
+        expect(await load(b, 5), oldColor);
+        await save(b, 5, newColor);
+        b.replaceChannels([_channel(5, 'Color')]);
+        expect(await load(b, 5), newColor);
+        await save(b, 5, null);
+        expect(await load(b, 5), isNull);
+        final reopened = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
+        reopened.replaceChannels([_channel(7, 'Color')]);
+        expect(await load(reopened, 7), isNull);
+        expect(await load(a, 1), oldColor);
+        // Explicit transparency remains distinct from resetting to the theme.
+        await save(reopened, 7, 0);
+        expect(await load(reopened, 7), 0);
+        await save(reopened, 7, newColor);
+        expect(await load(reopened, 7), newColor);
+        await save(reopened, 7, null);
+        final prefix = foreground
+            ? reopened.keyForWidgetTextColor
+            : reopened.keyForWidgetColor;
+        final key = reopened.channelStorageKey(prefix, 7)!;
+        await reopened.clearSettingsForNames(['Color']);
+        expect(PrefsManager.instance.containsKey('${key}_use_theme'), isFalse);
+        expect(await load(reopened, 7), oldColor);
+      },
     );
-    b.replaceChannels([_channel(5, 'Горы-2026')]);
-    expect(await b.loadUrlImagesEnabled(5), isFalse);
 
-    // Recreate the identity cache and store, with the channel in another slot.
-    // A physical slot number must not become the setting's identity.
-    ChannelIdentities.instance.resetForTesting();
-    await ChannelIdentities.instance.load();
-    final reopened = ChannelSettingsStore()..setPublicKeyHex = _nodeB;
-    reopened.replaceChannels([_channel(7, 'Горы-2026')]);
-    expect(await reopened.loadUrlImagesEnabled(7), isFalse);
-    expect(await a.loadUrlImagesEnabled(1), isTrue);
-  });
-
-  test('U08b baseline: URL choice never leaks into an unrelated channel name', () async {
-    final settings = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
-    settings.replaceChannels([_channel(1, 'Горы')]);
-    await settings.saveUrlImagesEnabled(1, true);
-    final originalKey = settings.channelStorageKey(settings.keyForUrlImages, 1)!;
-    settings.replaceChannels([_channel(1, 'Море', fill: 2)]);
-    final otherKey = settings.channelStorageKey(settings.keyForUrlImages, 1)!;
-    expect(otherKey, isNot(originalKey));
-    expect(PrefsManager.instance.containsKey(otherKey), isFalse);
-    // Do not freeze the planned unset return value (false -> null); freeze
-    // that reading an unrelated empty choice never persists an explicit off.
-    await settings.loadUrlImagesEnabled(1);
-    expect(PrefsManager.instance.containsKey(otherKey), isFalse);
-    expect(PrefsManager.instance.getBool(originalKey), isTrue);
-  });
+    test(
+      'theme color reset survives rename and identity reload (text=$foreground)',
+      () async {
+        final store = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
+        store.replaceChannels([_channel(1, 'Old color')]);
+        if (foreground) {
+          await store.saveWidgetTextColor(1, 0xff123456);
+          await store.saveWidgetTextColor(1, null);
+        } else {
+          await store.saveWidgetColor(1, 0xff123456);
+          await store.saveWidgetColor(1, null);
+        }
+        await ChannelIdentities.instance.link(
+          ChannelIdentity(_id(1), 'Old color'),
+          ChannelIdentity(_id(1), 'New color'),
+        );
+        ChannelIdentities.instance.resetForTesting();
+        await ChannelIdentities.instance.load();
+        final reopened = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
+        reopened.replaceChannels([_channel(7, 'New color')]);
+        expect(
+          await (foreground
+              ? reopened.loadWidgetTextColor(7)
+              : reopened.loadWidgetColor(7)),
+          isNull,
+        );
+      },
+    );
+  }
 
   test('a node without a setting takes the one another node keeps', () async {
     final a = ChannelSettingsStore()..setPublicKeyHex = _nodeA;
@@ -166,8 +251,9 @@ void main() {
 
     await (ChannelSettingsStore()..setPublicKeyHex = _nodeA)
         .clearSettingsForNames(['Горы']);
-    await (ChannelRegionStore()..setPublicKeyHex = _nodeA)
-        .clearRegionsForNames(['Горы']);
+    await (ChannelRegionStore()..setPublicKeyHex = _nodeA).clearRegionsForNames(
+      ['Горы'],
+    );
 
     expect(await a.loadSmazEnabled(1), isFalse);
     expect(await a.loadUrlImagesEnabled(1), isFalse);

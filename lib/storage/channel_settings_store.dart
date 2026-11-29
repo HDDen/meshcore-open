@@ -44,10 +44,12 @@ class ChannelSettingsStore with ChannelNameKeyedStore {
     required T? Function(String key) read,
     required Future<bool> Function(String key, T value) write,
     List<String> additionalLegacyKeys = const [],
+    bool Function(String key)? isExplicitlyCleared,
   }) async {
     if (publicKeyHex.isEmpty) return null;
     final nameKey = channelStorageKey(nameKeyPrefix, channelIndex);
     if (nameKey == null) return null;
+    if (isExplicitlyCleared?.call(nameKey) ?? false) return null;
     final current = read(nameKey);
     if (current != null) return current;
     if (allowsLegacyIndexMigration) {
@@ -75,6 +77,7 @@ class ChannelSettingsStore with ChannelNameKeyedStore {
       scope: publicKeyHex,
       channelIndex: channelIndex,
     )) {
+      if (isExplicitlyCleared?.call(key) ?? false) return null;
       final inherited = read(key);
       if (inherited != null) return inherited;
     }
@@ -334,35 +337,53 @@ class ChannelSettingsStore with ChannelNameKeyedStore {
         write: PrefsManager.instance.setString,
       );
 
-  Future<int?> loadWidgetColor(int channelIndex) => _loadValue<int>(
-    nameKeyPrefix: keyForWidgetColor,
-    channelIndex: channelIndex,
+  // Keep an integer at the ordinary key so alias/foreign-scope discovery and
+  // older readers retain their storage shape. The separate flag distinguishes
+  // an explicit theme default from an absent/inherited choice and transparent 0.
+  String _colorResetKey(String key) => '${key}_use_theme';
+
+  bool _colorWasReset(String key) =>
+      PrefsManager.instance.containsKey(key) &&
+      PrefsManager.instance.getBool(_colorResetKey(key)) == true;
+
+  Future<int?> _loadWidgetColor(String prefix, int index) => _loadValue<int>(
+    nameKeyPrefix: prefix,
+    channelIndex: index,
     read: PrefsManager.instance.getInt,
     write: PrefsManager.instance.setInt,
+    isExplicitlyCleared: _colorWasReset,
   );
+
+  Future<void> _saveWidgetColor(String prefix, int index, int? color) async {
+    if (publicKeyHex.isEmpty) {
+      appLogger.warn('Public key hex is not set. Cannot save channel setting.');
+      return;
+    }
+    final key = channelStorageKey(prefix, index);
+    if (key == null) {
+      appLogger.warn('Channel name is not registered. Cannot save setting.');
+      return;
+    }
+    final prefs = PrefsManager.instance;
+    await prefs.setInt(key, color ?? 0);
+    if (color == null) {
+      await prefs.setBool(_colorResetKey(key), true);
+    } else {
+      await prefs.remove(_colorResetKey(key));
+    }
+  }
+
+  Future<int?> loadWidgetColor(int channelIndex) =>
+      _loadWidgetColor(keyForWidgetColor, channelIndex);
 
   Future<void> saveWidgetColor(int channelIndex, int? colorValue) =>
-      _saveValue<int>(
-        nameKeyPrefix: keyForWidgetColor,
-        channelIndex: channelIndex,
-        value: colorValue,
-        write: PrefsManager.instance.setInt,
-      );
+      _saveWidgetColor(keyForWidgetColor, channelIndex, colorValue);
 
-  Future<int?> loadWidgetTextColor(int channelIndex) => _loadValue<int>(
-    nameKeyPrefix: keyForWidgetTextColor,
-    channelIndex: channelIndex,
-    read: PrefsManager.instance.getInt,
-    write: PrefsManager.instance.setInt,
-  );
+  Future<int?> loadWidgetTextColor(int channelIndex) =>
+      _loadWidgetColor(keyForWidgetTextColor, channelIndex);
 
   Future<void> saveWidgetTextColor(int channelIndex, int? colorValue) =>
-      _saveValue<int>(
-        nameKeyPrefix: keyForWidgetTextColor,
-        channelIndex: channelIndex,
-        value: colorValue,
-        write: PrefsManager.instance.setInt,
-      );
+      _saveWidgetColor(keyForWidgetTextColor, channelIndex, colorValue);
 
   Future<void> clearChannelSettings(int channelIndex) async {
     final prefixes = <String>[
@@ -385,9 +406,15 @@ class ChannelSettingsStore with ChannelNameKeyedStore {
     for (final prefix in prefixes) {
       for (final nameKey in channelStorageKeys(prefix, channelIndex)) {
         if (prefs.containsKey(nameKey)) await prefs.remove(nameKey);
+        if (prefs.containsKey(_colorResetKey(nameKey))) {
+          await prefs.remove(_colorResetKey(nameKey));
+        }
       }
       final indexKey = '$prefix$channelIndex';
       if (prefs.containsKey(indexKey)) await prefs.remove(indexKey);
+      if (prefs.containsKey(_colorResetKey(indexKey))) {
+        await prefs.remove(_colorResetKey(indexKey));
+      }
     }
   }
 
@@ -400,6 +427,9 @@ class ChannelSettingsStore with ChannelNameKeyedStore {
       for (final name in names) {
         final key = ChannelNameKeyedStore.nameStorageKey(prefix, name);
         if (prefs.containsKey(key)) await prefs.remove(key);
+        if (prefs.containsKey(_colorResetKey(key))) {
+          await prefs.remove(_colorResetKey(key));
+        }
       }
     }
   }
