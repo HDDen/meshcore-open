@@ -5222,6 +5222,28 @@ class AppLocalizationsSl extends AppLocalizations {
   }
 
   @override
+  String get settings_modSettingsPressureUnits => 'Pressure units';
+
+  @override
+  String get telemetry_pressureUnitHpa => 'hPa';
+
+  @override
+  String get telemetry_pressureUnitMmHg => 'mmHg';
+
+  @override
+  String get telemetry_pressureUnitCombined => 'Combined';
+
+  @override
+  String telemetry_pressureMmHgValue(String mmHg) {
+    return '$mmHg mmHg';
+  }
+
+  @override
+  String telemetry_pressureCombinedValue(String mmHg, String hpa) {
+    return '$mmHg mmHg ($hpa hPa)';
+  }
+
+  @override
   String telemetry_pressureValue(String hpa) {
     return '$hpa hPa';
   }

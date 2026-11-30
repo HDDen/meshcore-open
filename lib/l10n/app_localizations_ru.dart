@@ -5246,6 +5246,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settings_modSettingsPressureUnits => 'Единицы измерения давления';
+
+  @override
+  String get telemetry_pressureUnitHpa => 'гПа';
+
+  @override
+  String get telemetry_pressureUnitMmHg => 'мм рт ст';
+
+  @override
+  String get telemetry_pressureUnitCombined => 'Совмещенные';
+
+  @override
+  String telemetry_pressureMmHgValue(String mmHg) {
+    return '$mmHg мм рт ст';
+  }
+
+  @override
+  String telemetry_pressureCombinedValue(String mmHg, String hpa) {
+    return '$mmHg мм рт ст ($hpa гПа)';
+  }
+
+  @override
   String telemetry_pressureValue(String hpa) {
     return '$hpa гПа';
   }

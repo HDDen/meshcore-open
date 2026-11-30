@@ -192,6 +192,13 @@ temperature/pressure/altitude. The app displays fields that the node sends; it
 does not infer missing pressure from temperature or humidity. Both firmware
 driver support and successful sensor detection are needed.
 
+Pressure display is configured in **Mod Settings → Telemetry → Pressure units**,
+after the Battery section. Choose **hPa** (default), **mmHg**, or **Combined**
+(`750.06 mmHg (1000 hPa)`). The preference applies to node and contact telemetry,
+updates existing readings immediately and survives restart and settings backup.
+Only display is converted (1 mmHg = 133.322387415 Pa); decoded/history values
+remain in hPa. Combined values stay on one line, scaling down to fit narrow rows.
+
 For missing-field reports, enable the app debug log and refresh telemetry.
 Entries tagged `Telemetry` list decoded field names by channel. An incomplete
 parse also reports the reason, channel, numeric LPP type, byte offset within the

@@ -18,6 +18,7 @@ import '../helpers/cayenne_lpp.dart';
 import '../helpers/contact_telemetry_location.dart';
 import '../helpers/telemetry_diagnostics.dart';
 import '../helpers/telemetry_power.dart';
+import '../helpers/telemetry_pressure.dart';
 import '../helpers/request_sent_tags.dart';
 import '../utils/battery_utils.dart';
 import '../helpers/snack_bar_builder.dart';
@@ -574,7 +575,7 @@ class _TelemetryScreenState extends State<TelemetryScreen> {
       channel,
       isImperialUnits,
     );
-    return _buildInfoRow(display.label, display.value);
+    return _buildInfoRow(display.label, display.value, singleLine: entry.key == 'pressure');
   }
 
   _TelemetryFieldDisplay _formatTelemetryField(
@@ -628,7 +629,10 @@ class _TelemetryScreenState extends State<TelemetryScreen> {
       case 'pressure':
         return _TelemetryFieldDisplay(
           l10n.telemetry_pressureLabel,
-          l10n.telemetry_pressureValue(text),
+          formatTelemetryPressure(
+            l10n, value, text,
+            context.read<AppSettingsService>().settings.telemetryPressureUnit,
+          ),
         );
       case 'altitude':
         return _TelemetryFieldDisplay(
@@ -1057,7 +1061,7 @@ class _TelemetryScreenState extends State<TelemetryScreen> {
     return '${localizations.formatFullDate(dateTime)} $time';
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(String label, String value, {bool singleLine = false}) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1076,11 +1080,24 @@ class _TelemetryScreenState extends State<TelemetryScreen> {
           ),
           const SizedBox(width: 8),
           Flexible(
-            child: Text(
-              value,
-              style: MeshTheme.mono(fontSize: 13, color: scheme.onSurface),
-              textAlign: TextAlign.end,
-            ),
+            flex: singleLine ? 2 : 1,
+            child: singleLine
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: MeshTheme.mono(fontSize: 13, color: scheme.onSurface),
+                      textAlign: TextAlign.end,
+                    ),
+                  )
+                : Text(
+                    value,
+                    style: MeshTheme.mono(fontSize: 13, color: scheme.onSurface),
+                    textAlign: TextAlign.end,
+                  ),
           ),
         ],
       ),

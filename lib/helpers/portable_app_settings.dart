@@ -70,6 +70,7 @@ class PortableAppSettings {
     'translation_enabled',
     'translation_target_language_code',
     'unit_system',
+    'telemetry_pressure_unit',
     'upload_ipfs_endpoint',
     'upload_ipfs_gateway',
   };

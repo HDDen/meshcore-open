@@ -1,3 +1,4 @@
+import 'telemetry_pressure_unit.dart';
 import 'adaptive_tx_power_settings.dart';
 import '../helpers/liam_dark_theme.dart';
 import 'custom_theme.dart';
@@ -433,6 +434,7 @@ class AppSettings {
   final Map<String, double> batteryCustomMinVoltsByDeviceId;
   final Map<String, double> batteryCustomMaxVoltsByDeviceId;
   final UnitSystem unitSystem;
+  final TelemetryPressureUnit telemetryPressureUnit;
   // Legacy mute keeps its existing mentions-only meaning.
   final Set<String> mutedChannels;
   final Set<String> silencedChannels;
@@ -900,6 +902,7 @@ class AppSettings {
     Map<String, double>? batteryCustomMinVoltsByDeviceId,
     Map<String, double>? batteryCustomMaxVoltsByDeviceId,
     this.unitSystem = UnitSystem.metric,
+    this.telemetryPressureUnit = TelemetryPressureUnit.hPa,
     Set<String>? mutedChannels,
     Set<String>? silencedChannels,
     this.mapShowDiscoveryContacts = true,
@@ -1093,6 +1096,7 @@ class AppSettings {
       'battery_custom_min_volts_by_device_id': batteryCustomMinVoltsByDeviceId,
       'battery_custom_max_volts_by_device_id': batteryCustomMaxVoltsByDeviceId,
       'unit_system': unitSystem.value,
+      'telemetry_pressure_unit': telemetryPressureUnit.name,
       'muted_channels': mutedChannels.toList(),
       'silenced_channels': silencedChannels.toList(),
       'map_show_discovery_contacts': mapShowDiscoveryContacts,
@@ -1367,6 +1371,7 @@ class AppSettings {
           ) ??
           {},
       unitSystem: parseUnitSystem(json['unit_system']),
+      telemetryPressureUnit: TelemetryPressureUnit.fromJson(json['telemetry_pressure_unit']),
       silencedChannels: (json['silenced_channels'] as List?)?.map((e) => e.toString()).toSet() ?? {},
       mutedChannels:
           ((json['muted_channels'] as List?)
@@ -1593,6 +1598,7 @@ class AppSettings {
     Map<String, double>? batteryCustomMinVoltsByDeviceId,
     Map<String, double>? batteryCustomMaxVoltsByDeviceId,
     UnitSystem? unitSystem,
+    TelemetryPressureUnit? telemetryPressureUnit,
     Set<String>? mutedChannels,
     Set<String>? silencedChannels,
     bool? mapShowDiscoveryContacts,
@@ -1821,6 +1827,7 @@ class AppSettings {
           batteryCustomMaxVoltsByDeviceId ??
           this.batteryCustomMaxVoltsByDeviceId,
       unitSystem: unitSystem ?? this.unitSystem,
+      telemetryPressureUnit: telemetryPressureUnit ?? this.telemetryPressureUnit,
       mutedChannels: mutedChannels ?? this.mutedChannels,
       silencedChannels: silencedChannels ?? this.silencedChannels,
       mapShowDiscoveryContacts:

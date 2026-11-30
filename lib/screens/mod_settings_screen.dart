@@ -6,6 +6,7 @@ import '../connector/meshcore_connector.dart';
 import '../l10n/l10n.dart';
 import '../models/adaptive_tx_power_settings.dart';
 import '../models/app_settings.dart';
+import '../models/telemetry_pressure_unit.dart';
 import '../services/app_settings_service.dart';
 import 'package:mco_service/mco_service.dart';
 import '../utils/platform_info.dart';
@@ -971,6 +972,39 @@ class ModSettingsScreen extends StatelessWidget {
                   child: PowerSavingSettingsTile(),
                 ),
                 const LowBatterySettingsCard(),
+                SectionHeader(context.l10n.repeater_telemetry),
+                MeshCard(
+                  padding: const EdgeInsets.all(16),
+                  child: DropdownButtonFormField<TelemetryPressureUnit>(
+                    initialValue: settings.telemetryPressureUnit,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.settings_modSettingsPressureUnits,
+                      prefixIcon: const Icon(Icons.speed_outlined),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: TelemetryPressureUnit.hPa,
+                        child: Text(context.l10n.telemetry_pressureUnitHpa),
+                      ),
+                      DropdownMenuItem(
+                        value: TelemetryPressureUnit.mmHg,
+                        child: Text(context.l10n.telemetry_pressureUnitMmHg),
+                      ),
+                      DropdownMenuItem(
+                        value: TelemetryPressureUnit.combined,
+                        child: Text(context.l10n.telemetry_pressureUnitCombined),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        settingsService.updateSettings(
+                          settingsService.settings.copyWith(telemetryPressureUnit: value),
+                        );
+                      }
+                    },
+                  ),
+                ),
                 ...context.watch<SettingsSectionsService>().modSettingsSections(
                   context,
                 ),

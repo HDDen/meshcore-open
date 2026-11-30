@@ -7,6 +7,7 @@ import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/contact.dart';
+import 'package:meshcore_open/models/telemetry_pressure_unit.dart';
 import 'package:meshcore_open/screens/telemetry_screen.dart';
 import 'package:meshcore_open/services/app_settings_service.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
@@ -94,6 +95,38 @@ void main() {
     await PrefsManager.initialize();
   });
   tearDown(PrefsManager.reset);
+
+  for (final locale in ['ru', 'en']) {
+    testWidgets('pressure units update the existing telemetry without a new response ($locale)', (tester) async {
+      final connector = await _openTelemetry(tester, locale);
+      await _respond(tester, connector, [3, 115, 0x27, 0x10]); // 1000 hPa
+      final settings = Provider.of<AppSettingsService>(
+        tester.element(find.byType(TelemetryScreen)), listen: false,
+      );
+      final hpa = locale == 'ru' ? '1000 гПа' : '1000 hPa';
+      final mmHg = locale == 'ru' ? '750.06 мм рт ст' : '750.06 mmHg';
+      expect(find.text(hpa), findsOneWidget);
+      await settings.updateSettings(settings.settings.copyWith(
+        telemetryPressureUnit: TelemetryPressureUnit.mmHg,
+      ));
+      await tester.pump();
+      expect(find.text(mmHg), findsOneWidget);
+      expect(find.text(hpa), findsNothing);
+      await settings.updateSettings(settings.settings.copyWith(
+        telemetryPressureUnit: TelemetryPressureUnit.combined,
+      ));
+      await tester.pump();
+      final combined = find.text('$mmHg ($hpa)');
+      expect(combined, findsOneWidget);
+      expect(tester.widget<Text>(combined).maxLines, 1);
+      expect(tester.takeException(), isNull);
+      await settings.updateSettings(settings.settings.copyWith(
+        telemetryPressureUnit: TelemetryPressureUnit.hPa,
+      ));
+      await tester.pump();
+      expect(find.text(hpa), findsOneWidget);
+    });
+  }
 
   for (final locale in ['ru', 'en']) {
     testWidgets('shows reported and calculated power alongside pressure ($locale)', (

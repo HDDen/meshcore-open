@@ -1,3 +1,4 @@
+import 'telemetry_pressure_unit.dart';
 import '../l10n/app_localizations.dart';
 import 'app_settings.dart';
 import 'image_codec_support.dart';
@@ -19,6 +20,8 @@ class AppSettingsBackup {
           'language_override': json['language_override'],
         if (UnitSystem.values.any((unit) => unit.value == json['unit_system']))
           'unit_system': json['unit_system'],
+        if (TelemetryPressureUnit.tryParse(json['telemetry_pressure_unit']) != null)
+          'telemetry_pressure_unit': json['telemetry_pressure_unit'],
         if (json['ui_scale'] case final num scale when scale >= 0.5 && scale <= 2)
           'ui_scale': scale.toDouble(),
       }),
@@ -70,6 +73,7 @@ class AppSettingsBackup {
     'theme_mode': settings.themeMode,
     'language_override': settings.languageOverride,
     'unit_system': settings.unitSystem.value,
+    'telemetry_pressure_unit': settings.telemetryPressureUnit.name,
     'ui_scale': settings.uiScale,
     'ui_scale_apply_to_icons': settings.uiScaleApplyToIcons,
     'enable_time_seconds': settings.enableTimeSeconds,
@@ -114,6 +118,7 @@ class AppSettingsBackupPreview {
       unitSystem: units == null
           ? null
           : UnitSystem.values.firstWhere((unit) => unit.value == units),
+      telemetryPressureUnit: TelemetryPressureUnit.tryParse(changes['telemetry_pressure_unit']),
       uiScale: changes['ui_scale'] as double?,
       uiScaleApplyToIcons: changes['ui_scale_apply_to_icons'] as bool?,
       enableTimeSeconds: changes['enable_time_seconds'] as bool?,

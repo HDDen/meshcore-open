@@ -2567,6 +2567,29 @@
       }
     }
   },
+  "settings_modSettingsPressureUnits": "Pressure units",
+  "telemetry_pressureUnitHpa": "hPa",
+  "telemetry_pressureUnitMmHg": "mmHg",
+  "telemetry_pressureUnitCombined": "Combined",
+  "telemetry_pressureMmHgValue": "{mmHg} mmHg",
+  "telemetry_pressureCombinedValue": "{mmHg} mmHg ({hpa} hPa)",
+  "@telemetry_pressureMmHgValue": {
+    "placeholders": {
+      "mmHg": {
+        "type": "String"
+      }
+    }
+  },
+  "@telemetry_pressureCombinedValue": {
+    "placeholders": {
+      "mmHg": {
+        "type": "String"
+      },
+      "hpa": {
+        "type": "String"
+      }
+    }
+  },
   "telemetry_pressureValue": "{hpa} hPa",
   "@telemetry_pressureValue": {
     "placeholders": {

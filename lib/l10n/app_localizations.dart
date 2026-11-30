@@ -8876,6 +8876,42 @@ abstract class AppLocalizations {
   /// **'{hertz} Hz'**
   String telemetry_frequencyValue(String hertz);
 
+  /// No description provided for @settings_modSettingsPressureUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure units'**
+  String get settings_modSettingsPressureUnits;
+
+  /// No description provided for @telemetry_pressureUnitHpa.
+  ///
+  /// In en, this message translates to:
+  /// **'hPa'**
+  String get telemetry_pressureUnitHpa;
+
+  /// No description provided for @telemetry_pressureUnitMmHg.
+  ///
+  /// In en, this message translates to:
+  /// **'mmHg'**
+  String get telemetry_pressureUnitMmHg;
+
+  /// No description provided for @telemetry_pressureUnitCombined.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined'**
+  String get telemetry_pressureUnitCombined;
+
+  /// No description provided for @telemetry_pressureMmHgValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{mmHg} mmHg'**
+  String telemetry_pressureMmHgValue(String mmHg);
+
+  /// No description provided for @telemetry_pressureCombinedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{mmHg} mmHg ({hpa} hPa)'**
+  String telemetry_pressureCombinedValue(String mmHg, String hpa);
+
   /// No description provided for @telemetry_pressureValue.
   ///
   /// In en, this message translates to:
