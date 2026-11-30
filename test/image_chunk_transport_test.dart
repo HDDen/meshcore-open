@@ -706,6 +706,27 @@ void main() {
       expect(done.result!.data, second);
     });
 
+    for (final prefix in [0, 0xAE1C, 0xA1B2]) {
+      test('sender prefixes retain normal reassembly: $prefix', () {
+        final payload = payloadOf(300);
+        final set = buildImageChunks(
+          payload: payload, metadata: stdMeta, senderPrefix: prefix,
+          imgId: 7, parity: false,
+        );
+        final receiver = ImageReassembler(selfPrefix: senderA);
+        for (final blob in set.blobs) {
+          expect(parseImageChunkHeader(blob)!.senderPrefix, prefix);
+        }
+        expect(receiver.addChunk(set.blobs.first).status, ImageChunkStatus.accepted);
+        final outcome = receiver.addChunk(set.blobs.last);
+        expect(outcome.status, ImageChunkStatus.completed);
+        expect(outcome.result!.data, payload);
+        // These values are not reserved anonymous markers in existing receivers.
+        final samePrefixReceiver = ImageReassembler(selfPrefix: prefix);
+        expect(samePrefixReceiver.addChunk(set.blobs.first).status, ImageChunkStatus.fromSelf);
+      });
+    }
+
     test('chunks bearing our own prefix are dropped as loopback', () {
       final set = buildImageChunks(
         payload: payloadOf(300),

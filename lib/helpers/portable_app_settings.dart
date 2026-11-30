@@ -127,6 +127,7 @@ class PortableAppSettings {
     'sender_name_scale_percent',
     'sending_delay_for_cancellation_seconds',
     'shared_message_history_mode',
+    'channel_history_deduplication_enabled',
     'show_channel_preview_sender',
     'show_compression_ratio',
     'show_hops',

@@ -17,6 +17,9 @@ import 'package:meshcore_open/helpers/mcoimg_codec.dart';
 import 'package:meshcore_open/helpers/mcotxt_app_codec.dart';
 import 'package:meshcore_open/helpers/channel_app_data_helper.dart';
 import 'package:meshcore_open/models/channel_message.dart';
+import 'package:meshcore_open/models/channel.dart';
+import 'package:meshcore_open/models/app_settings.dart';
+import 'package:meshcore_open/storage/channel_store.dart';
 import 'package:meshcore_open/models/contact.dart';
 import 'package:meshcore_open/models/message_filter.dart';
 import 'package:meshcore_open/services/message_filter/message_filter_service.dart';
@@ -423,6 +426,75 @@ Future<void> main() async {
     await MessageHistoryStorage.instance.resetForTesting();
     PrefsManager.reset();
   });
+
+  for (final scenario in [(true, false), (true, true), (false, false)]) {
+    final (enabled, duplicatesOnly) = scenario;
+    test('cross-node backlog counts unique unread and summary messages '
+        '(dedup=$enabled, duplicatesOnly=$duplicatesOnly)', () async {
+      final harness = await _Harness.start();
+      addTearDown(harness.settings.dispose);
+      final connector = harness.connector;
+      await harness.settings.updateSettings(harness.settings.settings.copyWith(
+        sharedMessageHistoryMode: SharedMessageHistoryMode.channels,
+        channelHistoryDeduplicationEnabled: enabled,
+      ));
+      final otherNode = pubKeyToHex(_key(93));
+      final otherChannel = Channel(index: 7, name: 'Test', psk: _psk(1));
+      await (ChannelStore()..setPublicKeyHex = otherNode).saveChannels([otherChannel]);
+      final otherHistory = ChannelMessageStore()
+        ..setPublicKeyHex = otherNode
+        ..registerChannel(otherChannel);
+      await otherHistory.saveChannelMessage(7, ChannelMessage(
+        messageId: 'existing-other-node', senderName: 'Alice', text: 'Already seen',
+        timestamp: DateTime.fromMillisecondsSinceEpoch(_timestamp * 1000),
+        receivedAt: DateTime.utc(2026, 1, 1), isOutgoing: false,
+        pathBytes: Uint8List.fromList([1]), pathLength: 1, pathHashWidth: 1,
+      ));
+      await connector.startInitialSyncForTest(maxChannels: 1);
+      await connector.handleChannelInfoForTest(_channelInfoFrame(0, 'Test', _psk(1)));
+      await _waitFor(() => connector.syncRequests == 1, 'the initial queue request');
+      connector.handleFrameForTest(_channelMessageFrame(channelIndex: 0,
+        timestampSeconds: _timestamp, senderName: 'Alice', text: 'Already seen'));
+      await _waitFor(() => connector.syncRequests == 2, 'the request after the duplicate');
+      if (!duplicatesOnly) {
+        connector.handleFrameForTest(_channelMessageFrame(channelIndex: 0,
+          timestampSeconds: _timestamp + 1, senderName: 'Alice', text: 'New publication'));
+        await _waitFor(() => connector.syncRequests == 3, 'the request after the new post');
+      }
+      connector.handleFrameForTest([respCodeNoMoreMessages]);
+      await _waitFor(() => connector.sent.any((frame) => frame.first == cmdGetContacts),
+        'contact synchronization after the queue');
+      connector.handleFrameForTest([respCodeEndOfContacts]);
+      final channel = connector.channels.single;
+      final expected = (enabled ? 0 : 1) + (duplicatesOnly ? 0 : 1);
+      await _settle();
+      expect(connector.getUnreadCountForChannelIndex(0), expected);
+      final currentHistory = ChannelMessageStore()
+        ..setPublicKeyHex = connector.selfPublicKeyHex
+        ..registerChannel(channel);
+      expect(await currentHistory.loadChannelMessages(0), hasLength(expected));
+      if (expected == 0) {
+        expect(plugin.shown, isEmpty, reason: 'duplicates do not produce a summary');
+      } else {
+        await _waitFor(() => plugin.shown.isNotEmpty, 'the initial-sync summary');
+        expect(plugin.shown, hasLength(1));
+        final call = plugin.shown.single;
+        expect(_NotificationPlugin.androidDetailsOf(call)['channelId'], 'batch_summary');
+        expect(_NotificationPlugin.argumentsOf(call)['body'], startsWith('$expected '));
+      }
+      if (enabled) {
+        final canonical = (await otherHistory.loadChannelMessages(7)).single;
+        expect(canonical.messageId, 'existing-other-node');
+        expect(canonical.pathBytes, orderedEquals([1]));
+        final directReadings = canonical.pathObservations.where(
+          (observation) => observation.pathBytes.isEmpty,
+        );
+        expect(directReadings, hasLength(1));
+        expect(directReadings.single.snr, 8.0);
+        expect(canonical.repeatCount, 0);
+      }
+    }, skip: skip);
+  }
 
   for (final contacts in [false, true]) {
     testWidgets('dispose cancels ${contacts ? 'contact' : 'queue'} sync timeout', (tester) async {

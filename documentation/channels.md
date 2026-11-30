@@ -131,6 +131,11 @@ Press Send to post the card.
 | `receivedAt` | Local timeline time: first physical arrival before asynchronous verification; for outgoing posts, the first radio-send attempt after delay/quiet wait |
 | `sentByRadioAt` | That first outgoing transmission-attempt time; retries do not move it |
 
+With the optional [channel history deduplication](message-history-storage.md#дедупликация-общей-истории-каналов),
+the combined transcript instead uses exact sender timestamps and merges matching
+publications across nodes before increasing unread or notification counts.
+The following describes the default with that option disabled.
+
 Ordering, paging, shared-history insertion and channel-card last-message time use
 `receivedAt`, not bubble time. Duplicate packets merge: outgoing copies retain their
 first attempt times; incoming copies retain the earliest physical receipt even if

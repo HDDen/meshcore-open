@@ -51,7 +51,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     final orderedMessages = orderMessages
         ? _orderedMessages(messages)
         : messages;
-    final jsonList = orderedMessages.map((msg) => _messageToJson(msg)).toList();
+    final jsonList = orderedMessages.map((msg) => encodeStoredMessage(msg)).toList();
     final jsonString = jsonEncode(jsonList);
 
     await history.setString(MessageHistoryKind.channel, key, jsonString);
@@ -106,7 +106,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     await history.setString(
       MessageHistoryKind.channel,
       key,
-      jsonEncode([_messageToJson(message)]),
+      jsonEncode([encodeStoredMessage(message)]),
     );
     await _dropFromFormerNames(history, channelIndex, [message]);
   }
@@ -124,7 +124,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     await history.replaceString(
       MessageHistoryKind.channel,
       key,
-      jsonEncode(ordered.map(_messageToJson).toList()),
+      jsonEncode(ordered.map(encodeStoredMessage).toList()),
     );
     // The list replaced the whole history, former names included.
     for (final formerKey in channelStorageKeys(keyFor, channelIndex).skip(1)) {
@@ -483,7 +483,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
   }
 
   /// Convert ChannelMessage to JSON map
-  Map<String, dynamic> _messageToJson(ChannelMessage msg) {
+  static Map<String, dynamic> encodeStoredMessage(ChannelMessage msg) {
     return {
       'senderKey': msg.senderKey != null ? base64Encode(msg.senderKey!) : null,
       'senderName': msg.senderName,
@@ -725,7 +725,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     return McmpSignatureStatus.none;
   }
 
-  Map<String, dynamic> _repeatToJson(Repeat repeat) {
+  static Map<String, dynamic> _repeatToJson(Repeat repeat) {
     return {
       'repeaterKey': repeat.repeaterKey != null
           ? base64Encode(repeat.repeaterKey!)

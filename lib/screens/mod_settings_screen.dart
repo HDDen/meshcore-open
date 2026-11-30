@@ -616,6 +616,40 @@ class ModSettingsScreen extends StatelessWidget {
                     onChanged: settingsService.setSuppressPhantomChannels,
                   ),
                 ),
+                MeshCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<bool>(
+                        key: ValueKey(('channelHistoryDeduplication', settings.channelHistoryDeduplicationEnabled)),
+                        initialValue: settings.channelHistoryDeduplicationEnabled,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: context.l10n.settings_modSettingsHistoryDeduplication,
+                        ),
+                        items: [
+                          DropdownMenuItem(value: false,
+                            child: Text(context.l10n.settings_modSettingsSharedMsgHistoryDisabled)),
+                          DropdownMenuItem(value: true,
+                            child: Text(context.l10n.settings_modSettingsHistoryDeduplicationChannels)),
+                        ],
+                        onChanged: settings.sharedMessageHistoryMode.includesChannels
+                            ? (value) {
+                                if (value != null) {
+                                  settingsService.updateSettings(settingsService.settings.copyWith(
+                                    channelHistoryDeduplicationEnabled: value,
+                                  ));
+                                }
+                              }
+                            : null,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(context.l10n.settings_modSettingsHistoryDeduplicationDescription,
+                        style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                ),
                 KeyedSubtree(
                   key: SettingsNavigationTarget.adaptiveTxPower.key,
                   child: _AdaptiveTxPowerSettingsCard(settingsService: settingsService),

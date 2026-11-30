@@ -26,6 +26,7 @@ class SharedMessageHistoryHelper {
   Future<List<ChannelMessage>> loadSecondaryChannelMessages({
     required String currentPublicKeyHex,
     required Channel channel,
+    bool requireLinkedIdentity = false,
     bool Function()? isCancelled,
   }) async {
     bool cancelled() => isCancelled?.call() ?? false;
@@ -42,7 +43,11 @@ class SharedMessageHistoryHelper {
       final channelStore = ChannelStore()..setPublicKeyHex = scope;
       final channels = await channelStore.loadChannels();
       if (cancelled()) return const [];
-      final matchedIndex = matchingChannelIndex(channels, channel);
+      final identity = ChannelIdentity.of(channel);
+      final matchedIndex = requireLinkedIdentity
+          ? (identity == null ? null : ChannelIdentities.instance
+              .findInGroup(channels, identity)?.index)
+          : matchingChannelIndex(channels, channel);
       if (matchedIndex == null) continue;
 
       final messageStore = ChannelMessageStore()..setPublicKeyHex = scope;

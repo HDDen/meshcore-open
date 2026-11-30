@@ -78,6 +78,8 @@ Future<void> _pumpBubble(
   WidgetTester tester,
   ReceivedImageStore store, {
   String streamId = 'await1',
+  bool isOutgoing = false,
+  Color textColor = Colors.black,
   VoidCallback? onOpenCodecSettings,
 }) async {
   await tester.pumpWidget(
@@ -87,8 +89,8 @@ Future<void> _pumpBubble(
       home: Scaffold(
         body: ReceivedImageMessage(
           streamId: streamId,
-          isOutgoing: false,
-          fallbackTextColor: Colors.black,
+          isOutgoing: isOutgoing,
+          fallbackTextColor: textColor,
           store: store,
           onOpenCodecSettings: onOpenCodecSettings,
         ),
@@ -99,6 +101,43 @@ Future<void> _pumpBubble(
 }
 
 void main() {
+  for (final outgoing in [false, true]) {
+    testWidgets('AEIC caption inherits message text ink (outgoing=$outgoing)', (tester) async {
+      final blobs = InMemoryReceivedImageBlobStore();
+      await blobs.writePng('caption-ink', Uint8List.fromList(base64Decode(_png1x1)));
+      await blobs.writeBitstream('caption-ink', Uint8List(12));
+      await blobs.writeSidecar('caption-ink', jsonEncode({
+        'streamId': 'caption-ink',
+        'senderPrefix': 9,
+        'imgId': 9,
+        'channelIndex': 0,
+        'firstSeenMs': DateTime.now().millisecondsSinceEpoch,
+        'state': 'decoded',
+        'receivedChunks': 1,
+        'totalChunks': 1,
+        'pngStored': true,
+        'bitstreamStored': true,
+      }));
+      final store = ReceivedImageStore(blobs: blobs, decoder: null);
+      await store.load();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        store.dispose();
+      });
+      final ink = outgoing ? Colors.orange : Colors.indigo;
+      await _pumpBubble(tester, store, streamId: 'caption-ink',
+          isOutgoing: outgoing, textColor: ink);
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(ReceivedImageMessage)));
+      final caption = tester.widget<Text>(find.text(l10n.receivedImage_shareCaption(12)));
+      expect(caption.style?.color, ink);
+      expect(caption.style?.fontSize, 10);
+      expect(caption.maxLines, isNull);
+      expect(tester.widget<Icon>(find.byIcon(Icons.auto_awesome)).color, Colors.white);
+    });
+  }
+
   testWidgets('decoded incoming bubble carries the R6 badge and caption', (
     tester,
   ) async {

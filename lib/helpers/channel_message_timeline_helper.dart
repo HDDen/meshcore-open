@@ -1,4 +1,5 @@
 import '../models/channel_message.dart';
+import 'channel_history_deduplication.dart';
 import '../services/message_filter/message_filter_rules.dart';
 
 abstract final class ChannelMessageTimelineHelper {
@@ -67,6 +68,7 @@ class ChannelMessageTimelineCache {
     required int filterRevision,
     required String filterKey,
     bool hideFiltered = false,
+    bool orderBySenderTimestamp = false,
     MessageFilterRules? rules,
     required ChannelMessageMerger merge,
     required bool Function(ChannelMessage message) include,
@@ -76,6 +78,7 @@ class ChannelMessageTimelineCache {
         cached.filterRevision == filterRevision &&
         cached.filterKey == filterKey &&
         cached.hideFiltered == hideFiltered &&
+        cached.orderBySenderTimestamp == orderBySenderTimestamp &&
         identical(cached.rules, rules) &&
         _sameMessages(cached.primary, primary) &&
         _sameMessages(cached.secondary, secondary) &&
@@ -83,7 +86,8 @@ class ChannelMessageTimelineCache {
       return cached.timeline;
     }
 
-    final stored = secondary.isEmpty ? primary : merge(primary, secondary);
+    final stored = secondary.isEmpty && !orderBySenderTimestamp
+        ? primary : merge(primary, secondary);
     final historical = rules == null
         ? stored
         : List<ChannelMessage>.unmodifiable(stored.map(rules.project));
@@ -92,7 +96,8 @@ class ChannelMessageTimelineCache {
         if ((!hideFiltered || !message.isFiltered) && include(message))
           message,
       ...pending,
-    ]..sort(ChannelMessageTimelineHelper.compare);
+    ]..sort(orderBySenderTimestamp
+        ? compareChannelPublicationTime : ChannelMessageTimelineHelper.compare);
     final result = List<ChannelMessage>.unmodifiable(timeline);
     _entries[channelIndex] = _ChannelMessageTimelineEntry(
       primary: List<ChannelMessage>.of(primary),
@@ -101,6 +106,7 @@ class ChannelMessageTimelineCache {
       filterRevision: filterRevision,
       filterKey: filterKey,
       hideFiltered: hideFiltered,
+      orderBySenderTimestamp: orderBySenderTimestamp,
       rules: rules,
       // Its own object per rebuild, never the live primary list, so a caller
       // may index it by identity and see every change to the history.
@@ -138,6 +144,7 @@ class _ChannelMessageTimelineEntry {
     required this.filterRevision,
     required this.filterKey,
     required this.hideFiltered,
+    required this.orderBySenderTimestamp,
     required this.rules,
     required this.merged,
     required this.timeline,
@@ -149,6 +156,7 @@ class _ChannelMessageTimelineEntry {
   final int filterRevision;
   final String filterKey;
   final bool hideFiltered;
+  final bool orderBySenderTimestamp;
   final MessageFilterRules? rules;
   final List<ChannelMessage> merged;
   final List<ChannelMessage> timeline;

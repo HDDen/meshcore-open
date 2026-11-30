@@ -11213,4 +11213,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bookmarks_saveFailed => 'Не удалось обновить закладки.';
+
+  @override
+  String get settings_modSettingsHistoryDeduplication =>
+      'Дедупликация истории сообщений';
+
+  @override
+  String get settings_modSettingsHistoryDeduplicationChannels =>
+      'Активно для каналов';
+
+  @override
+  String get settings_modSettingsHistoryDeduplicationDescription =>
+      'Внимание! Синхронизируемые с других нод сообщения будут объединены с историей другой ноды, если она уже передавала эти сообщения!';
 }

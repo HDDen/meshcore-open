@@ -49,6 +49,8 @@ import '../helpers/radio_send_background_work.dart';
 import '../helpers/sync_background_work.dart';
 import '../helpers/channel_path_signal_helper.dart';
 import '../helpers/channel_message_timeline_helper.dart';
+import '../helpers/channel_history_deduplication.dart';
+import '../helpers/channel_history_deduplication_store.dart';
 import '../helpers/channel_post_identity.dart';
 import '../helpers/chat_route_registry.dart';
 import '../helpers/reaction_helper.dart';
@@ -60,6 +62,7 @@ import '../helpers/channel_echo_recovery.dart';
 import '../helpers/channel_raw_packet.dart';
 import '../helpers/channel_key_hash_cache.dart';
 import '../helpers/channel_sender_name.dart';
+import '../helpers/aeic_sender_prefix.dart';
 import '../helpers/backup_channel_restore.dart';
 import '../helpers/backup_additional_identities.dart';
 import '../helpers/backup_filter_training.dart';
@@ -939,6 +942,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   final Map<String, bool> _contactSendingDelayEnabled = {};
   final Map<String, List<String>> _contactQuickAnswerIds = {};
   final Map<int, List<ChannelMessage>> _sharedChannelSecondaryMessages = {};
+  final Map<int, Object> _sharedChannelLoadTokens = {};
   final Map<int, String> _sharedChannelSecondaryIdentityKeys = {};
   final Map<String, List<Message>> _sharedContactSecondaryMessages = {};
   final Map<String, ({String text, DateTime timestamp})>
@@ -1428,8 +1432,17 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       ? _lastRadio!.name.trim() : _lastRadio?.bleDisplayName;
 
   /// First 2 bytes of the local public key, big-endian: the `senderPrefix`
-  /// stamped into every outgoing image chunk header. Null until SELF_INFO.
+  /// used by default for outgoing images. Null until SELF_INFO.
   int? get imageSenderPrefix => senderPrefixFromKey(_selfPublicKey);
+
+  int? imageSenderPrefixForChannel(int channelIndex) => resolveAeicSenderPrefix(
+    nodePrefix: imageSenderPrefix,
+    senderName: channelSenderNameInEffect(channelIndex),
+    additionalIdentities: [
+      for (final entry in additionalIdentityInbox?.entries ?? <AdditionalIdentityEntry>[])
+        (name: entry.name, publicKey: entry.identity.publicKey),
+    ],
+  );
 
   String? get selfName => _selfName;
   String? get manufacturerName => _boardName;
@@ -2969,7 +2982,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
   List<ChannelMessage> getChannelMessages(Channel channel) {
     final primary = _channelMessages[channel.index] ?? [];
-    if (isOfflineMode) return primary;
+    if (isOfflineMode && !_channelHistoryDeduplicationEnabled) return primary;
     if (!_sharedChannelsEnabled) return primary;
     _ensureSharedChannelHistory(channel);
     return _mergeChannelMessages(
@@ -2986,7 +2999,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   List<ChannelMessage> getChannelMessageTimeline(Channel channel) {
     final primary = _channelMessages[channel.index] ?? const <ChannelMessage>[];
     var secondary = const <ChannelMessage>[];
-    if (!isOfflineMode && _sharedChannelsEnabled) {
+    if ((!isOfflineMode || _channelHistoryDeduplicationEnabled) &&
+        _sharedChannelsEnabled) {
       _ensureSharedChannelHistory(channel);
       secondary =
           _sharedChannelSecondaryMessages[channel.index] ??
@@ -3002,6 +3016,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       filterRevision: BlockedSenders.instance.revision,
       filterKey: channelName,
       hideFiltered: hidesFilteredChannelRows(channel),
+      orderBySenderTimestamp: _channelHistoryDeduplicationEnabled,
       rules: _channelHistoryRules(channel),
       merge: _mergeChannelMessages,
       include: (message) =>
@@ -3022,6 +3037,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   bool get _sharedChannelsEnabled =>
       _appSettingsService?.settings.sharedMessageHistoryMode.includesChannels ??
       false;
+
+  bool get _channelHistoryDeduplicationEnabled =>
+      _sharedChannelsEnabled &&
+      (_appSettingsService?.settings.channelHistoryDeduplicationEnabled ?? false);
+
+  bool _lastChannelHistoryDeduplicationEnabled = false;
 
   bool get _sharedContactsEnabled =>
       _appSettingsService?.settings.sharedMessageHistoryMode.includesContacts ??
@@ -3044,6 +3065,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     if (selfPublicKeyHex.isEmpty || channel.isEmpty) return;
 
     final expectedPublicKeyHex = selfPublicKeyHex;
+    final loadToken = Object();
+    _sharedChannelLoadTokens[channel.index] = loadToken;
     _loadingSharedChannelIndexes.add(channel.index);
     unawaited(() async {
       try {
@@ -3051,13 +3074,22 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
             .loadSecondaryChannelMessages(
               currentPublicKeyHex: expectedPublicKeyHex,
               channel: channel,
+              requireLinkedIdentity: _channelHistoryDeduplicationEnabled,
+              isCancelled: () => _disposed ||
+                  !identical(_sharedChannelLoadTokens[channel.index], loadToken),
             );
-        if (expectedPublicKeyHex != selfPublicKeyHex) return;
+        if (_disposed || expectedPublicKeyHex != selfPublicKeyHex ||
+            !identical(_sharedChannelLoadTokens[channel.index], loadToken)) {
+          return;
+        }
         _sharedChannelSecondaryMessages[channel.index] = secondary;
         _sharedChannelSecondaryIdentityKeys[channel.index] = identityKey;
         notifyListeners();
       } finally {
-        _loadingSharedChannelIndexes.remove(channel.index);
+        if (identical(_sharedChannelLoadTokens[channel.index], loadToken)) {
+          _sharedChannelLoadTokens.remove(channel.index);
+          _loadingSharedChannelIndexes.remove(channel.index);
+        }
       }
     }());
   }
@@ -3153,7 +3185,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     List<ChannelMessage> primary,
     List<ChannelMessage> secondary,
   ) {
-    return mergeChannelMessagesPreservingPrimaryOrder(primary, secondary);
+    return _channelHistoryDeduplicationEnabled
+        ? mergeDeduplicatedChannelHistory(primary, secondary)
+        : mergeChannelMessagesPreservingPrimaryOrder(primary, secondary);
   }
 
   static List<ChannelMessage> mergeChannelMessagesPreservingPrimaryOrder(
@@ -3202,16 +3236,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   static String _sharedChannelMessageKey(ChannelMessage message) {
-    final timestamp = message.timestamp;
-    final hourKey =
-        '${timestamp.year.toString().padLeft(4, '0')}-'
-        '${timestamp.month.toString().padLeft(2, '0')}-'
-        '${timestamp.day.toString().padLeft(2, '0')}-'
-        '${timestamp.hour.toString().padLeft(2, '0')}';
     return [
       message.senderName.trim().toLowerCase(),
       message.text,
-      hourKey,
+      message.timestamp.millisecondsSinceEpoch.toString(),
     ].join('\u001f');
   }
 
@@ -5130,7 +5158,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     }
     final mode =
         settings?.sharedMessageHistoryMode ?? SharedMessageHistoryMode.disabled;
-    if (mode == _lastSharedMessageHistoryMode) return;
+    final deduplication = _channelHistoryDeduplicationEnabled;
+    if (mode == _lastSharedMessageHistoryMode &&
+        deduplication == _lastChannelHistoryDeduplicationEnabled) {
+      return;
+    }
+    _lastChannelHistoryDeduplicationEnabled = deduplication;
     _lastSharedMessageHistoryMode = mode;
     _clearSharedMessageHistoryCache();
     _refreshActiveSharedMessageHistory();
@@ -5185,6 +5218,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   void _clearSharedMessageHistoryCache() {
     _clearAdditionalSharedHistory();
     _sharedChannelSecondaryMessages.clear();
+    _sharedChannelLoadTokens.clear();
     _sharedChannelSecondaryIdentityKeys.clear();
     _sharedContactSecondaryMessages.clear();
     _contactMessagePreviews.clear();
@@ -22254,6 +22288,43 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       throw StateError('Channel receive context changed');
     }
     if (_isSuppressedChannelSlot(channelIndex)) return false;
+    if (!message.isOutgoing && _channelHistoryDeduplicationEnabled) {
+      final channel = _findChannelByIndex(channelIndex);
+      final node = selfPublicKeyHex;
+      final revision = _channelInboxRevision;
+      bool isCurrent() =>
+          !_disposed && node == selfPublicKeyHex &&
+          revision == _channelInboxRevision && canApply?.call() != false;
+      if (channel != null && await mergeOtherNodeChannelHistory(
+        currentNode: node, channel: channel, incoming: message,
+        canApply: isCurrent,
+      )) {
+        final secondary = _sharedChannelSecondaryMessages[channelIndex];
+        final publication = channelPublicationKey(message);
+        if (secondary != null && secondary.any(
+          (stored) => channelPublicationKey(stored) == publication,
+        )) {
+          _sharedChannelSecondaryMessages[channelIndex] = [
+            for (final stored in secondary)
+              if (channelPublicationKey(stored) == publication)
+                mergeChannelHistoryMetadata(stored, message)
+              else stored,
+          ];
+        } else {
+          _sharedChannelSecondaryMessages.remove(channelIndex);
+          _sharedChannelSecondaryIdentityKeys.remove(channelIndex);
+          _sharedChannelLoadTokens.remove(channelIndex);
+          _loadingSharedChannelIndexes.remove(channelIndex);
+          if (_activeChannelIndex == channelIndex) {
+            _ensureSharedChannelHistory(channel);
+          }
+        }
+        return false;
+      }
+      if (!isCurrent()) {
+        throw StateError('Channel receive context changed');
+      }
+    }
     _channelMessages.putIfAbsent(channelIndex, () => []);
     final messages = _channelMessages[channelIndex]!;
 

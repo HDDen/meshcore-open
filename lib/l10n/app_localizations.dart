@@ -18706,6 +18706,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update bookmarks.'**
   String get bookmarks_saveFailed;
+
+  /// No description provided for @settings_modSettingsHistoryDeduplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Message history deduplication'**
+  String get settings_modSettingsHistoryDeduplication;
+
+  /// No description provided for @settings_modSettingsHistoryDeduplicationChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled for channels'**
+  String get settings_modSettingsHistoryDeduplicationChannels;
+
+  /// No description provided for @settings_modSettingsHistoryDeduplicationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages.'**
+  String get settings_modSettingsHistoryDeduplicationDescription;
 }
 
 class _AppLocalizationsDelegate

@@ -527,6 +527,8 @@ class MessageHistoryDatabase extends _$MessageHistoryDatabase {
   );
 
   Future<void> _ensureAuxiliaryTables() async {
+    await customStatement('CREATE INDEX IF NOT EXISTS history_channel_duplicate '
+        'ON history_messages(kind, storage_key, timestamp_ms, sender_name)');
     await _ensureLegacyRejectedMessagesTable();
     await _ensureContactLocationCacheTable();
     await _ensureHeardPacketsTable();
@@ -3036,6 +3038,43 @@ JOIN history_messages AS latest
     }
     checkDestination();
     return (added: added, keys: keys, directMarkerKeys: markerKeys);
+  });
+
+  /// Update an existing publication in another node's channel history. Lookup
+  /// and metadata merge share a transaction, so concurrent copies cannot lose paths.
+  Future<bool> mergeChannelHistoryDuplicate({
+    required List<String> storageKeys,
+    required int timestampMs,
+    required String senderName,
+    required bool Function(Map<String, dynamic>) matches,
+    required Map<String, dynamic> Function(Map<String, dynamic>) merge,
+    bool Function()? canApply,
+  }) => transaction(() async {
+    if (storageKeys.isEmpty) return false;
+    final query = select(historyMessages)
+      ..where((row) =>
+          row.kind.equals(1) &
+          row.storageKey.isIn(storageKeys) &
+          row.timestampMs.equals(timestampMs) &
+          row.senderName.equals(senderName))
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.receivedAtMs),
+        (row) => OrderingTerm.asc(row.storageKey),
+        (row) => OrderingTerm.asc(row.messageId),
+      ]);
+    for (final row in await query.get()) {
+      final stored = jsonDecode(row.messageJson) as Map<String, dynamic>;
+      if (!matches(stored)) continue;
+      if (canApply?.call() == false) {
+        throw StateError('Channel receive context changed');
+      }
+      await upsertMessages(1, row.storageKey, [merge(stored)]);
+      if (canApply?.call() == false) {
+        throw StateError('Channel receive context changed');
+      }
+      return true;
+    }
+    return false;
   });
 
   Future<bool> upsertMessages(

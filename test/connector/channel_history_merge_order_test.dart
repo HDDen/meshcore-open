@@ -132,6 +132,46 @@ void main() {
     ]);
   });
 
+  for (final difference in [
+    const Duration(minutes: 45),
+    const Duration(seconds: 1),
+    const Duration(milliseconds: 1),
+  ]) {
+    test('shared history keeps identical text with different timestamps ($difference)', () {
+      final sentAt = DateTime.utc(2026, 1, 1, 12, 5);
+      final original = _message(
+        id: 'original', sender: 'Synthetic sender', text: 'Same text',
+        timestamp: sentAt, receivedAt: sentAt, outgoing: false,
+      );
+      final later = _message(
+        id: 'later', sender: 'Synthetic sender', text: 'Same text',
+        timestamp: sentAt.add(difference),
+        receivedAt: sentAt.add(const Duration(hours: 1)), outgoing: false,
+      );
+      final merged = MeshCoreConnector.mergeChannelMessagesPreservingPrimaryOrder(
+        [original], [later],
+      );
+      expect(merged.map((message) => message.messageId), ['original', 'later']);
+    });
+  }
+
+  test('shared history still hides an exact-time copy and retains the primary row', () {
+    final sentAt = DateTime.utc(2026, 1, 1, 12, 5, 17, 123);
+    final original = _message(
+      id: 'original', sender: 'Synthetic sender', text: 'Same text',
+      timestamp: sentAt, receivedAt: sentAt, outgoing: false,
+    );
+    final copy = _message(
+      id: 'copy', sender: 'Synthetic sender', text: 'Same text',
+      timestamp: DateTime.fromMillisecondsSinceEpoch(sentAt.millisecondsSinceEpoch),
+      receivedAt: sentAt.add(const Duration(hours: 1)), outgoing: false,
+    );
+    final merged = MeshCoreConnector.mergeChannelMessagesPreservingPrimaryOrder(
+      [original], [copy],
+    );
+    expect(merged, [same(original)]);
+  });
+
   test('timeline ordering ignores sender-controlled packet timestamp', () {
     final firstReceived = _message(
       id: 'future-packet',

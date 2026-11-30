@@ -489,7 +489,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "de": [
@@ -982,7 +985,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "es": [
@@ -1475,7 +1481,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "fr": [
@@ -1968,7 +1977,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "hu": [
@@ -2461,7 +2473,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "it": [
@@ -2954,7 +2969,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "ja": [
@@ -3447,7 +3465,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "ko": [
@@ -3940,7 +3961,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "nl": [
@@ -4433,7 +4457,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "pl": [
@@ -4926,7 +4953,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "pt": [
@@ -5419,7 +5449,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "pt_PT": [
@@ -5825,7 +5858,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "ru": [
@@ -6328,7 +6364,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "sl": [
@@ -6821,7 +6860,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "sv": [
@@ -7314,7 +7356,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "uk": [
@@ -7807,7 +7852,10 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ],
 
   "zh": [
@@ -8300,6 +8348,9 @@
     "settings_exportBookmarksSubtitle",
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
-    "bookmarks_saveFailed"
+    "bookmarks_saveFailed",
+    "settings_modSettingsHistoryDeduplication",
+    "settings_modSettingsHistoryDeduplicationChannels",
+    "settings_modSettingsHistoryDeduplicationDescription"
   ]
 }

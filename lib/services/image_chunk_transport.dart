@@ -17,8 +17,9 @@
 ///
 /// ```
 ///   off  size  field
-///   0    2     sender_prefix  selfPublicKey[0..1] — the firmware supplies no
-///                             sender identity on RESP_CODE_CHANNEL_DATA_RECV,
+///   0    2     sender_prefix  selected public-key prefix (or AE1C for an unnamed sender);
+///                             the firmware supplies no sender identity on
+///                             RESP_CODE_CHANNEL_DATA_RECV,
 ///                             so it must be in-band in EVERY chunk (chunk 0
 ///                             may be the one that is lost).
 ///   2    1     img_id         uint8, random-ish per image
@@ -514,7 +515,7 @@ class ImageChunkSet {
 ///
 /// Chunk 0's body opens with the metadata byte; the rest is image bytes.
 ///
-/// [senderPrefix] must come from the local node's public key (see
+/// [senderPrefix] is selected by the channel sender policy (see
 /// [senderPrefixFromKey]); receivers key reassembly on it and drop chunks whose
 /// prefix equals their own.
 ///

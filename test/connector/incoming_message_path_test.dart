@@ -129,6 +129,13 @@ class _Node {
   static Future<_Node> start() async {
     final connector = _Connector();
     final settings = AppSettingsService();
+    // Per-test callbacks run before the suite tearDown resets preferences.
+    // dispose cancels the 500 ms unread timer and flushes its pending value.
+    addTearDown(() async {
+      connector.dispose();
+      settings.dispose();
+      await _settle();
+    });
     await settings.updateSettings(
       settings.settings.copyWith(notificationsEnabled: false),
     );

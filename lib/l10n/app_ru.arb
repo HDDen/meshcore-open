@@ -4271,5 +4271,8 @@
   "settings_exportBookmarks": "Экспорт закладок в Markdown",
   "settings_exportBookmarksSubtitle": "Поделиться сообщениями из закладок или сохранить их в файл Markdown.",
   "settings_exportBookmarksSuccess": "Закладки экспортированы.",
-  "settings_exportBookmarksNoBookmarks": "Нет закладок для экспорта."
+  "settings_exportBookmarksNoBookmarks": "Нет закладок для экспорта.",
+  "settings_modSettingsHistoryDeduplication": "Дедупликация истории сообщений",
+  "settings_modSettingsHistoryDeduplicationChannels": "Активно для каналов",
+  "settings_modSettingsHistoryDeduplicationDescription": "Внимание! Синхронизируемые с других нод сообщения будут объединены с историей другой ноды, если она уже передавала эти сообщения!"
 }

@@ -606,6 +606,7 @@ class _ReceivedImageMessageState extends State<ReceivedImageMessage> {
               child: _SyntheticCaption(
                 bytes: entry.bitstreamByteCount,
                 fontSize: widget.captionFontSize,
+                textColor: widget.fallbackTextColor,
               ),
             ),
         ],
@@ -679,11 +680,13 @@ class _SyntheticCaption extends StatelessWidget {
   final int bytes;
 
   final double fontSize;
+  final Color? textColor;
 
   const _SyntheticCaption({
     required this.bytes,
     this.onDark = false,
     this.fontSize = 12,
+    this.textColor,
   });
 
   @override
@@ -698,9 +701,9 @@ class _SyntheticCaption extends StatelessWidget {
         softWrap: true,
         style: TextStyle(
           fontSize: fontSize,
-          color: onDark
+          color: textColor ?? (onDark
               ? Colors.white70
-              : Theme.of(context).colorScheme.onSurfaceVariant,
+              : Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ),
     );

@@ -11193,4 +11193,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get bookmarks_saveFailed => 'Could not update bookmarks.';
+
+  @override
+  String get settings_modSettingsHistoryDeduplication =>
+      'Message history deduplication';
+
+  @override
+  String get settings_modSettingsHistoryDeduplicationChannels =>
+      'Enabled for channels';
+
+  @override
+  String get settings_modSettingsHistoryDeduplicationDescription =>
+      'Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages.';
 }

@@ -5518,5 +5518,8 @@
   "settings_exportBookmarksSubtitle": "Share or save bookmarked messages as a Markdown file.",
   "settings_exportBookmarksSuccess": "Bookmarks exported.",
   "settings_exportBookmarksNoBookmarks": "No bookmarks to export.",
-  "bookmarks_saveFailed": "Could not update bookmarks."
+  "bookmarks_saveFailed": "Could not update bookmarks.",
+  "settings_modSettingsHistoryDeduplication": "Message history deduplication",
+  "settings_modSettingsHistoryDeduplicationChannels": "Enabled for channels",
+  "settings_modSettingsHistoryDeduplicationDescription": "Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages."
 }

@@ -50,6 +50,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   MessageHistoryDatabase? _database;
   final Map<(String, String, String), String> _contactOptions = {};
   Future<void> _contactOptionWrites = Future<void>.value();
+  Future<void> _channelHistoryMerges = Future<void>.value();
   bool _reduceDeliveryObservationWrites = false;
 
   void setReduceDeliveryObservationWrites(bool enabled) {
@@ -1627,7 +1628,9 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   /// initialises the storage more than once in one process.
   Future<void> resetForTesting() async {
     await _contactOptionWrites;
+    await _channelHistoryMerges;
     _contactOptionWrites = Future<void>.value();
+    _channelHistoryMerges = Future<void>.value();
     _contactOptions.clear();
     await _database?.close();
     _reduceDeliveryObservationWrites = false;
@@ -1838,6 +1841,53 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   bool mayContainMarker(String key) {
     _requireInitialized();
     return _directMarkerKeys.contains(key);
+  }
+
+  Future<bool> mergeChannelHistoryDuplicate({
+    required List<String> storageKeys,
+    required int timestampMs,
+    required String senderName,
+    required bool Function(Map<String, dynamic>) matches,
+    required Map<String, dynamic> Function(Map<String, dynamic>) merge,
+    bool Function()? canApply,
+  }) {
+    final operation = _channelHistoryMerges.then(
+      (_) => _persistenceWork.run(() async {
+        _requireInitialized();
+        if (!kIsWeb) {
+          return _database!.mergeChannelHistoryDuplicate(
+            storageKeys: storageKeys,
+            timestampMs: timestampMs,
+            senderName: senderName,
+            matches: matches,
+            merge: merge,
+            canApply: canApply,
+          );
+        }
+        for (final key in storageKeys) {
+          final encoded = PrefsManager.instance.getString(key);
+          if (encoded == null) continue;
+          final rows = _decodeMessageList(encoded, key);
+          final index = rows.indexWhere(
+            (row) => row['timestamp'] == timestampMs &&
+                row['senderName'] == senderName && matches(row),
+          );
+          if (index < 0) continue;
+          if (canApply?.call() == false) {
+            throw StateError('Channel receive context changed');
+          }
+          rows[index] = merge(rows[index]);
+          await PrefsManager.instance.setString(key, jsonEncode(rows));
+          return true;
+        }
+        return false;
+      }),
+    );
+    _channelHistoryMerges = operation.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {},
+    );
+    return operation;
   }
 
   Future<void> setString(

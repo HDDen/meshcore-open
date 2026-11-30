@@ -121,8 +121,8 @@ class AppSettingsService extends ChangeNotifier {
         final loadedSettings = AppSettings.fromJson(json);
         _settings = _normalizeRuntimeDependentSettings(loadedSettings);
         _applyRuntimeSettings();
-        if (_settings.channelsSendAsBinary !=
-            loadedSettings.channelsSendAsBinary) {
+        if (_settings.channelsSendAsBinary != loadedSettings.channelsSendAsBinary ||
+            _settings.channelHistoryDeduplicationEnabled != loadedSettings.channelHistoryDeduplicationEnabled) {
           await _saveSettings();
         }
         _syncHolidaySchedule();
@@ -173,6 +173,10 @@ class AppSettingsService extends ChangeNotifier {
       settings = settings.copyWith(
         automaticDirectFloodRetries: automaticFloodRetries,
       );
+    }
+    if (!settings.sharedMessageHistoryMode.includesChannels &&
+        settings.channelHistoryDeduplicationEnabled) {
+      settings = settings.copyWith(channelHistoryDeduplicationEnabled: false);
     }
     final adaptive = settings.adaptiveTxPower;
     final enabled = settings.channelMinHopsEnabled && adaptive.enabled;

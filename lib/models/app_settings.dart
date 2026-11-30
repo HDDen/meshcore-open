@@ -350,6 +350,7 @@ class AppSettings {
   final bool directEchoRecoveryPromptHandled;
   final bool simplifiedMentions;
   final SharedMessageHistoryMode sharedMessageHistoryMode;
+  final bool channelHistoryDeduplicationEnabled;
   final int noRetransmissionWarningSeconds;
   final bool backgroundTcpEnabled;
   final bool roomServerShowNotemptyOnChatscreen;
@@ -851,6 +852,7 @@ class AppSettings {
     this.directEchoRecoveryPromptHandled = false,
     this.simplifiedMentions = false,
     this.sharedMessageHistoryMode = SharedMessageHistoryMode.disabled,
+    this.channelHistoryDeduplicationEnabled = false,
     int? noRetransmissionWarningSeconds,
     this.backgroundTcpEnabled = true,
     this.roomServerShowNotemptyOnChatscreen = false,
@@ -1040,6 +1042,7 @@ class AppSettings {
       'direct_echo_recovery_prompt_handled': directEchoRecoveryPromptHandled,
       'simplified_mentions': simplifiedMentions,
       'shared_message_history_mode': sharedMessageHistoryMode.value,
+      'channel_history_deduplication_enabled': channelHistoryDeduplicationEnabled,
       'no_retransmission_warning_seconds': noRetransmissionWarningSeconds,
       'background_tcp_enabled': backgroundTcpEnabled,
       'room_server_show_notempty_on_chatscreen':
@@ -1269,6 +1272,7 @@ class AppSettings {
       sharedMessageHistoryMode: parseSharedMessageHistoryMode(
         json['shared_message_history_mode'],
       ),
+      channelHistoryDeduplicationEnabled: json['channel_history_deduplication_enabled'] == true,
       noRetransmissionWarningSeconds: json['no_retransmission_warning_seconds'],
       backgroundTcpEnabled: json['background_tcp_enabled'] as bool? ?? true,
       roomServerShowNotemptyOnChatscreen:
@@ -1547,6 +1551,7 @@ class AppSettings {
     bool? directEchoRecoveryPromptHandled,
     bool? simplifiedMentions,
     SharedMessageHistoryMode? sharedMessageHistoryMode,
+    bool? channelHistoryDeduplicationEnabled,
     int? noRetransmissionWarningSeconds,
     bool? backgroundTcpEnabled,
     bool? roomServerShowNotemptyOnChatscreen,
@@ -1734,6 +1739,9 @@ class AppSettings {
       simplifiedMentions: simplifiedMentions ?? this.simplifiedMentions,
       sharedMessageHistoryMode:
           sharedMessageHistoryMode ?? this.sharedMessageHistoryMode,
+      channelHistoryDeduplicationEnabled:
+          (sharedMessageHistoryMode ?? this.sharedMessageHistoryMode).includesChannels &&
+          (channelHistoryDeduplicationEnabled ?? this.channelHistoryDeduplicationEnabled),
       noRetransmissionWarningSeconds:
           noRetransmissionWarningSeconds ?? this.noRetransmissionWarningSeconds,
       backgroundTcpEnabled: backgroundTcpEnabled ?? this.backgroundTcpEnabled,

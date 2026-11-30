@@ -3621,7 +3621,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
       );
       return;
     }
-    final senderPrefix = connector.imageSenderPrefix;
+    final senderPrefix = connector.imageSenderPrefixForChannel(widget.channel.index);
     if (senderPrefix == null) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.imageSend_deviceUnsupported)),
