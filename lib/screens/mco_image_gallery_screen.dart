@@ -611,12 +611,17 @@ class _GalleryTile extends StatelessWidget {
         ),
       );
     } else if (image != null && item.isPackItem) {
-      preview = MCOImageOriginalOrFallback(
-        text: item.textPayload,
-        image: image,
-        maxSize: (item.previewMaxSize ?? 96).toDouble(),
-        expandOriginalToMaxSize: true,
-        originalRelativePaths: item.originalRelativePaths,
+      preview = LayoutBuilder(
+        builder: (context, constraints) => MCOImageOriginalOrFallback(
+          text: item.textPayload,
+          image: image,
+          maxSize: constraints.biggest.shortestSide
+              .clamp(0.0, (item.previewMaxSize ?? 96).toDouble())
+              .toDouble(),
+          expandOriginalToMaxSize: true,
+          applyChatSize: false,
+          originalRelativePaths: item.originalRelativePaths,
+        ),
       );
     } else if (item.pngBytes.isNotEmpty) {
       preview = Image.memory(

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:lottie/lottie.dart';
 
 import '../helpers/mco_image_identity.dart';
+import '../models/mco_image_pack.dart';
 import '../storage/mco_image_gallery_store.dart';
 import '../storage/prefs_manager.dart';
 
@@ -162,6 +163,7 @@ class McoImagePackOriginals {
 
   Map<String, List<String>>? _index;
   Future<void>? _loading;
+  final Map<String, Future<double?>> _chatSizesByPack = {};
   final Map<String, String?> _hashByText = {};
   final LinkedHashMap<String, Future<ResolvedMcoImageOriginal?>>
   _resolvedByPath = LinkedHashMap();
@@ -172,8 +174,40 @@ class McoImagePackOriginals {
       for (final entry in index.entries) entry.key: List.of(entry.value),
     };
     _loading = null;
+    _chatSizesByPack.clear();
     _resolvedByPath.clear();
     _lottiePaths.clear();
+  }
+
+  /// Reads metadata once per installed pack, independently of whether the
+  /// original can be decoded or the user forces the LoRa representation.
+  Future<double?> maxChatSizeForText(String text) async {
+    await _ensureLoaded();
+    final hash = _hashForText(text);
+    final candidates = hash == null ? null : _index?[hash];
+    if (candidates == null || candidates.isEmpty) {
+      return null;
+    }
+    final folder = candidates.first.split('/').first;
+    return _chatSizesByPack.putIfAbsent(folder, () => _readMaxChatSize(folder));
+  }
+
+  Future<double?> _readMaxChatSize(String folder) async {
+    if (folder.isEmpty || folder == '.' || folder == '..' ||
+        folder.contains('\\')) {
+      return null;
+    }
+    try {
+      final packsDir = await MCOImageGalleryStore().packsDirectoryPath();
+      final file = File([packsDir, folder, 'info.json'].join(Platform.pathSeparator));
+      final json = jsonDecode(await file.readAsString());
+      if (json is! Map<String, dynamic>) {
+        return null;
+      }
+      return MCOImagePackMetadata.fromJson(json, folderName: folder).maxChatSize;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<bool> hasOriginalForText(String text) async {

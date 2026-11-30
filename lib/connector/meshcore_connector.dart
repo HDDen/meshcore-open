@@ -9370,11 +9370,14 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
   void _armContactSyncTimeout() {
     _contactSyncTimeout?.cancel();
+    if (_disposed) {
+      return;
+    }
     // Contact sync has no request/response timeout and normally ends only with
     // END_OF_CONTACTS. If BLE drops that final frame, the progress indicator
     // otherwise remains active forever, so treat prolonged RX silence as end.
     _contactSyncTimeout = Timer(_contactSyncIdleTimeout, () {
-      if (!_isLoadingContacts) return;
+      if (_disposed || !_isLoadingContacts) return;
       final contactWork = _contactSyncWork.current;
       appLogger.warn(
         'Contact sync timed out after receiving $_contactSyncReceived contacts',
@@ -13114,7 +13117,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> syncQueuedMessages({bool force = false}) async {
-    if (!isConnected) return;
+    if (_disposed || !isConnected) return;
     if (!force && _isSyncingQueuedMessages) return;
     if (_isProcessingDeferredQueuedContactMessages) {
       _pendingQueueSync = true;
@@ -13173,6 +13176,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _requestNextQueuedMessage() async {
+    if (_disposed) {
+      return;
+    }
     if (!isConnected) {
       _isSyncingQueuedMessages = false;
       _isInitialBacklogDrain = false;
@@ -13223,6 +13229,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _handleQueueSyncTimeout() {
+    if (_disposed) {
+      return;
+    }
     _queuedMessageRequestWork.finishCurrent();
     debugPrint('[QueueSync] Timeout waiting for message; stopping sync');
     _queueSyncTimeout = null;
@@ -16065,7 +16074,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await process();
     } catch (error, stackTrace) {
-      if (queueRevision != _channelInboxRevision) {
+      if (_disposed || queueRevision != _channelInboxRevision) {
         return;
       }
       _appDebugLogService?.error(
@@ -16085,7 +16094,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
 
-    if (queueRevision != _channelInboxRevision) {
+    if (_disposed || queueRevision != _channelInboxRevision) {
       return;
     }
     if (!_isSyncingQueuedMessages || !isConnected) {
@@ -23349,6 +23358,15 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _clearDirectEchoKey('dispose');
     _channelKeyHashCache.clear();
     _disposed = true;
+    _queueSyncTimeout?.cancel();
+    _queueSyncTimeout = null;
+    _contactSyncTimeout?.cancel();
+    _contactSyncTimeout = null;
+    _isSyncingQueuedMessages = false;
+    _queuedMessageSyncInFlight = false;
+    _isLoadingContacts = false;
+    _queuedMessageRequestWork.finishCurrent();
+    _contactSyncWork.finishCurrent();
     _finishBackupChannelSync(false);
     _finishBackupContactRead(null);
     _cancelChannelHopControls();

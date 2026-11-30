@@ -1925,13 +1925,34 @@ building the pack-originals index.
   "author": "Author name, for example Aiwan",
   "authorUrl": "Optional author website URL",
   "packUrl": "Optional URL where this pack can be downloaded",
-  "maxImageSize": 48
+  "maxImageSize": 48,
+  "preferredGalleryView": "LoRa",
+  "maxChatSize": 128
 }
 ```
 
 Required fields are `name`, `id` and `ver`. `author`, `authorUrl`, `packUrl`
-and `maxImageSize` are optional. `maxImageSize`, when present and positive,
+`maxImageSize`, `preferredGalleryView` and `maxChatSize` are optional. `maxImageSize`, when present and positive,
 limits the longest side of the gallery preview for that pack.
+
+The optional `preferredGalleryView` key (spelled exactly this way) selects the
+initial tile view for this pack: `"LoRa"` renders the decoded MCOimg image;
+`"classicFormats"` uses the replacement original through the same mechanism as
+sent/received images. Missing or unrecognized values default to `"LoRa"`.
+Originals preserve their aspect ratio and fit within both the tile and
+`maxImageSize`. Unavailable originals fall back to the MCOimg version.
+Show original / Show BIN switches the current view regardless of the pack default;
+reopening the gallery applies the pack default again. This gallery preference
+does not change the transmitted binary image format.
+
+The optional `maxChatSize` is a finite positive number limiting the longest
+side of a chat image in logical pixels. It caps both replacement originals
+(including animations) and LoRa images, including forced LoRa display and
+fallback when the original is unavailable. Aspect ratios are preserved; the
+limit does not enlarge small originals. Missing, zero, negative or nonnumeric
+values use the default limit of **256 logical pixels**. It does not limit gallery previews, which use
+tile constraints and `maxImageSize`. Metadata comes from the locally installed
+pack and is not added to transmitted packets.
 
 The installed folder name is derived from metadata:
 

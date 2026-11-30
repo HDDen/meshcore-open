@@ -13,13 +13,16 @@ import '../services/app_settings_service.dart';
 import '../services/mco_image_pack_originals.dart';
 import 'mco_image_message.dart';
 
+typedef _McoImageDisplay = ({ResolvedMcoImageOriginal? original, double? maxChatSize});
+
 /// Renders a received MCOimg message, preferring the original image
 /// (Lottie/webp/png/gif/jpg) from an installed *.mcoimg.pack when the
 /// payload identity hash matches a pack item. Falls back to rendering the
 /// received LoRa version when the image is unknown or the original file is
 /// missing. Found originals use their natural dimensions multiplied by the
 /// replacement scale; Lottie also applies its dedicated size percentage. If
-/// no original exists, the normal full-size MCOimg render is used.
+/// no original exists, the MCOimg render is used. Optional pack maxChatSize
+/// caps either representation in chats while preserving its aspect ratio.
 class MCOImageOriginalOrFallback extends StatefulWidget {
   final String text;
   final MCOImage image;
@@ -29,6 +32,9 @@ class MCOImageOriginalOrFallback extends StatefulWidget {
   /// original exists (per-message user override).
   final bool forceLora;
   final bool expandOriginalToMaxSize;
+
+  /// Gallery previews use their own tile limits, not the pack chat limit.
+  final bool applyChatSize;
   final List<String> originalRelativePaths;
 
   const MCOImageOriginalOrFallback({
@@ -38,6 +44,7 @@ class MCOImageOriginalOrFallback extends StatefulWidget {
     this.maxSize = 200,
     this.forceLora = false,
     this.expandOriginalToMaxSize = false,
+    this.applyChatSize = true,
     this.originalRelativePaths = const [],
   });
 
@@ -48,7 +55,8 @@ class MCOImageOriginalOrFallback extends StatefulWidget {
 
 class _MCOImageOriginalOrFallbackState
     extends State<MCOImageOriginalOrFallback> {
-  late Future<ResolvedMcoImageOriginal?> _originalFuture;
+  late Future<_McoImageDisplay>
+      _originalFuture;
   final Set<String> _rejectedOriginalPaths = {};
 
   // Memoized sharpened still, keyed by "<text>|<sharpness>". Sharpening runs a
@@ -68,6 +76,7 @@ class _MCOImageOriginalOrFallbackState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.text != widget.text ||
         oldWidget.forceLora != widget.forceLora ||
+        oldWidget.applyChatSize != widget.applyChatSize ||
         oldWidget.originalRelativePaths != widget.originalRelativePaths) {
       _rejectedOriginalPaths.clear();
       _originalFuture = _resolve();
@@ -76,18 +85,23 @@ class _MCOImageOriginalOrFallbackState
     }
   }
 
-  Future<ResolvedMcoImageOriginal?> _resolve() async {
-    if (widget.forceLora) return null;
-    if (widget.originalRelativePaths.isNotEmpty) {
-      return McoImagePackOriginals.instance.resolveOriginalCandidates(
-        widget.originalRelativePaths,
-        excludedRelativePaths: _rejectedOriginalPaths,
-      );
+  Future<_McoImageDisplay> _resolve() async {
+    final maxChatSize = widget.applyChatSize
+        ? await McoImagePackOriginals.instance.maxChatSizeForText(widget.text)
+        : null;
+    if (widget.forceLora) {
+      return (original: null, maxChatSize: maxChatSize);
     }
-    return McoImagePackOriginals.instance.resolveOriginalForText(
-      widget.text,
-      excludedRelativePaths: _rejectedOriginalPaths,
-    );
+    final original = widget.originalRelativePaths.isNotEmpty
+        ? await McoImagePackOriginals.instance.resolveOriginalCandidates(
+            widget.originalRelativePaths,
+            excludedRelativePaths: _rejectedOriginalPaths,
+          )
+        : await McoImagePackOriginals.instance.resolveOriginalForText(
+            widget.text,
+            excludedRelativePaths: _rejectedOriginalPaths,
+          );
+    return (original: original, maxChatSize: maxChatSize);
   }
 
   void _rejectOriginal(ResolvedMcoImageOriginal original) {
@@ -182,36 +196,44 @@ class _MCOImageOriginalOrFallbackState
     final lottieScalePercent = settings.mcoImageReplacementsLottieScalePercent
         .clamp(10, 100)
         .toInt();
-    final longestSide = widget.image.width > widget.image.height
-        ? widget.image.width
-        : widget.image.height;
-    final displayScale = widget.forceLora || widget.expandOriginalToMaxSize
-        ? widget.maxSize / longestSide
-        : (imageScale > widget.maxSize / longestSide
-              ? widget.maxSize / longestSide
-              : imageScale);
-    final displayWidth = widget.image.width * displayScale;
-    final displayHeight = widget.image.height * displayScale;
-
-    Widget fallbackLora() {
-      return MCOImageMessage(image: widget.image, maxSize: widget.maxSize);
-    }
-
-    Widget replacementSizedFallback() {
-      return SizedBox(
-        width: displayWidth,
-        height: displayHeight,
-        child: MCOImageMessage(
-          image: widget.image,
-          maxSize: longestSide * displayScale,
-        ),
-      );
-    }
-
-    return FutureBuilder<ResolvedMcoImageOriginal?>(
+    return FutureBuilder<_McoImageDisplay>(
       future: _originalFuture,
       builder: (context, snapshot) {
-        final resolved = snapshot.data;
+        final display = snapshot.data;
+        if (display == null) {
+          return const SizedBox.shrink();
+        }
+        final resolved = display.original;
+        final chatMaxSize = display.maxChatSize;
+        final maxSize = chatMaxSize != null && chatMaxSize < widget.maxSize
+            ? chatMaxSize
+            : widget.maxSize;
+        final longestSide = widget.image.width > widget.image.height
+            ? widget.image.width
+            : widget.image.height;
+        final displayScale = widget.forceLora || widget.expandOriginalToMaxSize
+            ? maxSize / longestSide
+            : (imageScale > maxSize / longestSide
+                  ? maxSize / longestSide
+                  : imageScale);
+        final displayWidth = widget.image.width * displayScale;
+        final displayHeight = widget.image.height * displayScale;
+
+        Widget fallbackLora() {
+          return MCOImageMessage(image: widget.image, maxSize: maxSize);
+        }
+
+        Widget replacementSizedFallback() {
+          return SizedBox(
+            width: displayWidth,
+            height: displayHeight,
+            child: MCOImageMessage(
+              image: widget.image,
+              maxSize: longestSide * displayScale,
+            ),
+          );
+        }
+
         if (resolved == null) {
           return snapshot.connectionState == ConnectionState.done
               ? fallbackLora()
@@ -221,13 +243,13 @@ class _MCOImageOriginalOrFallbackState
         final resolvedDisplaySize = resolved.isLottie
             ? resolved.displaySizeAtScale(
                 imageScale * lottieScalePercent / 100,
-                maxSize: widget.expandOriginalToMaxSize ? widget.maxSize : null,
+                maxSize: widget.expandOriginalToMaxSize ? maxSize : chatMaxSize,
               )
             : (widget.expandOriginalToMaxSize
                   ? resolved.displaySizeAtScale(
-                      widget.maxSize / resolved.naturalSize.longestSide,
+                      maxSize / resolved.naturalSize.longestSide,
                     )
-                  : resolved.displaySizeAtScale(imageScale));
+                  : resolved.displaySizeAtScale(imageScale, maxSize: chatMaxSize));
 
         // Nearest-neighbor preserves hard pixel edges when scaling originals.
         final filterQuality = settings.mcoImageScaleNearestNeighbor

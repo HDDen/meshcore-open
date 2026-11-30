@@ -573,6 +573,8 @@ class MCOImageGalleryStore {
               groupName: pack.groupTitle,
               packFolderName: pack.folderName,
               previewMaxSize: pack.maxImageSize,
+              showPngFallback: pack.preferredGalleryView ==
+                  MCOImageGalleryView.classicFormats,
               binaryPayload: binaryPayload,
               pngBytes: Uint8List(0),
               originalFileName: originalFileNames.first,

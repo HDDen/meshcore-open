@@ -173,3 +173,17 @@ AEIC retries also use adaptive TX Power when enabled: the configured last channe
 Right-click an AEIC image card on desktop, or hold it on touch devices, to open its actions. The menu offers packet information, decoding again while the encoded data remains available, and deletion from local image history. The sender label and metadata are also part of this menu target; ordinary taps keep opening or processing the image.
 
 AEIC cards use the same themed bubble surface and attempt/power badge as channel text messages, including separated metadata. Active retries show a circular spinner with the attempt number; confirmed adaptive TX/LNA transmissions show the lightning badge immediately and retain it in image history. The reconstruction caption uses the metadata font size and still wraps in full.
+
+## Pack gallery defaults
+
+In a `.mcoimg.pack`, optional `info.json` key `preferredGalleryView` selects the
+initial gallery display: `"LoRa"` (default) shows MCOimg previews; `"classicFormats"`
+shows replacement originals. Missing/unknown values retain LoRa previews. Originals
+keep their aspect ratio and fit the tile, respecting `maxImageSize`; unavailable
+originals fall back to MCOimg. **Show original / Show BIN** still switches either
+way for the current gallery session. Reopening the gallery reapplies the pack
+default. Optional `maxChatSize` caps the longest side of both original and LoRa
+chat images in logical pixels, preserving aspect ratio. It accepts a finite
+positive number; omitted/invalid values use the default limit of 256 logical pixels. Gallery
+sizes remain independent. These settings are local pack metadata, not wire data.
+See the [pack metadata reference](../docs/mcoimg_v3_reference.md).

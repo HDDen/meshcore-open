@@ -5,7 +5,8 @@ import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:meshcore_open/helpers/background_work_tracker.dart';
 
-// Реальные request/write/dispatch и отдельные счётчики. Baseline не меняется.
+// Реальные request/write/dispatch и отдельные счётчики. После dispose
+// логическое ожидание завершается, новые запросы очереди не отправляются.
 class _RequestConnector extends MeshCoreConnector {
   bool connected = true;
   bool disposed = false;
@@ -255,27 +256,31 @@ void main() {
     });
   }, timeout: timeout);
 
-  testWidgets('dispose preserves the wait until its existing timeout drains it', (tester) async {
+  testWidgets('dispose releases the request wait and cancels its timeout', (tester) async {
     await _withRequest(tester, (c) async {
       await c.syncQueuedMessages();
+      _expectWork(c, requests: 1);
       c.dispose();
-      _expectWork(c, requests: 1, closed: true);
-      await tester.pump(const Duration(seconds: 5));
       _expectWork(c, closed: true);
-      expect(c.frames, [[cmdSyncNextMessage]]);
-    });
-  }, timeout: timeout);
-
-  testWidgets('late request after close keeps old execution without a new holding', (tester) async {
-    await _withRequest(tester, (c) async {
-      c.dispose();
       final revision = c.backgroundWorkSnapshot.revision;
-      await c.syncQueuedMessages();
-      _expectWork(c, closed: true);
       await tester.pump(const Duration(seconds: 5));
       _expectWork(c, closed: true);
       expect(c.backgroundWorkSnapshot.revision, revision);
       expect(c.frames, [[cmdSyncNextMessage]]);
+    });
+  }, timeout: timeout);
+
+  testWidgets('late requests after dispose create neither writes nor holdings', (tester) async {
+    await _withRequest(tester, (c) async {
+      c.dispose();
+      final revision = c.backgroundWorkSnapshot.revision;
+      await c.syncQueuedMessages();
+      await c.syncQueuedMessages(force: true);
+      _expectWork(c, closed: true);
+      await tester.pump(const Duration(seconds: 5));
+      _expectWork(c, closed: true);
+      expect(c.backgroundWorkSnapshot.revision, revision);
+      expect(c.frames, isEmpty);
     });
   }, timeout: timeout);
 

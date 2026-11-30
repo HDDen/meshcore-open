@@ -1,4 +1,8 @@
+enum MCOImageGalleryView { lora, classicFormats }
+
 class MCOImagePackMetadata {
+  static const double defaultMaxChatSize = 256;
+
   final String name;
   final String id;
   final String version;
@@ -6,6 +10,8 @@ class MCOImagePackMetadata {
   final String? authorUrl;
   final String? packUrl;
   final int? maxImageSize;
+  final double maxChatSize;
+  final MCOImageGalleryView preferredGalleryView;
   final String folderName;
 
   const MCOImagePackMetadata({
@@ -17,6 +23,8 @@ class MCOImagePackMetadata {
     this.authorUrl,
     this.packUrl,
     this.maxImageSize,
+    this.maxChatSize = defaultMaxChatSize,
+    this.preferredGalleryView = MCOImageGalleryView.lora,
   });
 
   String get groupId => 'pack:$folderName';
@@ -47,6 +55,7 @@ class MCOImagePackMetadata {
     }
 
     final maxImageSize = json['maxImageSize'];
+    final maxChatSize = json['maxChatSize'];
     return MCOImagePackMetadata(
       name: name,
       id: id,
@@ -57,6 +66,12 @@ class MCOImagePackMetadata {
       maxImageSize: maxImageSize is int && maxImageSize > 0
           ? maxImageSize
           : null,
+      maxChatSize: maxChatSize is num && maxChatSize.isFinite && maxChatSize > 0
+          ? maxChatSize.toDouble()
+          : defaultMaxChatSize,
+      preferredGalleryView: json['preferredGalleryView'] == 'classicFormats'
+          ? MCOImageGalleryView.classicFormats
+          : MCOImageGalleryView.lora,
       folderName: folderName,
     );
   }

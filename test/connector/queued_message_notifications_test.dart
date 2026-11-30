@@ -424,6 +424,26 @@ Future<void> main() async {
     PrefsManager.reset();
   });
 
+  for (final contacts in [false, true]) {
+    testWidgets('dispose cancels ${contacts ? 'contact' : 'queue'} sync timeout', (tester) async {
+      final connector = _QueueConnector();
+      addTearDown(connector.dispose);
+      if (contacts) {
+        await connector.getContacts(preserveExisting: true);
+        expect(connector.sent.single.first, cmdGetContacts);
+      } else {
+        await connector.syncQueuedMessages();
+        expect(connector.syncRequests, 1);
+      }
+      final sentBeforeDispose = connector.sent.length;
+      connector.dispose();
+      // Advance beyond both the queue (5 s) and contact (10 s) idle timeouts.
+      await tester.pump(const Duration(seconds: 20));
+      expect(connector.sent, hasLength(sentBeforeDispose));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   group('the node\'s queue', () {
     Future<void> waitForInboxEmpty(String nodeKey) async {
       final deadline = DateTime.now().add(const Duration(seconds: 5));

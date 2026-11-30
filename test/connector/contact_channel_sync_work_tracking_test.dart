@@ -429,18 +429,22 @@ void main() {
     }
   }, timeout: timeout);
 
-  testWidgets('dispose leaves the contact wait until its existing idle timeout', (tester) async {
+  testWidgets('dispose releases the contact wait and cancels its idle timeout', (tester) async {
     final c = _SyncConnector();
     try {
       await c.getContacts(preserveExisting: true);
-      c.connected = false;
+      _expectWork(c, contacts: 1);
+      final sentBeforeDispose = List<List<int>>.of(c.frames);
       c.dispose();
       expect(c.backgroundWorkSnapshot.isClosed, isTrue);
-      _expectWork(c, contacts: 1);
+      _expectWork(c);
+      final revision = c.backgroundWorkSnapshot.revision;
       await tester.pump(const Duration(seconds: 9));
-      _expectWork(c, contacts: 1);
+      _expectWork(c);
       await tester.pump(const Duration(seconds: 1));
       _expectWork(c);
+      expect(c.backgroundWorkSnapshot.revision, revision);
+      expect(c.frames, sentBeforeDispose);
     } finally {
       c.connected = false;
       c.resetSyncProgressForTest();
