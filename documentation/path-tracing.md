@@ -50,6 +50,11 @@ an over-limit route or use As entered. Packed routing widths must be handled per
 see [routing paths](routing-paths.md). A successful trace provides per-hop SNR. The manual
 editor needs GPS/tiles only when View map is opened.
 
+Android phone coordinates use the system `LocationManager`, including the
+location-enabled check, without requiring Google Location Services. This also
+applies to route maps opened from a contact. Phone-location failure keeps the
+existing radio-position fallback; tracing itself does not require a phone GPS fix.
+
 ## Result maps and animation
 
 The route polyline runs from self through repeater hops to the target. Known-GPS hops

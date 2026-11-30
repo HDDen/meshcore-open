@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../helpers/wardrive_background_requirements.dart';
+import '../helpers/phone_location_service.dart';
 import '../utils/platform_info.dart';
 import 'notification_service.dart';
 
@@ -27,7 +28,7 @@ class WardriveForegroundService {
     return [
       if (!await NotificationService().areNotificationsEnabled())
         WardriveBackgroundRequirement.notifications,
-      if (!await Geolocator.isLocationServiceEnabled())
+      if (!await PhoneLocationService.instance.isLocationServiceEnabled())
         WardriveBackgroundRequirement.locationServices,
       if (await Geolocator.checkPermission() != LocationPermission.always)
         WardriveBackgroundRequirement.locationAlways,
@@ -54,7 +55,7 @@ class WardriveForegroundService {
         return notifications.areNotificationsEnabled();
       case WardriveBackgroundRequirement.locationServices:
         await _openSettingsAndWait(Geolocator.openLocationSettings);
-        return Geolocator.isLocationServiceEnabled();
+        return PhoneLocationService.instance.isLocationServiceEnabled();
       case WardriveBackgroundRequirement.locationAlways:
         // "All the time" is granted on the app's permission screen; Android
         // asks for "while in use" first, in a prompt of its own.

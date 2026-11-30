@@ -73,6 +73,9 @@ class MainActivity : FlutterActivity() {
         if (!flutterEngine.plugins.has(CpuPolicyBridge::class.java)) {
             flutterEngine.plugins.add(CpuPolicyBridge())
         }
+        if (!flutterEngine.plugins.has(PhoneLocationBridge::class.java)) {
+            flutterEngine.plugins.add(PhoneLocationBridge())
+        }
         FlutterEngineCache.getInstance().put(ENGINE_CACHE_ID, flutterEngine)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
 import '../helpers/continuous_location_subscription.dart';
+import '../helpers/phone_location_service.dart';
 import '../helpers/wardrive_background_requirements.dart';
 import '../helpers/wardrive_coverage_helper.dart';
 import '../storage/prefs_manager.dart';
@@ -93,10 +94,7 @@ class WardriveService extends ChangeNotifier with WidgetsBindingObserver {
   late final _continuousLocation = ContinuousLocationSubscription<Position>(
     prepare: _ensureLocationAvailable,
     openStream: () => Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 0,
-      ),
+      locationSettings: PhoneLocationService.instance.settings(),
     ),
     onData: _handleContinuousLocation,
     onError: _handleContinuousLocationError,
@@ -734,9 +732,8 @@ class WardriveService extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed || revision != _locationRevision) return;
 
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
+        locationSettings: PhoneLocationService.instance.settings(
+          timeLimit: const Duration(seconds: 15),
         ),
       );
       if (_disposed || revision != _locationRevision) return;
@@ -773,7 +770,7 @@ class WardriveService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _ensureLocationAvailable() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await PhoneLocationService.instance.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw StateError('Phone location service is disabled');
     }

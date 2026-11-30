@@ -5,6 +5,11 @@ tiles and supports zoom **2–18**; initial framing uses the spread of plotted p
 [Themes](themes.md) can tint tiles and replace markers while retaining status indicators.
 Route building and trace results have a separate [path-tracing guide](path-tracing.md).
 
+Android phone-location requests and continuous wardrive updates use the system
+`LocationManager`; the enabled check also avoids Google Location Services.
+Location permission and the system location switch are still required. Other
+platforms retain their existing location provider.
+
 ## Location Data Sources
 
 | Source | Meaning |
