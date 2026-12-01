@@ -13,6 +13,12 @@ The source/documentation map is [CLAUDE.md](CLAUDE.md).
 - Keep private/premium internals inside lib_serv. Its documentation entry point
   is lib_serv/docs/README.md; do not copy private implementation details into
   public guides or public source comments.
+- Public glue required by private-module features must not identify the feature
+  through function/method names, variables, fields, invoked bridge/helper names,
+  comments, error messages or logs. Use neutral identifiers and opaque diagnostic
+  codes. Keep explanatory names, error/log texts, logging and revealing tests/docs
+  in lib_serv; public stubs must remain neutral. Review the public diff for these
+  clues before handing changes to the owner.
 - Read CONTRIBUTING.md for branch/PR work, not for every small local edit.
   Explicit owner authorization takes precedence over generic contributor rules.
 - Do not contact upstream or publish messages/issues/comments without explicit
@@ -53,7 +59,12 @@ The source/documentation map is [CLAUDE.md](CLAUDE.md).
 - Compare performance before/after with the same script and corpus. The agent
   prepares the benchmark; the owner runs it. Do not claim measured improvements
   without results.
-- Put fork-specific mechanisms in focused helper files.
+- Put fork-specific mechanisms in focused helper files, including connector and
+  UI behavior. Keep upstream-owned files to minimal calls/adapters instead of
+  embedding feature implementations; preserve this boundary when extending them
+  to reduce future upstream merge conflicts.
+- Keep private-feature helpers in lib_serv. Public helpers are only for necessary
+  host integration and follow the neutral naming/diagnostic rules above.
 - chat_screen.dart, channel_chat_screen.dart and map_screen.dart have mixed line
   endings. Edit byte-safely; never normalize or format the entire files.
 
