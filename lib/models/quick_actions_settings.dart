@@ -20,7 +20,8 @@ enum QuickAction {
   readAll,
   channelIndices,
   radioNoise,
-  radioTxPower;
+  radioTxPower,
+  mco0;
 
   bool get isCliCommand => this == cliCommand1 || this == cliCommand2;
   bool get isChannelMessage => this == channelMessage1 || this == channelMessage2;

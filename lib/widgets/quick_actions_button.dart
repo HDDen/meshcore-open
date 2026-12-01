@@ -246,6 +246,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       QuickAction.bleProxy => proxyAllowed &&
           sections?.allowsCompanionProxyBle == true &&
           sections?.companionProxyEnabled == true,
+      QuickAction.mco0 => sections?.mcoY0(context)?.c == true,
       QuickAction.manageKeys => connector.additionalIdentityInbox != null,
       QuickAction.channelMessage1 || QuickAction.channelMessage2 =>
         _online && connector.isSessionReady,
@@ -259,6 +260,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
     QuickAction.companionProxy => widget.sections?.companionProxyEnabled == true,
     QuickAction.tcpProxy => widget.sections?.companionProxyTcpEnabled == true,
     QuickAction.bleProxy => widget.sections?.companionProxyBleEnabled == true,
+    QuickAction.mco0 => widget.sections?.mcoY0(context)?.d == true,
     _ => false,
   };
 
@@ -331,6 +333,8 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
         case QuickAction.bleProxy:
           await sections!.setCompanionProxyBleEnabled(enable);
           if (_active(action) != enable) throw StateError('Proxy state unchanged');
+        case QuickAction.mco0:
+          await sections!.mcoY0(context)!.e();
         case QuickAction.cliCommand1:
         case QuickAction.cliCommand2:
           await connector.companionCli.sendCommand(item.text, reportFailure: true);
@@ -378,6 +382,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
   _QuickActionsDestination? _settingsDestination(QuickAction action) {
     final sections = widget.sections;
     return switch (action) {
+    QuickAction.mco0 => sections?.mcoY0(context)?.f,
     QuickAction.adaptiveTxPower => (context) => Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const ModSettingsScreen(
         initialTarget: SettingsNavigationTarget.adaptiveTxPower,
@@ -421,6 +426,8 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       available: available,
       pending: _pending == item.action,
       reading: _reading(item.action),
+      labelOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.a : null,
+      iconOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.b : null,
       onTap: _pending == null && available ? () => _activate(item) : null,
       onConfigure: _pending == null && settingsDestination != null
           ? () => _close(settingsDestination) : null,
@@ -440,7 +447,8 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       final scale = settings.uiScale.clamp(0.5, 2.0).toDouble();
       final diameter = 42 * scale;
       final labelScale = MediaQuery.textScalerOf(context).scale(1);
-      final items = settings.quickActions.items.where((item) => item.visible);
+      final items = settings.quickActions.items.where((item) => item.visible &&
+          (item.action != QuickAction.mco0 || widget.sections?.mcoY0(context) != null));
       const inset = EdgeInsets.symmetric(horizontal: 24, vertical: 24);
       const contentPadding = EdgeInsets.fromLTRB(16, 20, 16, 8);
       const gap = 8.0;
@@ -517,6 +525,8 @@ class _QuickActionTile extends StatelessWidget {
     required this.onTap,
     required this.reading,
     required this.onConfigure,
+    this.labelOverride,
+    this.iconOverride,
   });
 
   final QuickActionItem item;
@@ -529,12 +539,14 @@ class _QuickActionTile extends StatelessWidget {
   final VoidCallback? onTap;
   final String? reading;
   final VoidCallback? onConfigure;
+  final String? labelOverride;
+  final IconData? iconOverride;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final label = item.label(context.l10n);
+    final label = item.label(context.l10n, fallbackLabel: labelOverride);
     return SizedBox(
       width: width,
       child: Semantics(
@@ -561,7 +573,7 @@ class _QuickActionTile extends StatelessWidget {
                     border: active ? null : Border.all(color: scheme.primary),
                   ),
                   child: reading == null ? Icon(
-                    item.action.icon,
+                    iconOverride ?? item.action.icon,
                     size: math.min(iconSize, diameter),
                     color: active ? scheme.onPrimary : scheme.primary,
                     applyTextScaling: false,

@@ -93,6 +93,7 @@ import '../helpers/reconnect_power_settings.dart';
 import '../helpers/ui_notification_batcher.dart';
 import '../helpers/channel_mention_matcher.dart';
 import '../helpers/heard_channel_packets.dart';
+import '../helpers/message_search_queries.dart';
 import '../helpers/additional_identity_text_packet.dart';
 import '../helpers/companion_proxy_identity_messages.dart';
 import '../helpers/meshcore_expanded_identity.dart';

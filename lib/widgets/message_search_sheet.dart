@@ -10,6 +10,7 @@ import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
 import '../helpers/cancellable_compute.dart';
 import '../helpers/message_search_worker.dart';
+import '../helpers/message_search_queries.dart';
 import '../helpers/legacy_sender_blocker.dart';
 import '../l10n/l10n.dart';
 import '../models/app_settings.dart';
@@ -429,25 +430,9 @@ class _MessageSearchSheetState extends State<MessageSearchSheet> {
     );
   }
 
-  List<String> _normalizedSearchQueries(String query, AppSettings settings) {
-    final variants = <String>{query.toLowerCase()};
-    for (final profile in settings.cyr2latProfiles) {
-      final encoded = _transliterate(query, profile.charMap).toLowerCase();
-      if (encoded.trim().length >= _minimumQueryLength) {
-        variants.add(encoded);
-      }
-    }
-    return variants.toList(growable: false);
-  }
-
-  String _transliterate(String text, Map<String, String> charMap) {
-    final buffer = StringBuffer();
-    for (final rune in text.runes) {
-      final char = String.fromCharCode(rune);
-      buffer.write(charMap[char] ?? char);
-    }
-    return buffer.toString();
-  }
+  List<String> _normalizedSearchQueries(String query, AppSettings settings) =>
+      buildMessageSearchQueries(query, minimumLength: _minimumQueryLength,
+        maps: settings.cyr2latProfiles.map((profile) => profile.charMap));
 
   Future<List<_MessageSearchSourceDescriptor>> _collectChannelSources({
     required MeshCoreConnector connector,

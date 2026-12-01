@@ -7,6 +7,21 @@ import 'package:meshcore_open/helpers/heard_channel_packets.dart';
 // cap and by a clear.
 
 void main() {
+  test('lookup observes existing claims without creating or changing them', () async {
+    final heard = HeardChannelPackets();
+    expect(heard.lookup('unknown'), isNull);
+    expect(heard.length, 0);
+    expect(heard.claim('known'), isNull);
+    final pending = heard.lookup('known');
+    expect(heard.pendingCount, 1);
+    heard.settle('known', const HeardAsMessage('message'));
+    expect(await pending, isA<HeardAsMessage>().having((v) => v.messageId, 'messageId', 'message'));
+    expect(heard.pendingCount, 0);
+    expect(await heard.lookup('known'), isA<HeardAsMessage>());
+    heard.clear();
+    expect(heard.lookup('known'), isNull);
+  });
+
   group('keys', () {
     test('a text key follows the channel, the packet timestamp, the sender '
         'and the raw text', () {

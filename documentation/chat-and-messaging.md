@@ -54,7 +54,7 @@ the active chat. Existing history stays quiet.
 
 Search Messages is available from the Contacts and Channels list menus and from each contact, room-server, or channel chat. On Windows and Linux, Ctrl+F opens the same sheet.
 
-- Input is case-insensitive and debounced for 1500 ms.
+- Input is case-insensitive and debounced for 1500 ms. Query preparation also includes variants from the current cyr2lat profiles; it is shared by search entry points without changing punctuation or whitespace matching.
 - Stored compressed text is decoded before matching; binary image payloads are not presented as searchable text.
 - Results appear in bounded batches without blocking the UI and are sorted newest first.
 - Channel searches deduplicate the same message saved under multiple node scopes and prefer a copy that can be materialized in the open chat.

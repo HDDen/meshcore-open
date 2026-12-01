@@ -133,7 +133,139 @@ class _McoD0 {
         q1?.addListener(q0);
         return () => q1?.removeListener(q0);
       },
+      r: (q0) => buildMessageSearchQueries(q0, maps: [
+        for (final q1 in p0._appSettingsService?.settings.cyr2latProfiles ?? const <Cyr2LatProfile>[])
+          q1.charMap,
+      ]),
+      q: (q0, q1) => f(p0, p1, q0, q1),
+      o: (q0, q1) => e(p0, p1, q0, q1),
+      p: (q0) {
+        p0.addListener(q0);
+        return () { if (!p0._disposed) p0.removeListener(q0); };
+      },
     );
+  }
+
+  Future<({bool? a, String? b})?> f(MeshCoreConnector p0, SettingsSectionsService? p1,
+      Uint8List q0, List<String> q1) async {
+    final q2 = p0.txPowerSession;
+    bool q3() => !p0._disposed && q2 != null && p0.txPowerSession == q2 &&
+      identical(p0._settingsSectionsService, p1);
+    if (!q3()) return null;
+    final q4 = p0._parseRawPacket(q0), q5 = d(p0, p1, q0);
+    if (q4 == null || q5 == null) return null;
+    try {
+      DecodedMcmpAppMessage? q6;
+      String? q7;
+      if (q4.payloadType == 5) {
+        if (q5.a.length < 6 || (q5.a[4] >> 2) != 0) return null;
+        final q8 = BufferReader(q5.a);
+        final q9 = q8.readUInt32LE();
+        q8.readByte();
+        final q10 = p0._splitSenderText(q8.readCString());
+        q7 = q10.senderName;
+        q6 = MessageTextCodec.tryDecodeKnownCompressionDetails(q10.text,
+          inheritedTimestamp: q9)?.mcmpMessage;
+        if (q6 == null) {
+          return (a: q10.text.trimLeft().startsWith(McmpAppCodec.textPrefix) ? null : false, b: null);
+        }
+      } else {
+        final q8 = p0._groupDataOf(q5.a);
+        if (q8 == null) return null;
+        final q9 = ChannelBinaryDataHelper.tryDecodeAppData(dataType: q8.dataType, payload: q8.payload);
+        q7 = q9?.senderName;
+        q6 = q9?.mcmpMessage;
+        if (q6 == null) { return (a: q8.dataType == ChannelAppDataHelper.appDataType && q9 == null ? null : false, b: null); }
+      }
+      if (q7 == null) return null;
+      if (q6.signature == null) { return (a: false, b: null); }
+      for (final q8 in p0._channels.isNotEmpty ? p0._channels : p0._cachedChannels) {
+        if (q8.isEmpty || crypto.sha256.convert(q8.psk).toString() != q5.b) continue;
+        final q9 = [...p0._contacts];
+        for (final q10 in q1) {
+          if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(q10)) continue;
+          q9.add(Contact(publicKey: hexToPubKey(q10), name: q7, type: advTypeChat,
+            pathLength: -1, path: Uint8List(0), lastSeen: DateTime.fromMillisecondsSinceEpoch(0)));
+        }
+        final q10 = await McmpSignatureVerifier.verifyChannelMessage(message: q6,
+          senderName: q7, channelPsk: q8.psk, contacts: q9);
+        return (a: true, b: q3() && q10.status == McmpSignatureStatus.valid ? q10.verifiedSenderKeyHex : null);
+      }
+      return (a: true, b: null);
+    } finally { q5.a.fillRange(0, q5.a.length, 0); }
+  }
+
+  Future<bool> e(MeshCoreConnector p0, SettingsSectionsService? p1,
+      Uint8List q0, bool Function() q1) async {
+    final q2 = p0.txPowerSession;
+    bool q3() => !p0._disposed && q1() && q2 != null &&
+        p0.txPowerSession == q2 && identical(p0._settingsSectionsService, p1);
+    if (!q3()) return true;
+    final q4 = p0._parseRawPacket(q0);
+    if (q4 == null || !q4.isFlood || q4.pathBytes.isEmpty ||
+        (q4.payloadType != 5 && q4.payloadType != 6) || q4.payload.length < 4) {
+      return true;
+    }
+    var q5 = false;
+    final q6 = p0._channels.isNotEmpty ? p0._channels : p0._cachedChannels;
+    for (final q7 in q6) {
+      if (q7.isEmpty || p0._isSuppressedChannelSlot(q7.index) ||
+          p0._computeChannelHash(q7.psk) != q4.payload[0]) {
+        continue;
+      }
+      final q8 = p0._decryptPayload(q7.psk, Uint8List.sublistView(q4.payload, 1));
+      if (q8 == null) continue;
+      try {
+        String q9;
+        String? q10;
+        int? q11;
+        _ParsedText? q12;
+        if (q4.payloadType == 5) {
+          if (q8.length < 6 || (q8[4] >> 2) != 0) continue;
+          final q13 = BufferReader(q8);
+          q11 = q13.readUInt32LE();
+          q13.readByte();
+          q12 = p0._splitSenderText(q13.readCString());
+          q9 = HeardChannelPackets.textKey(channelIndex: q7.index,
+            timestampSeconds: q11, senderName: q12.senderName, rawText: q12.text);
+        } else {
+          final q13 = p0._groupDataOf(q8);
+          if (q13 == null) continue;
+          q10 = p0._computeChannelDataHash(q7.index, q13.dataType, q13.payload);
+          q9 = q10;
+        }
+        final q14 = await p0._heardChannelPackets.lookup(q9);
+        if (!q3()) return true;
+        if (q14 is HeardAsReaction) { q5 = true; continue; }
+        final q15 = p0._channelMessages[q7.index];
+        if (q15 == null) continue;
+        final q16 = q15.lastIndexWhere((q17) => !q17.isOutgoing &&
+          (q14 is HeardAsMessage ? q17.messageId == q14.messageId :
+            q10 != null ? q17.packetHash == q10 :
+            q17.timestamp.millisecondsSinceEpoch ~/ 1000 == q11 &&
+            q17.senderName == q12?.senderName && (q17.rawText ?? q17.text) == q12?.text));
+        if (q16 < 0) continue;
+        final q17 = q15[q16];
+        if (q17.pathVariants.isNotEmpty && q17.pathHashWidth != null &&
+            q17.pathHashWidth != q4.pathHashWidth) {
+          continue;
+        }
+        q5 = true;
+        if (q17.pathVariants.any((q18) => p0._pathsEqual(q18, q4.pathBytes))) continue;
+        final q18 = q17.copyWith(pathVariants: [...q17.pathVariants, q4.pathBytes],
+          pathHashWidth: q17.pathHashWidth ?? q4.pathHashWidth);
+        q15[q16] = q18;
+        try {
+          await p0._channelMessageStore.saveChannelMessage(q7.index, q18, requireBinding: true);
+        } catch (_) {
+          if (q3() && q16 < q15.length && identical(q15[q16], q18)) { q15[q16] = q17; }
+          rethrow;
+        }
+        if (!q3()) return true;
+        p0.notifyListeners();
+      } finally { q8.fillRange(0, q8.length, 0); }
+    }
+    return q5;
   }
 
   ({Uint8List a, String b})? d(MeshCoreConnector p0,

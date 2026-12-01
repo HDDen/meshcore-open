@@ -108,6 +108,16 @@ class HeardChannelPackets {
     return pending.future.timeout(processingTimeout, onTimeout: () => null);
   }
 
+  Future<HeardChannelPacket?>? lookup(String key, {DateTime? now}) {
+    _prune(now ?? DateTime.now());
+    final entry = _entries[key];
+    if (entry == null) return null;
+    final pending = entry.pending;
+    return pending == null
+        ? Future<HeardChannelPacket?>.value(entry.outcome)
+        : pending.future.timeout(processingTimeout, onTimeout: () => null);
+  }
+
   /// Records what the packet claimed under [key] became and releases the
   /// copies waiting for it. A key no longer claimed, pruned or trimmed
   /// meanwhile, is recorded anew.

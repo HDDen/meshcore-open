@@ -142,7 +142,14 @@ class SettingsSectionsService extends ChangeNotifier {
     List<({String a, String b})> Function()? l,
     List<Map<String, String>> Function()? m,
     void Function() Function(void Function())? n,
+    Future<bool> Function(Uint8List, bool Function())? o,
+    void Function() Function(void Function())? p,
+    Future<({bool? a, String? b})?> Function(Uint8List, List<String>)? q,
+    List<String> Function(String)? r,
   }) {}
+
+  ({String a, IconData b, bool c, bool d, Future<void> Function() e,
+    Future<void> Function(BuildContext) f})? mcoY0(BuildContext a) => null;
 
   String mcoQ1(int a) => '';
 

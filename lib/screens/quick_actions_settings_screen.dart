@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -42,7 +43,9 @@ class QuickActionsSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final service = context.watch<AppSettingsService>();
-    final items = service.settings.quickActions.items;
+    final extension = context.watch<SettingsSectionsService?>()?.mcoY0(context);
+    final items = service.settings.quickActions.items.where((item) =>
+      item.action != QuickAction.mco0 || extension != null).toList(growable: false);
     final l10n = context.l10n;
     final header = service.settings.quickActionsHeader;
     final display = header.display;
@@ -137,12 +140,15 @@ class QuickActionsSettingsScreen extends StatelessWidget {
           onReorderItem: (oldIndex, newIndex) {
             final settings = service.settings;
             service.updateSettings(settings.copyWith(
-              quickActions: settings.quickActions.reorder(oldIndex, newIndex),
+              quickActions: settings.quickActions.reorder(
+                settings.quickActions.items.indexWhere((item) => item.action == items[oldIndex].action),
+                settings.quickActions.items.indexWhere((item) => item.action == items[newIndex].action)),
             ));
           },
           itemBuilder: (_, index) {
             final item = items[index];
-            final label = item.label(l10n);
+            final label = item.label(l10n,
+              fallbackLabel: item.action == QuickAction.mco0 ? extension?.a : null);
             return MeshCard(
               key: ValueKey(item.action),
               padding: EdgeInsets.zero,
@@ -153,7 +159,7 @@ class QuickActionsSettingsScreen extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
                 child: Row(
                   children: [
-                    Icon(item.action.icon),
+                    Icon(item.action == QuickAction.mco0 ? extension?.b : item.action.icon),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
