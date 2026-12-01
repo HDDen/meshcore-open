@@ -6748,12 +6748,13 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _settingsSectionsService = service;
   }
 
-  /// Синтетическое состояние без привязки stores к ноде и чтения настоящей БД.
+  /// Синтетическое состояние; привязка истории включается отдельно для тестовой БД.
   @visibleForTesting
   void setPacketReplayFixtureForTest({
     required Uint8List selfKey,
     List<Contact> contacts = const [],
     List<Channel> channels = const [],
+    bool bindChannelHistory = false,
   }) {
     _setSelfPublicKey(Uint8List.fromList(selfKey));
     _contacts
@@ -6762,6 +6763,11 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _channels
       ..clear()
       ..addAll(channels);
+    if (bindChannelHistory) {
+      _channelMessageStore
+        ..setPublicKeyHex = selfPublicKeyHex
+        ..replaceChannels(channels);
+    }
   }
 
   /// Только синтетический RAM-ключ теста, без запроса/чтения ключа ноды.
@@ -8684,6 +8690,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
             _nodeLocalBackupSession != _nodeIdentityWriteSession)) {
       throw StateError('Radio identity replacement in progress');
     }
+    _mcoD0.g(this, _settingsSectionsService, data);
     _bleDebugLogService?.logFrame(data, outgoing: true);
     final testWriter = _frameWriterForTest;
     if (testWriter != null) {

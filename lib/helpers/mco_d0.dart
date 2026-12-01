@@ -4,6 +4,7 @@ class _McoD0 {
   final _a = DirectEchoKeyStore();
   TxPowerSession? _b;
   Object? _c;
+  final _d = Set<Uint8List>.identity();
 
   void a() {
     c();
@@ -13,6 +14,7 @@ class _McoD0 {
   void c() {
     _a.clear();
     _b = null;
+    _d.clear();
   }
 
   void b(MeshCoreConnector p0, SettingsSectionsService? p1) {
@@ -36,16 +38,15 @@ class _McoD0 {
         if (q0.length > maxFrameSize - 2 || q0.length < 2) {
           throw ArgumentError(p3?.call(0));
         }
-        await p0._dispatchFrame(
-          Uint8List.fromList([cmdSendRawPacket, q1, ...q0]),
-          waitForGenericAck: true,
-          beforeSend: () {
-            if (p0._disposed || !identical(p0._settingsSectionsService, p1) ||
-                !q2()) {
+        final q3 = Uint8List.fromList([cmdSendRawPacket, q1, ...q0]);
+        _d.add(q3);
+        try {
+          await p0._dispatchFrame(q3, waitForGenericAck: true, beforeSend: () {
+            if (p0._disposed || !identical(p0._settingsSectionsService, p1) || !q2()) {
               throw StateError(p3?.call(1) ?? '');
             }
-          },
-        );
+          });
+        } finally { _d.remove(q3); }
       }),
       c: p0._estimateTextPacketAirtime,
       d: (q0) {
@@ -133,6 +134,7 @@ class _McoD0 {
         q1?.addListener(q0);
         return () => q1?.removeListener(q0);
       },
+      s: (q0, q1) => h(p0, p1, q0, q1),
       r: (q0) => buildMessageSearchQueries(q0, maps: [
         for (final q1 in p0._appSettingsService?.settings.cyr2latProfiles ?? const <Cyr2LatProfile>[])
           q1.charMap,
@@ -144,6 +146,55 @@ class _McoD0 {
         return () { if (!p0._disposed) p0.removeListener(q0); };
       },
     );
+  }
+
+  void g(MeshCoreConnector p0, SettingsSectionsService? p1, Uint8List q0) {
+    if (p0._disposed || p1 == null || _d.contains(q0) || q0.isEmpty ||
+        !const {cmdSendTxtMsg, cmdSendChannelTxtMsg, cmdSendChannelData,
+          cmdSendRawPacket}.contains(q0[0])) {
+      return;
+    }
+    p1.mcoQ3(p0.selfPublicKeyHex, q0, c: p0._selfName, d: p0._channelPskFor,
+      e: (q1) {
+        for (final q2 in p0._contacts) {
+          if (q2.publicKey.length == 32 && q1.length == 6 &&
+              listEquals(q2.publicKey.sublist(0, 6), q1)) {
+            return q2.publicKey;
+          }
+        }
+        return null;
+      },
+      f: ChannelEchoRecovery.encryptedPayloadFor);
+  }
+
+  ({bool a, Uint8List? b}) h(MeshCoreConnector p0, SettingsSectionsService? p1,
+      Uint8List q0, List<Uint8List> q1) {
+    if (p0._disposed || !identical(p0._settingsSectionsService, p1)) {
+      return (a: false, b: null);
+    }
+    final q2 = p0._parseRawPacket(q0);
+    if (q2 == null || q2.payloadType != 2 || q2.payload.length < 5) {
+      return (a: false, b: null);
+    }
+    final q3 = _a.hasKey && _b == p0.txPowerSession ? _a : p0._directEchoKeys;
+    if (!q3.hasKey) { return (a: false, b: null); }
+    final q4 = <Uint8List>[...q1,
+      for (final q5 in p0._contacts) if (q5.publicKey.length == 32) q5.publicKey];
+    final q5 = <String>{};
+    var q6 = false, q7 = true;
+    for (final q8 in q4) {
+      if (q8.length != 32 || q8[0] != q2.payload[0] || !q5.add(pubKeyToHex(q8))) {
+        continue;
+      }
+      q6 = true;
+      final q9 = Contact(publicKey: q8, name: '', type: advTypeChat,
+        pathLength: -1, path: Uint8List(0), lastSeen: DateTime.fromMillisecondsSinceEpoch(0));
+      final q10 = q3.secretFor(q9);
+      if (q10 == null) { q7 = false; continue; }
+      final q11 = p0._decryptPayload(q10, Uint8List.sublistView(q2.payload, 2));
+      if (q11 != null) { return (a: true, b: q11); }
+    }
+    return (a: q6 && q7, b: null);
   }
 
   Future<({bool? a, String? b})?> f(MeshCoreConnector p0, SettingsSectionsService? p1,

@@ -146,6 +146,7 @@ class SettingsSectionsService extends ChangeNotifier {
     void Function() Function(void Function())? p,
     Future<({bool? a, String? b})?> Function(Uint8List, List<String>)? q,
     List<String> Function(String)? r,
+    ({bool a, Uint8List? b}) Function(Uint8List, List<Uint8List>)? s,
   }) {}
 
   ({String a, IconData b, bool c, bool d, Future<void> Function() e,
@@ -154,6 +155,9 @@ class SettingsSectionsService extends ChangeNotifier {
   String mcoQ1(int a) => '';
 
   void mcoQ2(int a) {}
+
+  void mcoQ3(String a, Uint8List b, {String? c, Uint8List? Function(int)? d,
+    Uint8List? Function(Uint8List)? e, Uint8List Function(Uint8List, Uint8List)? f}) {}
 
   void mcoX2(Uint8List a) {}
 
