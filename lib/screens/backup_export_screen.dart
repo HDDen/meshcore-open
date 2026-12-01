@@ -8,6 +8,7 @@ import '../helpers/backup_node_profile.dart';
 import '../l10n/l10n.dart';
 import '../models/app_settings_backup.dart';
 import '../services/app_settings_service.dart';
+import '../services/app_debug_log_service.dart';
 import '../services/backup_file_codec.dart';
 import '../services/backup_snapshot.dart';
 import '../services/message_filter/message_filter_service.dart';
@@ -141,6 +142,8 @@ class _BackupExportScreenState extends State<BackupExportScreen> {
 
   Future<void> _createBackup() async {
     if (_busy || !_hasSelection) return;
+    final debugLog = context.read<AppDebugLogService?>();
+    debugLog?.info('Export started: mode=${widget._mode.name}', tag: 'Backup');
     setState(() {
       _busy = true;
       _notice = null;
@@ -149,6 +152,8 @@ class _BackupExportScreenState extends State<BackupExportScreen> {
       final snapshot = await _capture();
       if (!mounted) return;
       if (snapshot == null) {
+        debugLog?.warn('Export stopped: snapshot_not_ready mode=${widget._mode.name}',
+          tag: 'Backup');
         final l10n = context.l10n;
         setState(() => _notice = _historyOnly
             ? l10n.backupMessageHistory_exportNotReady
@@ -189,7 +194,8 @@ class _BackupExportScreenState extends State<BackupExportScreen> {
       if (mounted) {
         setState(() => _notice = context.l10n.backupMessageHistory_exportTooLarge);
       }
-    } catch (_) {
+    } catch (error) {
+      debugLog?.error('Export failed: ${error.runtimeType}', tag: 'Backup');
       if (mounted) {
         setState(() => _notice = context.l10n.backupExport_failed);
       }

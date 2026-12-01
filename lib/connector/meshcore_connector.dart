@@ -6981,6 +6981,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   @visibleForTesting
   DateTime get rxSilenceAnchorForTest => _rxSilenceAnchor;
 
+  @visibleForTesting
+  Future<Map<String, Contact>?> refreshBackupContactsForTest() =>
+      _refreshBackupContacts();
+
   /// Изолирует запрет APP_START от хранения контактов и их сетевой загрузки.
   @visibleForTesting
   void setContactSyncInProgressForTest(bool value) {
@@ -8104,7 +8108,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _sessionRepeaterAdverts.clear();
     _confirmedDefaultFloodScope = null;
     _defaultRegionScopeRefreshFuture = null;
-    _finishBackupContactRead(null);
+    _finishBackupContactRead(null, reason: 'connection_sync_reset');
     _loadedChannelCapacity = null;
     _finishBackupChannelSync(false);
     _pendingRawAdvert = null;
@@ -9420,7 +9424,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       _contactSyncTimeout = null;
       _isLoadingContacts = false;
       _hasLoadedContacts = true;
-      _finishBackupContactRead(null);
+      _finishBackupContactRead(null, reason: 'contact_idle_timeout');
       _preserveContactsOnRefresh = false;
       _contactSyncUsesSinceFilter = false;
       _contactsUnconfirmedBySync = null;
@@ -12952,19 +12956,35 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<Map<String, Contact>?> _refreshBackupContacts() async {
-    if (_isLoadingContacts || _backupContactRead != null) return null;
+    if (_isLoadingContacts || _backupContactRead != null) {
+      _appDebugLogService?.warn('Contact inventory read rejected: sync already active',
+        tag: 'Backup');
+      return null;
+    }
     final read = BackupContactInventoryRead();
     _backupContactRead = read;
+    _appDebugLogService?.info('Contact inventory read started', tag: 'Backup');
     try {
-      return await getContacts(preserveExisting: true)
-          .then((_) => read.done.future)
-          .timeout(const Duration(seconds: 30), onTimeout: () => null);
-    } catch (_) {
-      if (identical(_backupContactRead, read)) _finishBackupContactRead(null);
+      // The sync's idle timer is refreshed for each received contact. A large
+      // BLE inventory can legitimately take longer than 30 seconds in total.
+      final request = getContacts(preserveExisting: true).then((_) {
+        if (identical(_backupContactRead, read) &&
+            !read.hasStarted && !_isLoadingContacts) {
+          _finishBackupContactRead(null, reason: 'request_not_started');
+        }
+        return read.done.future;
+      });
+      // Disconnect/idle timeout can finish the read even if the write's Future
+      // is still blocked. Future.any also observes a late request error.
+      return await Future.any([request, read.done.future]);
+    } catch (error) {
+      if (identical(_backupContactRead, read)) {
+        _finishBackupContactRead(null, reason: 'request_failed_${error.runtimeType}');
+      }
       return null;
     } finally {
       if (identical(_backupContactRead, read) && !_isLoadingContacts) {
-        _finishBackupContactRead(null);
+        _finishBackupContactRead(null, reason: 'read_stopped');
       }
     }
   }
@@ -12974,18 +12994,34 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     Map<String, Contact>? contacts,
     Future<void> persisted,
   ) async {
+    var reason = contacts == null ? 'incomplete_inventory' : 'completed';
     try {
-      await persisted;
-    } catch (_) {
+      // Bound the local commit separately, after the radio finished sending.
+      await persisted.timeout(const Duration(seconds: 30));
+    } catch (error) {
       contacts = null;
+      reason = 'persistence_failed_${error.runtimeType}';
     }
-    if (identical(_backupContactRead, read)) _finishBackupContactRead(contacts);
+    if (identical(_backupContactRead, read)) {
+      _finishBackupContactRead(contacts, reason: reason);
+    }
   }
 
-  void _finishBackupContactRead(Map<String, Contact>? contacts) {
+  void _finishBackupContactRead(Map<String, Contact>? contacts, {
+    String reason = 'session_cancelled',
+  }) {
     final read = _backupContactRead;
     _backupContactRead = null;
-    read?.done.complete(contacts);
+    if (read == null) return;
+    final details = 'Contact inventory read finished: reason=$reason '
+        'accepted=${contacts?.length ?? 0} received=$_contactSyncReceived '
+        'expected=${_contactSyncTotal ?? -1} connected=$isConnected';
+    if (contacts == null) {
+      _appDebugLogService?.warn(details, tag: 'Backup');
+    } else {
+      _appDebugLogService?.info(details, tag: 'Backup');
+    }
+    read.done.complete(contacts);
   }
 
   Future<void> addOrUpdateSharedContact({
@@ -14716,10 +14752,29 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     BackupAdditionalIdentities? additionalIdentities,
   }) async {
     final nodeKey = selfPublicKeyHex;
+    final startedAt = DateTime.now();
+    var stage = 'preflight';
+    BackupSnapshot? notReady(String reason) {
+      _appDebugLogService?.warn(
+        'Snapshot aborted: stage=$stage reason=$reason '
+        'elapsedMs=${DateTime.now().difference(startedAt).inMilliseconds} '
+        'connected=$isConnected contactsLoading=$_isLoadingContacts '
+        'channelsSyncing=$_isSyncingChannels sessionReady=$isSessionReady',
+        tag: 'Backup',
+      );
+      return null;
+    }
+    _appDebugLogService?.info(
+      'Snapshot started: channels=$includeChannels contacts=$includeContacts '
+      'privateKey=$includePrivateKey additionalIdentities=${additionalIdentities != null}',
+      tag: 'Backup',
+    );
     final includeProfile =
         profileParts.isNotEmpty || publicKeySelected || includePrivateKey ||
         locationPreferences?.isEmpty == false;
-    if (includeProfile && !_canUseNodeProfileBackup) return null;
+    if (includeProfile && !_canUseNodeProfileBackup) {
+      return notReady('profile_not_ready');
+    }
     final nodeProfile =
         profileParts.isEmpty ? null : captureBackupNodeProfile(profileParts);
     final session = includePrivateKey ? txPowerSession : null;
@@ -14742,13 +14797,18 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
             !includeCommunities && !includeContactSettings && !includeChannelSettings &&
             !includeProfile) ||
         !canSnapshot()) {
-      return null;
+      return notReady('selection_or_session_not_ready');
     }
     String? nodePrivateKey;
     if (includePrivateKey) {
-      if (session == null) return null;
+      stage = 'private_key';
+      _appDebugLogService?.info('Snapshot stage: private_key', tag: 'Backup');
+      if (session == null) return notReady('private_key_session_missing');
       final entry = await exportNodeIdentity(session, name: _selfName ?? '');
-      if (entry == null || !canSnapshot() || txPowerSession != session) return null;
+      if (entry == null || !canSnapshot() || txPowerSession != session) {
+        return notReady(entry == null ? 'private_key_unavailable' : 'session_changed');
+      }
+      _appDebugLogService?.info('Snapshot private key read completed', tag: 'Backup');
       final key = hex2Uint8List(entry.identity.privateKeyHex);
       try {
         nodePrivateKey = base64Encode(key);
@@ -14756,20 +14816,26 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         key.fillRange(0, key.length, 0);
       }
     }
+    stage = 'local_lists';
     final discoveredJson = includeDiscoveredContacts
         ? exportDiscoveredContactsJson()
         : null;
     final contactGroups = includeContactGroups
         ? (await (ContactGroupStore()..setPublicKeyHex = nodeKey).snapshotForBackup()).groups
         : null;
-    if (!canSnapshot()) return null;
+    if (!canSnapshot()) return notReady('session_changed');
     final communities = includeCommunities
         ? (await (CommunityStore()..setPublicKeyHex = nodeKey).snapshotForBackup())
             .communities
         : null;
-    if (!canSnapshot()) return null;
+    if (!canSnapshot()) return notReady('session_changed');
+    stage = 'contacts';
     final verified = includeContacts ? await _refreshBackupContacts() : null;
-    if ((includeContacts && verified == null) || !canSnapshot()) return null;
+    if ((includeContacts && verified == null) || !canSnapshot()) {
+      return notReady(verified == null && includeContacts
+          ? 'contact_inventory_unconfirmed' : 'session_changed');
+    }
+    stage = 'local_settings';
     final contactSettings = includeContactSettings
         ? _contactSettingsStore.snapshotForBackup(
             (verified?.keys ?? _knownContactKeys).where((key) => key != nodeKey),
@@ -14779,7 +14845,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     if (includeChannelSettings) {
       final order = await (ChannelOrderStore()..setPublicKeyHex = nodeKey)
           .loadChannelOrder(allowLegacyMigration: false);
-      if (!canSnapshot()) return null;
+      if (!canSnapshot()) return notReady('session_changed');
       final bindings = backupChannelBindings(_channels);
       final idsBySlot = {for (final channel in bindings.values) channel.slot: channel.id};
       final store = BackupChannelSettingsStore(nodeKey.substring(0, 10), _channels);
@@ -14792,9 +14858,15 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       );
     }
 
-    if (!canSnapshot()) return null;
+    if (!canSnapshot()) return notReady('session_changed');
     final bookmarks = includeBookmarks ? await loadBookmarkedMessages() : null;
-    if (!canSnapshot()) return null;
+    if (!canSnapshot()) return notReady('session_changed');
+    _appDebugLogService?.info(
+      'Snapshot completed: contacts=${verified?.length ?? 0} '
+      'channels=${includeChannels ? _channels.length : 0} '
+      'elapsedMs=${DateTime.now().difference(startedAt).inMilliseconds}',
+      tag: 'Backup',
+    );
     return BackupSnapshot(
       bookmarks: bookmarks,
       sourcePublicKey: nodeKey,
@@ -16468,6 +16540,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       if (isContactSync) {
         _contactSyncReceived++;
         _backupContactRead?.add(contactTmp);
+        if (_backupContactRead != null && _contactSyncReceived % 25 == 0) {
+          _appDebugLogService?.info(
+            'Contact inventory progress: received=$_contactSyncReceived '
+            'expected=${_contactSyncTotal ?? -1}', tag: 'Backup',
+          );
+        }
       }
       if (listEquals(contactTmp.publicKey, _selfPublicKey)) {
         appLogger.info(
@@ -23439,7 +23517,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _queuedMessageRequestWork.finishCurrent();
     _contactSyncWork.finishCurrent();
     _finishBackupChannelSync(false);
-    _finishBackupContactRead(null);
+    _finishBackupContactRead(null, reason: 'connector_disposed');
     _cancelChannelHopControls();
     _selfInfoRetryTimer?.cancel();
     _selfInfoRetryTimer = null;

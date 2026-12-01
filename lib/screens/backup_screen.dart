@@ -17,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/l10n.dart';
 import '../models/app_settings_backup.dart';
 import '../services/app_settings_service.dart';
+import '../services/app_debug_log_service.dart';
 import '../services/backup_file_codec.dart';
 import '../services/backup_import_planner.dart';
 import '../services/backup_snapshot.dart';
@@ -196,6 +197,11 @@ class _BackupScreenState extends State<BackupScreen> {
       );
       return;
     }
+    final debugLog = context.read<AppDebugLogService?>();
+    debugLog?.info(
+      'Export started: official=$official selectedSections=${items.length} '
+      'nodeData=${items.any(_nodeItems.contains)}', tag: 'Backup',
+    );
     final app = context.read<AppSettingsService>().settings;
     final session = node.txPowerSession;
     final filter = node.messageFilterService;
@@ -246,6 +252,9 @@ class _BackupScreenState extends State<BackupScreen> {
       };
       if (items.any(_nodeItems.contains) &&
           (node.txPowerSession != session || !items.every((item) => _available(node, item)))) {
+        debugLog?.warn('Export rejected before snapshot: '
+          'sessionChanged=${node.txPowerSession != session} connected=${node.isConnected}',
+          tag: 'Backup');
         setState(() => _notice = l10n.backupExport_notReady);
         return;
       }
@@ -281,6 +290,8 @@ class _BackupScreenState extends State<BackupScreen> {
             );
       if (!mounted) return;
       if (snapshot == null || snapshot.isEmpty) {
+        debugLog?.warn('Export stopped: snapshot=${snapshot == null ? 'not_ready' : 'empty'}',
+          tag: 'Backup');
         setState(() => _notice =
             snapshot == null ? l10n.backupExport_notReady : l10n.backupExport_empty);
         return;
@@ -308,8 +319,10 @@ class _BackupScreenState extends State<BackupScreen> {
         });
       }
     } on BackupFileTooLarge {
+      debugLog?.warn('Export stopped: file_too_large', tag: 'Backup');
       if (mounted) setState(() => _notice = l10n.backupChannels_fileTooLarge);
-    } catch (_) {
+    } catch (error) {
+      debugLog?.error('Export failed: ${error.runtimeType}', tag: 'Backup');
       if (mounted) setState(() => _notice = l10n.backupExport_failed);
     } finally {
       if (mounted) setState(() => _busy = false);

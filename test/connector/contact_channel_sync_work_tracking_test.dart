@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:meshcore_open/helpers/background_work_tracker.dart';
+import 'package:meshcore_open/services/app_debug_log_service.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -134,6 +135,65 @@ void main() {
   tearDown(() {
     PrefsManager.reset();
   });
+
+  testWidgets('backup contact read succeeds beyond 30 seconds while contacts keep arriving', (tester) async {
+    await _withSync(tester, (c) async {
+      final log = AppDebugLogService()..setEnabled(true);
+      c.attachDisconnectServicesForTest(debugLog: log);
+      var finished = false;
+      int? count;
+      final operation = c.refreshBackupContactsForTest().then<void>((contacts) {
+        count = contacts?.length;
+        finished = true;
+      });
+      await tester.pump();
+      expect(c.frames, [[cmdGetContacts]]);
+      c.handleFrameForTest([respCodeContactsStart, 8, 0, 0, 0]);
+      for (var index = 0; index < 8; index++) {
+        await tester.pump(const Duration(seconds: 5));
+        final contact = buildUpdateContactPathFrame(
+          Uint8List.fromList(List.filled(32, 0x30 + index)), Uint8List(0), 0xff,
+          type: advTypeChat, flags: 0, name: 'Synthetic contact $index',
+          lastAdvert: DateTime.utc(2026), lastModified: DateTime.utc(2026),
+        )..[0] = respCodeContact;
+        c.handleFrameForTest(contact);
+        await tester.pump();
+        expect(finished, isFalse,
+          reason: 'receiving contacts must keep a 40-second read alive');
+      }
+      c.endContacts();
+      await tester.pump();
+      expect(finished, isTrue);
+      expect(count, 8);
+      expect(c.frames, [[cmdGetContacts]],
+        reason: 'a slow backup does not send APP_START or restart synchronization');
+      expect(log.entries.any((entry) => entry.tag == 'Backup' &&
+        entry.message.contains('reason=completed')), isTrue);
+      await operation;
+    });
+  }, timeout: timeout);
+
+  testWidgets('backup contact read fails on idle silence and records the reason', (tester) async {
+    await _withSync(tester, (c) async {
+      final log = AppDebugLogService()..setEnabled(true);
+      c.attachDisconnectServicesForTest(debugLog: log);
+      var finished = false;
+      var noInventory = false;
+      final operation = c.refreshBackupContactsForTest().then<void>((contacts) {
+        noInventory = contacts == null;
+        finished = true;
+      });
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 11));
+      expect(finished, isTrue);
+      expect(noInventory, isTrue);
+      expect(c.isLoadingContacts, isFalse);
+      expect(log.entries.any((entry) => entry.tag == 'Backup' &&
+        entry.message.contains('reason=contact_idle_timeout')), isTrue);
+      expect(c.frames, [[cmdGetContacts]]);
+      await operation;
+    });
+  }, timeout: timeout);
 
   testWidgets('contacts stay held until END and duplicate START adds no lease', (tester) async {
     await _withSync(tester, (c) async {

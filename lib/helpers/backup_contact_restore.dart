@@ -92,8 +92,12 @@ class BackupContactInventoryRead {
   final _contacts = <String, Contact>{};
   int? _expected;
   int _received = 0;
+  bool _started = false;
+
+  bool get hasStarted => _started;
 
   void start(int? count) {
+    _started = true;
     _expected = count;
     _received = 0;
     _contacts.clear();

@@ -1193,6 +1193,36 @@ void main() {
     expect(radio.writes, isEmpty);
   });
 
+  test('backup waits for contact persistence after a synchronous END_OF_CONTACTS', () async {
+    await radio.syncContacts();
+    await radio.waitForChannelWork();
+    final key = radio.contacts.keys.single;
+    radio.contacts[key] = radio.contacts[key]!.copyWith(name: 'Synthetic updated contact');
+    final gate = database.holdNextContactWrite();
+    var completed = false;
+    final operation = radio.connector.snapshotNodeBackup(
+      includeChannels: false, includeContacts: true,
+    ).then((snapshot) {
+      completed = true;
+      return snapshot;
+    });
+    try {
+      await gate.started.future.timeout(const Duration(seconds: 5));
+      await Future<void>.delayed(Duration.zero);
+      expect(radio.connector.isLoadingContacts, isFalse);
+      expect(completed, isFalse,
+        reason: 'the radio is done but the confirmed inventory is still committing');
+    } finally {
+      if (!gate.release.isCompleted) gate.release.complete();
+    }
+    final snapshot = await operation;
+    expect(snapshot, isNotNull);
+    final plan = await const BackupImportPlanner().inspect(
+      await snapshot!.encode(password: ''), password: '',
+    );
+    expect(plan.contacts!.single.name, 'Synthetic updated contact');
+  });
+
   test('combined export reads contacts from the radio and rejects an incomplete read', () async {
     await radio.syncContacts();
     final key = radio.contacts.keys.single;
