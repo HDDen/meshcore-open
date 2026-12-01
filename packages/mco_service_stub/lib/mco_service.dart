@@ -122,9 +122,31 @@ class SettingsSectionsService extends ChangeNotifier {
     required Object Function() e,
     required Object? Function(int, Uint8List) f,
     required Object? Function(String, int) g,
+    Future<void> Function()? h,
   }) {}
 
   Future<void> mcoX1(Uint8List a, Future<void> Function() b) => b();
+
+  void mcoQ0({
+    required ({Object a, String b, bool c, bool? d, bool e, int? f}) Function() a,
+    required Future<void> Function(Uint8List, int, bool Function()) b,
+    required int? Function(int) c,
+    required bool Function(Uint8List) d,
+    ({bool complete, Uint8List? plaintext}) Function(int, Uint8List)? e,
+    Iterable<String> Function()? f,
+    int Function(String, int, Uint8List)? g,
+    Future<bool> Function(bool Function())? h,
+    void Function()? i,
+    Uint8List? Function(Uint8List)? j,
+    String? Function(Uint8List)? k,
+    List<({String a, String b})> Function()? l,
+    List<Map<String, String>> Function()? m,
+    void Function() Function(void Function())? n,
+  }) {}
+
+  String mcoQ1(int a) => '';
+
+  void mcoQ2(int a) {}
 
   void mcoX2(Uint8List a) {}
 

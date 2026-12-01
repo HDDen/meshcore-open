@@ -61,6 +61,21 @@ class MeshCoreExpandedIdentity {
     }
   }
 
+  static Future<bool> mcoD4(Uint8List a, String b) async {
+    MeshCoreExpandedIdentity? c;
+    try {
+      c = await fromBytes(a, expectedPublicKey: b);
+      return true;
+    } on FormatException {
+      return false;
+    } finally {
+      final d = c?._expanded;
+      if (d != null) {
+        d.fillRange(0, d.length, 0);
+      }
+    }
+  }
+
   Uint8List sharedSecret(Uint8List peerPublicKey) =>
       DirectEchoCrypto.sharedSecret(_expanded, peerPublicKey);
 

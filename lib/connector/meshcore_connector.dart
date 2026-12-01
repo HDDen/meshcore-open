@@ -201,6 +201,8 @@ import 'meshcore_protocol.dart';
 import 'pending_command_replies.dart';
 import 'raw_packet.dart';
 
+part '../helpers/mco_d0.dart';
+
 class OfflineHistorySource {
   final String scope;
   final String name;
@@ -818,6 +820,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   PathHistoryService? _pathHistoryService;
   AppSettingsService? _appSettingsService;
   SettingsSectionsService? _settingsSectionsService;
+  final _mcoD0 = _McoD0();
   bool _lastSouthNodeEnableFragmentedFrames = false;
 
   double get _initialRouteWeight =>
@@ -4958,6 +4961,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     BlockedSenders.instance.addListener(_handleBlockedSendersChanged);
     _settingsSectionsService?.removeListener(_handleSettingsSectionsChanged);
     _settingsSectionsService = settingsSectionsService;
+    _mcoD0.a();
     settingsSectionsService?.mcoX0(
       a: _writeFrameToActiveTransport,
       b: (frame, label) => _handleCompanionFrame(
@@ -4976,6 +4980,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         inheritedTimestamp: timestamp,
       ),
     );
+    _mcoD0.b(this, settingsSectionsService);
     settingsSectionsService?.setDeviceVarsRequester(() async {
       if (!isConnected) return;
       await sendFrame(buildGetCustomVarsFrame());
@@ -8065,6 +8070,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _contactCacheLoadGeneration++;
     _contactCacheLoadFuture = null;
     _clearDirectEchoKey('new session');
+    _mcoD0.c();
     _channelKeyHashCache.clear();
     _directFloodRepeats.clear();
     _heardChannelPackets.clear();
@@ -8509,6 +8515,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _conversationLoadGeneration++;
     _conversationLoadFutures.clear();
     _clearDirectEchoKey('disconnect');
+    _mcoD0.c();
     _channelKeyHashCache.clear();
     _directFloodRepeats.clear();
     _heardChannelPackets.clear();
@@ -15708,6 +15715,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     if (previousSelfPublicKeyHex != selfPublicKeyHex) {
       _clearSharedMessageHistoryState();
       _clearDirectEchoKey('node changed');
+      _mcoD0.c();
       _channelKeyHashCache.clear();
       _directFloodRepeats.clear();
       _heardChannelPackets.clear();
@@ -19902,18 +19910,22 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   Future<Uint8List?> _exportNodePrivateKey(
     TxPowerSession session, {
     bool forVault = false,
+    bool Function()? q0,
   }) async {
     final previous = _privateKeyExportTail;
     final done = Completer<void>();
     _privateKeyExportTail = done.future;
     await previous;
     try {
-      if (txPowerSession != session || !hasCompletedSelfInfoHandshake) {
+      if (txPowerSession != session || !hasCompletedSelfInfoHandshake ||
+          !(q0?.call() ?? true)) {
         throw StateError('Radio changed before identity export');
       }
       final response = Completer<Uint8List?>();
       Uint8List? key;
-      var waitingForReply = !forVault;
+      final q1 = forVault || q0 != null;
+      var q2 = true;
+      var waitingForReply = !q1;
       final subscription = receivedFrames.listen((frame) {
         if (!waitingForReply || frame.isEmpty || response.isCompleted ||
             txPowerSession != session) {
@@ -19936,14 +19948,19 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       response.future.ignore();
       try {
         final command = Uint8List.fromList([cmdExportPrivateKey]);
-        if (forVault) {
-          await _dispatchFrame(command, beforeSend: () {
-            if (txPowerSession != session || !isSessionReady ||
-                isRestartingTransport) {
+        if (q1) {
+          final q3 = _dispatchFrame(command, beforeSend: () {
+            if (!q2 || txPowerSession != session || !isSessionReady ||
+                isRestartingTransport || !(q0?.call() ?? true)) {
               throw StateError('Radio changed before identity export');
             }
             waitingForReply = true;
           });
+          if (q0 == null) {
+            await q3;
+          } else {
+            await q3.timeout(const Duration(seconds: 5));
+          }
         } else {
           await sendFrame(command);
         }
@@ -19954,6 +19971,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         key = null; // The caller now owns and clears the returned buffer.
         return result;
       } finally {
+        q2 = false;
         waitingForReply = false;
         final unusedKey = key;
         unusedKey?.fillRange(0, unusedKey.length, 0);
@@ -23505,6 +23523,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _radioStatsSendPolling.dispose();
     BlockedSenders.instance.removeListener(_handleBlockedSendersChanged);
     _clearDirectEchoKey('dispose');
+    _mcoD0.c();
     _channelKeyHashCache.clear();
     _disposed = true;
     _queueSyncTimeout?.cancel();
