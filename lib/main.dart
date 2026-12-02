@@ -71,6 +71,7 @@ import 'storage/channel_identity_store.dart';
 import 'storage/contact_identity_store.dart';
 import 'storage/mco_image_gallery_store.dart';
 import 'helpers/app_system_ui_style.dart';
+import 'helpers/android_keyboard_lifecycle.dart';
 import 'helpers/mesh_compressor.dart';
 import 'helpers/image_reassembly_maintenance.dart';
 import 'helpers/ble_log_power_settings.dart';
@@ -1338,10 +1339,10 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
                 child: content,
               );
 
-              return AppSystemUi(child: AppUpdateBinding(
+              return AndroidKeyboardLifecycle(child: AppSystemUi(child: AppUpdateBinding(
                 messengerKey: MeshCoreApp._scaffoldMessengerKey,
                 child: content,
-              ));
+              )));
             },
             home: _home,
           );

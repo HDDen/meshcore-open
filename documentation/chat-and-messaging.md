@@ -8,6 +8,14 @@ The app supports two chat modes:
 
 This page covers direct messaging. For channel chat, see the Channels documentation.
 
+## Android keyboard after backgrounding
+
+Moving the app to the background closes the Android keyboard input session and
+releases the editor focus. The unsent draft and selection remain intact; tap the
+message field to continue typing after returning. Temporary interruptions that
+only make the app inactive do not close the editor. When the Android window
+regains focus, it requests fresh system insets so Flutter can update its layout.
+
 ## Messaging preferences
 
 **Modification settings → Messaging** has three settings screens:

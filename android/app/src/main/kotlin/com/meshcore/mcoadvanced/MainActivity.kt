@@ -110,6 +110,13 @@ class MainActivity : FlutterActivity() {
         notificationPermissionFunctions.configureFlutterEngine(flutterEngine)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            findViewById<FlutterView>(FLUTTER_VIEW_ID)?.let { refreshKeyboardInsets(it) }
+        }
+    }
+
     override fun shouldDestroyEngineWithHost(): Boolean = !retainEngine
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
