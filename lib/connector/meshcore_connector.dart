@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import '../helpers/companion_cli_protocol.dart';
+import '../helpers/mco_d1.dart';
 import '../helpers/deferred_channel_inbox.dart';
 import '../helpers/history_page_loads.dart';
 import '../models/bookmarked_message.dart';

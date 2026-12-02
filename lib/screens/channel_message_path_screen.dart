@@ -1006,12 +1006,14 @@ class ChannelMessagePathMapScreen extends StatefulWidget {
   final ChannelMessage message;
   final Uint8List? initialPath;
   final bool channelMessage;
+  final bool includeLocalEndpoint;
 
   const ChannelMessagePathMapScreen({
     super.key,
     required this.message,
     this.initialPath,
     this.channelMessage = false,
+    this.includeLocalEndpoint = true,
   });
 
   @override
@@ -1057,7 +1059,7 @@ class _ChannelMessagePathMapScreenState
     _selectedPath = widget.initialPath;
     _playback = PathPlaybackController(this);
     _playback.addListener(_followPacketCamera);
-    _preferredSelfPositionFuture = MapLocationHelper.resolveForScreen(
+    _preferredSelfPositionFuture = widget.includeLocalEndpoint ? MapLocationHelper.resolveForScreen(
       context,
       enabled: context
           .read<AppSettingsService>()
@@ -1066,7 +1068,7 @@ class _ChannelMessagePathMapScreenState
       wardrive: context.read<WardriveService>(),
       connector: context.read<MeshCoreConnector>(),
       onPhoneLocation: (position) => _preferredPhonePosition = position,
-    );
+    ) : Future<LatLng?>.value(null);
     unawaited(_applyPreferredSelfPosition());
   }
 
@@ -1079,7 +1081,8 @@ class _ChannelMessagePathMapScreenState
   // A phone fix always wins. Node coordinates stay live so GPS updates or
   // a confirmed manual node position do not reuse an old cached fallback.
   LatLng? _selfPosition(MeshCoreConnector connector) =>
-      _preferredPhonePosition ?? MapLocationHelper.nodeLocation(connector);
+      widget.includeLocalEndpoint
+          ? _preferredPhonePosition ?? MapLocationHelper.nodeLocation(connector) : null;
 
   Future<void> _setMyLocation(LatLng point) async {
     final connector = context.read<MeshCoreConnector>();
@@ -1150,6 +1153,7 @@ class _ChannelMessagePathMapScreenState
     var locatedHops = 0;
 
     void addSelf() {
+      if (!widget.includeLocalEndpoint) return;
       if (selfPosition == null) return;
       points.add(selfPosition);
       labels.add(l10n.pathTrace_you);

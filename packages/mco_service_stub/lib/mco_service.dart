@@ -149,6 +149,7 @@ class SettingsSectionsService extends ChangeNotifier {
     List<String> Function(String)? r,
     ({bool a, Uint8List? b}) Function(Uint8List, List<Uint8List>)? s,
     int Function()? t,
+    Widget Function(List<int>, int)? u,
   }) {}
 
   ({String a, IconData b, bool c, bool d, Future<void> Function() e,
