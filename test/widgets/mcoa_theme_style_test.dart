@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mco_service/mco_service.dart' show McoT0;
 import 'package:meshcore_open/helpers/mcoa_theme_options.dart';
+import 'package:meshcore_open/helpers/signal_reading_text.dart';
+import 'package:meshcore_open/widgets/snr_indicator.dart' show snrUiFromSNR;
 import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/custom_theme.dart';
 import 'package:meshcore_open/theme/mcoa_theme_style.dart';
@@ -11,6 +13,31 @@ import 'package:meshcore_open/widgets/mesh_ui.dart';
 import 'package:meshcore_open/widgets/reply_quote_box.dart';
 
 void main() {
+  test('shared color functions match flood SNR/RSSI scales in stock and custom themes', () {
+    for (final theme in [MeshTheme.dark(), MeshTheme.light(),
+      McoaThemeStyle.apply(MeshTheme.dark(), const McoaThemeOptions())]) {
+      final colors = theme.extension<McoT0>()!;
+      expect(colors.b, isNotNull);
+      expect(colors.c, isNotNull);
+      for (final sf in <int?>[null, 6, 7, 8, 9, 10, 11, 12]) {
+        for (final snr in [-20.0, -15.0, -10.0, -6.0, 0.0, 4.0, 8.0]) {
+          expect(colors.b!(snr, sf), snrUiFromSNR(snr, sf).color);
+        }
+      }
+      for (final rssi in [-130, -125, -120, -115, -110, -105, -100, -90, -80]) {
+        expect(colors.c!(rssi), loraRssiColor(rssi));
+      }
+    }
+    const override = Color(0xFF963ABC);
+    final custom = McoaThemeStyle.apply(MeshTheme.dark(),
+      const McoaThemeOptions(colors: {'incoming_signal': override}));
+    expect(custom.extension<McoT0>()!.d, override);
+    expect(custom.extension<McoT0>()!.b, isNotNull);
+    final reset = McoaThemeStyle.apply(custom, const McoaThemeOptions());
+    expect(reset.extension<McoT0>()!.d, isNull);
+    expect(reset.extension<McoT0>()!.c!(-100), loraRssiColor(-100));
+  });
+
   test('shared theme metadata carries the warning override and clears it with the theme', () {
     const warning = Color(0xFF813ABC);
     final custom = McoaThemeStyle.apply(ThemeData.light(),

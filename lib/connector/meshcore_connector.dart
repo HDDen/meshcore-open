@@ -8616,12 +8616,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }) {
     final service = _settingsSectionsService;
     Future<void> sendDirect() {
-      beforeSend?.call();
       return _sendFrameDirect(
         data,
         channelSendQueueId: channelSendQueueId,
         expectsGenericAck: expectsGenericAck,
         waitForGenericAck: waitForGenericAck,
+        beforeSend: beforeSend,
       );
     }
     if (service == null) return sendDirect();
@@ -8633,6 +8633,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     String? channelSendQueueId,
     bool expectsGenericAck = false,
     bool waitForGenericAck = false,
+    void Function()? beforeSend,
   }) async {
     if (!isConnected) {
       throw const RadioNotConnectedException();
@@ -8652,7 +8653,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       awaitsReply: pendingAck?.completer != null,
       operation: () async {
         try {
-          await _writeFrameToActiveTransport(data).timeout(_commandAckTimeout);
+          await _writeFrameToActiveTransport(data, beforeSend: beforeSend).timeout(_commandAckTimeout);
         } catch (_) {
           if (pendingAck != null) {
             _pendingGenericAckQueue.remove(pendingAck);
@@ -8678,8 +8679,11 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // Удержание ниже внешнего timeout: исходный I/O может завершиться позже него.
-  Future<void> _writeFrameToActiveTransport(Uint8List data) =>
-      _frameBackgroundWork.write(() => _writeFrameToActiveTransportCore(data));
+  Future<void> _writeFrameToActiveTransport(Uint8List data, {void Function()? beforeSend}) =>
+      _frameBackgroundWork.write(() {
+        beforeSend?.call();
+        return _writeFrameToActiveTransportCore(data);
+      });
 
   Future<void> _writeFrameToActiveTransportCore(Uint8List data) async {
     if (!isConnected) {

@@ -44,7 +44,8 @@ class McoaThemeStyle extends ThemeExtension<McoaThemeStyle> {
       status ?? header ?? base.colorScheme.surface,
     );
     return base.copyWith(
-      extensions: [...base.extensions.values, McoaThemeStyle(options), McoT0(a: options.colors['warning'])],
+      extensions: [...base.extensions.values, McoaThemeStyle(options), McoT0(a: options.colors['warning'], b: base.extension<McoT0>()?.b,
+        c: base.extension<McoT0>()?.c, d: options.colors['incoming_signal'])],
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: header,
         foregroundColor: ink,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart' show McoT0;
+import '../helpers/signal_reading_text.dart';
+import '../widgets/snr_indicator.dart' show snrUiFromSNR;
 
 import '../helpers/readable_accent.dart';
 import '../models/custom_theme.dart';
@@ -461,7 +464,10 @@ class MeshTheme {
     );
     return ThemeData(
       useMaterial3: true,
-      extensions: [bubble, icons, map],
+      extensions: [bubble, icons, map, McoT0(
+        b: (value, sf) => snrUiFromSNR(value, sf).color,
+        c: (value) => loraRssiColor(value),
+      )],
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
