@@ -135,6 +135,7 @@ class _McoD0 {
         return () => q1?.removeListener(q0);
       },
       s: (q0, q1) => h(p0, p1, q0, q1),
+      t: () => p0.pathHashByteWidth,
       r: (q0) => buildMessageSearchQueries(q0, maps: [
         for (final q1 in p0._appSettingsService?.settings.cyr2latProfiles ?? const <Cyr2LatProfile>[])
           q1.charMap,

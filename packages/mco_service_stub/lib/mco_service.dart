@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 export 'contact_action_contract.dart';
+export 'mco_t0.dart';
 
 import 'contact_action_contract.dart';
 
@@ -147,6 +148,7 @@ class SettingsSectionsService extends ChangeNotifier {
     Future<({bool? a, String? b})?> Function(Uint8List, List<String>)? q,
     List<String> Function(String)? r,
     ({bool a, Uint8List? b}) Function(Uint8List, List<Uint8List>)? s,
+    int Function()? t,
   }) {}
 
   ({String a, IconData b, bool c, bool d, Future<void> Function() e,

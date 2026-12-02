@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart' show McoT0;
 import 'package:flutter/services.dart';
 
 import '../helpers/mcoa_theme_options.dart';
@@ -43,7 +44,7 @@ class McoaThemeStyle extends ThemeExtension<McoaThemeStyle> {
       status ?? header ?? base.colorScheme.surface,
     );
     return base.copyWith(
-      extensions: [...base.extensions.values, McoaThemeStyle(options)],
+      extensions: [...base.extensions.values, McoaThemeStyle(options), McoT0(a: options.colors['warning'])],
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: header,
         foregroundColor: ink,

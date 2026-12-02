@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mco_service/mco_service.dart' show McoT0;
 import 'package:meshcore_open/helpers/mcoa_theme_options.dart';
 import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/custom_theme.dart';
@@ -10,6 +11,15 @@ import 'package:meshcore_open/widgets/mesh_ui.dart';
 import 'package:meshcore_open/widgets/reply_quote_box.dart';
 
 void main() {
+  test('shared theme metadata carries the warning override and clears it with the theme', () {
+    const warning = Color(0xFF813ABC);
+    final custom = McoaThemeStyle.apply(ThemeData.light(),
+      const McoaThemeOptions(colors: {'warning': warning}));
+    expect(custom.extension<McoT0>()?.a, warning);
+    final reset = McoaThemeStyle.apply(custom, const McoaThemeOptions());
+    expect(reset.extension<McoT0>()?.a, isNull);
+  });
+
   testWidgets('name brightness changes colored names only and explicit ink wins', (tester) async {
     const fallback = Color(0xFF336699);
     const explicit = Color(0xFFAA55BB);
