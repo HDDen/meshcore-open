@@ -37,6 +37,7 @@ import '../helpers/settings_navigation_target.dart';
 import '../widgets/targeted_settings_list.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../helpers/cyr2lat.dart';
+import '../helpers/cyr2lat_settings_session.dart';
 import 'map_cache_screen.dart';
 import 'themes_screen.dart';
 
@@ -56,7 +57,7 @@ class AppSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Cyr2LatSettingsSession(child: Scaffold(
       appBar: AppBar(
         title: AdaptiveAppBarTitle(context.l10n.appSettings_title),
         centerTitle: true,
@@ -177,7 +178,7 @@ class AppSettingsScreen extends StatelessWidget {
                   },
             ),
       )),
-    );
+    ));
   }
 
   Widget _buildAppearanceContent(

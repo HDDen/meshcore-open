@@ -546,16 +546,15 @@ class AppSettings {
   ];
 
   static List<Cyr2LatProfile> _withStandardCyr2LatProfiles(
-    List<Cyr2LatProfile>? profiles,
-  ) {
+    List<Cyr2LatProfile>? profiles, {
+    bool restoreMissing = true,
+  }) {
     final merged = <Cyr2LatProfile>[
       for (final profile in profiles ?? const <Cyr2LatProfile>[]) profile,
     ];
     for (final standard in standardCyr2LatProfiles) {
       final index = merged.indexWhere((profile) => profile.id == standard.id);
-      if (index >= 0) {
-        merged[index] = standard;
-      } else {
+      if (index < 0 && (restoreMissing || profiles == null || profiles.isEmpty)) {
         merged.add(standard);
       }
     }
@@ -945,6 +944,7 @@ class AppSettings {
     int? sendingDelayForCancellationSeconds,
     this.doNotFilterMessagesOnChannels = defaultDoNotFilterMessagesOnChannels,
     List<Cyr2LatProfile>? cyr2latProfiles,
+    bool restoreStandardCyr2LatProfiles = true,
     String? selectedCyr2latProfileId,
   }) : batteryChemistryByDeviceId = batteryChemistryByDeviceId ?? {},
        batteryChemistryByRepeaterId = batteryChemistryByRepeaterId ?? {},
@@ -974,7 +974,9 @@ class AppSettings {
            normalizeSendingDelayForCancellation(
              sendingDelayForCancellationSeconds,
            ),
-       cyr2latProfiles = _withStandardCyr2LatProfiles(cyr2latProfiles),
+       cyr2latProfiles = _withStandardCyr2LatProfiles(
+         cyr2latProfiles, restoreMissing: restoreStandardCyr2LatProfiles,
+       ),
        selectedCyr2latProfileId = selectedCyr2latProfileId ?? 'default';
 
   Map<String, dynamic> toJson() {
@@ -1901,6 +1903,7 @@ class AppSettings {
       doNotFilterMessagesOnChannels:
           doNotFilterMessagesOnChannels ?? this.doNotFilterMessagesOnChannels,
       cyr2latProfiles: cyr2latProfiles ?? this.cyr2latProfiles,
+      restoreStandardCyr2LatProfiles: false,
       selectedCyr2latProfileId:
           selectedCyr2latProfileId ?? this.selectedCyr2latProfileId,
     );

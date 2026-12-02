@@ -1535,6 +1535,18 @@ class AppSettingsService extends ChangeNotifier {
     );
   }
 
+  Future<void> restoreMissingStandardCyr2LatProfiles() async {
+    final ids = _settings.cyr2latProfiles.map((profile) => profile.id).toSet();
+    final missing = AppSettings.standardCyr2LatProfiles
+        .where((profile) => !ids.contains(profile.id)).toList();
+    if (missing.isEmpty) {
+      return;
+    }
+    await updateSettings(_settings.copyWith(
+      cyr2latProfiles: [..._settings.cyr2latProfiles, ...missing],
+    ));
+  }
+
   Cyr2LatProfile getSelectedCyr2LatProfile() {
     return _settings.cyr2latProfiles.firstWhere(
       (p) => p.id == _settings.selectedCyr2latProfileId,

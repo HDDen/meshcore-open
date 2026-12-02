@@ -8,6 +8,16 @@ The app supports two chat modes:
 
 This page covers direct messaging. For channel chat, see the Channels documentation.
 
+## CyrToLat profile edits and reset
+
+Built-in CyrToLat profiles can be edited just like custom profiles. Saved names
+and replacement rules survive other preference changes and app restarts.
+Deleting a built-in profile removes it from the current settings visit and clears
+its edits. On the next visit to App Settings, or after restarting the app, the
+missing built-in profile returns with its factory name and rules. Existing edited
+profiles are left intact. Custom profiles stay deleted; the last remaining profile
+cannot be removed. Deleting the selected profile selects a remaining profile.
+
 ## Android keyboard after backgrounding
 
 Moving the app to the background closes the Android keyboard input session and
