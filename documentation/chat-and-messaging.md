@@ -8,6 +8,16 @@ The app supports two chat modes:
 
 This page covers direct messaging. For channel chat, see the Channels documentation.
 
+## Messaging preferences
+
+**Modification settings → Messaging** has three settings screens:
+**General**, **Adaptive TX Power**, and **Additional identities**. General contains
+mention and quotation options, Shared History and its channel deduplication option,
+retransmission warnings, last-hop signal display, long-packet echo recovery,
+direct-message early recovery, and phantom-channel suppression. Deduplication
+still requires channel Shared History. The mobile background TCP switch stays
+on the main settings screen.
+
 ## How to Access
 
 From the Contacts screen, tap any Chat-type contact to open the ChatScreen.

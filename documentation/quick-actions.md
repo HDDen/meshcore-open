@@ -53,15 +53,20 @@ queue overlapping reads; each type waits for its previous request to finish.
 TX power polling reads a SELF_INFO snapshot and does not rewrite settings or
 restart the connection handshake. Widget sizes and labels follow app DPI.
 
+The **Additional identities** quick action opens **Messaging → Additional
+identities** settings. From there, open key management or change the node-key
+import prompt preference. Opening the settings screen does not unlock the vault;
+key management retains its password flow.
+
 ## Open related settings
 
 Hold a quick-action tile on touch devices, or right-click it on desktop:
 
 | Quick action | Destination |
 | --- | --- |
-| Adaptive TX power | Modification settings, Adaptive TX power block |
+| Adaptive TX power | Messaging → Adaptive TX Power screen |
 | Retries | Settings → App settings, minimum-hop/repeater retry block |
-| Companion proxy, TCP proxy, BLE proxy | Modification settings, companion proxy block |
+| Companion proxy, TCP proxy, BLE proxy | Companion proxy settings screen |
 
 When companion proxy access is not licensed, the proxy shortcuts open license
 management through the private module. A shortcut remains usable when its normal
@@ -70,5 +75,9 @@ are off). The settings gesture never toggles the feature itself. The quick-actio
 panel closes and its radio polling stops before navigation. While an action is
 already being applied, settings gestures wait for that action to finish.
 
-Navigation scrolls once to a stable anchor, including sections not yet built by
+Modification settings contains a single entry for the companion proxy. Its dedicated
+screen groups the master switch, access and proxy settings, Tailscale, local
+addresses, TCP/BLE switches, connected clients and the connection log.
+
+Destinations within long settings lists scroll once to a stable anchor, including sections not yet built by
 the lazy list. Changing settings afterwards does not scroll the page back.

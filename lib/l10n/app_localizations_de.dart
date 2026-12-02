@@ -7150,6 +7150,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chat_timestampPacket => 'Paket-Zeitstempel';
 
   @override
+  String get settings_modSettingsMCOimgSettings => 'MCOimg settings';
+
+  @override
   String get settings_modSettingsMCOimg => 'MCOimg';
 
   @override
@@ -10804,6 +10807,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get quickActions_empty => 'Enable actions in widget settings.';
+
+  @override
+  String get extraKeys_settingsTitle => 'Additional identities';
 
   @override
   String get extraKeys_manage => 'Manage additional private keys';

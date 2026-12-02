@@ -2,6 +2,14 @@
 
 MeshCore Open can send a highly compressed image as channel GRP_DATA packets. Unlike a GIF reference or URL preview, the compressed image bytes travel over the mesh. A compatible recipient reconstructs them locally using the image model.
 
+## Display preferences
+
+Open **Modification settings → MCOimg → MCOimg settings** to configure image
+resolution, format, codec and byte-size badges; original-image replacements,
+their chat scale and sharpening; Lottie replacement size; and nearest-neighbor
+scaling. These preferences save immediately. Sharpening retains the existing
+warning that it disables GIF animation.
+
 ## Requirements and setup
 
 - Companion firmware version code **11 or later** (identified in the connector as v1.15.0) for the current channel-data layout.

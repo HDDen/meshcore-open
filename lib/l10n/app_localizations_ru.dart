@@ -7140,6 +7140,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chat_timestampPacket => 'Timestamp пакета';
 
   @override
+  String get settings_modSettingsMCOimgSettings => 'Настройка MCOimg';
+
+  @override
   String get settings_modSettingsMCOimg => 'MCOimg';
 
   @override
@@ -10769,6 +10772,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quickActions_empty => 'Включите кнопки в настройках виджетов.';
+
+  @override
+  String get extraKeys_settingsTitle => 'Дополнительные идентичности';
 
   @override
   String get extraKeys_manage => 'Управление дополнительными закрытыми ключами';

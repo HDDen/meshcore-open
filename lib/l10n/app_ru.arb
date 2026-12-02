@@ -2634,6 +2634,7 @@
     }
   },
   "chat_timestampPacket": "Timestamp пакета",
+  "settings_modSettingsMCOimgSettings": "Настройка MCOimg",
   "settings_modSettingsMCOimg": "MCOimg",
   "settings_modSettingsVisualShowMCOimgFormat": "MCOimg: отображать бейдж версии формата",
   "settings_modSettingsVisualShowMCOimgAlgo": "MCOimg: отображать бейдж алгоритма кодирования",
@@ -4091,6 +4092,7 @@
   "quickActions_channelMissing": "Имя должно совпадать ровно с одним каналом подключённой ноды.",
   "quickActions_failed": "Не удалось выполнить действие.",
   "quickActions_empty": "Включите кнопки в настройках виджетов.",
+  "extraKeys_settingsTitle": "Дополнительные идентичности",
   "extraKeys_manage": "Управление дополнительными закрытыми ключами",
   "extraKeys_setPassword": "Задайте пароль",
   "extraKeys_invalidPassword": "Введите одинаковые пароли.",

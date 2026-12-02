@@ -5,6 +5,15 @@ Open **Settings → App Settings → Appearance → Themes**. New installations 
 choices survive updates. Theme settings are local. [Design](design.md) defines shared
 UI roles/components; this guide defines user controls, optional overrides and precedence.
 
+## General visual preferences
+
+Open **Modification settings → Visual → General** for the channel index and preview
+sender switches, channel mute/header radio statistics visibility, SNR activity,
+map zoom panel visibility, compression ratio and sender-name accounting, message
+regions, unread channel sorting, DPI/icon scaling, monochrome sender names and
+sender-name size. These controls save app preferences immediately. Moving them to
+this page does not reset existing values or change theme override precedence.
+
 ## Choosing a theme
 
 | Choice | Behavior |

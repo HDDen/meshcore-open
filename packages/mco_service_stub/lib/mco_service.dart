@@ -154,6 +154,8 @@ class SettingsSectionsService extends ChangeNotifier {
 
   String mcoQ1(int a) => '';
 
+  Future<void> mcoY1(BuildContext a) async {}
+
   void mcoQ2(int a) {}
 
   void mcoQ3(String a, Uint8List b, {String? c, Uint8List? Function(int)? d,

@@ -11966,6 +11966,12 @@ abstract class AppLocalizations {
   /// **'Packet timestamp'**
   String get chat_timestampPacket;
 
+  /// No description provided for @settings_modSettingsMCOimgSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'MCOimg settings'**
+  String get settings_modSettingsMCOimgSettings;
+
   /// No description provided for @settings_modSettingsMCOimg.
   ///
   /// In en, this message translates to:
@@ -17884,6 +17890,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable actions in widget settings.'**
   String get quickActions_empty;
+
+  /// No description provided for @extraKeys_settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional identities'**
+  String get extraKeys_settingsTitle;
 
   /// No description provided for @extraKeys_manage.
   ///

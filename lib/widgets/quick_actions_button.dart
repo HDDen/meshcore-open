@@ -10,13 +10,13 @@ import '../helpers/quick_action_radio_polling.dart';
 import '../l10n/l10n.dart';
 import '../models/quick_actions_settings.dart';
 import '../models/quick_actions_header_settings.dart';
-import '../screens/additional_identity_screen.dart';
+import '../screens/additional_identity_settings_screen.dart';
 import '../screens/companion_cli_screen.dart';
 import '../screens/discovery_screen.dart';
 import '../screens/companion_radio_stats_screen.dart';
 import '../screens/telemetry_screen.dart';
 import '../screens/settings_screen.dart';
-import '../screens/mod_settings_screen.dart';
+import '../screens/adaptive_tx_power_settings_screen.dart';
 import '../helpers/settings_navigation_target.dart';
 import '../screens/quick_actions_settings_screen.dart';
 import '../services/app_settings_service.dart';
@@ -278,7 +278,9 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       QuickAction.discover => (context) => Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => const DiscoveryScreen(startDiscovery: true)),
       ),
-      QuickAction.manageKeys => AdditionalIdentityScreen.open,
+      QuickAction.manageKeys => (context) => Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => const AdditionalIdentitySettingsScreen()),
+      ),
       QuickAction.radioStats || QuickAction.radioNoise => (context) => Navigator.of(context).push<void>(
         MaterialPageRoute(builder: (_) => const CompanionRadioStatsScreen()),
       ),
@@ -384,9 +386,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
     return switch (action) {
     QuickAction.mco0 => sections?.mcoY0(context)?.f,
     QuickAction.adaptiveTxPower => (context) => Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ModSettingsScreen(
-        initialTarget: SettingsNavigationTarget.adaptiveTxPower,
-      )),
+      MaterialPageRoute(builder: (_) => const AdaptiveTxPowerSettingsScreen()),
     ),
     QuickAction.channelRetries => (context) => Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const SettingsScreen(
@@ -399,11 +399,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
           sections.openLicenseManagement(context);
           return;
         }
-        await Navigator.of(context).push<void>(MaterialPageRoute(
-          builder: (_) => const ModSettingsScreen(
-            initialTarget: SettingsNavigationTarget.companionProxy,
-          ),
-        ));
+        await sections.mcoY1(context);
       },
     _ => null,
     };

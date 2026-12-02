@@ -14,6 +14,7 @@ import 'package:meshcore_open/models/quick_actions_header_settings.dart';
 import 'package:meshcore_open/screens/quick_actions_settings_screen.dart';
 import 'package:meshcore_open/helpers/settings_navigation_target.dart';
 import 'package:meshcore_open/screens/mod_settings_screen.dart';
+import 'package:meshcore_open/screens/adaptive_tx_power_settings_screen.dart';
 import 'package:meshcore_open/screens/settings_screen.dart';
 import 'package:meshcore_open/screens/app_settings_screen.dart';
 import 'package:meshcore_open/services/translation_service.dart';
@@ -152,6 +153,9 @@ class _ProxySections extends SettingsSectionsService {
   int licenseOpens = 0;
 
   @override
+  List<Widget> modSettingsSections(BuildContext context) => const [];
+
+  @override
   void openLicenseManagement(BuildContext context) {
     licenseOpens++;
     Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) =>
@@ -159,11 +163,8 @@ class _ProxySections extends SettingsSectionsService {
   }
 
   @override
-  List<Widget> modSettingsSections(BuildContext context) => licensed ? [
-    const SizedBox(height: 300),
-    ListTile(key: SettingsNavigationTarget.companionProxy.key,
-      title: const Text('Proxy settings destination')),
-  ] : const [];
+  Future<void> mcoY1(BuildContext a) => Navigator.of(a).push<void>(MaterialPageRoute(
+    builder: (_) => const Scaffold(body: Text('Proxy settings destination'))));
 
   bool licensed = false;
   bool bleLicensed = false;
@@ -309,8 +310,8 @@ void main() {
         final target = action == QuickAction.adaptiveTxPower
             ? SettingsNavigationTarget.adaptiveTxPower : SettingsNavigationTarget.channelMinHops;
         if (action == QuickAction.adaptiveTxPower) {
-          expect(tester.widget<ModSettingsScreen>(find.byType(ModSettingsScreen)).initialTarget, target);
-          final l10n = AppLocalizations.of(tester.element(find.byType(ModSettingsScreen)));
+          expect(find.byType(AdaptiveTxPowerSettingsScreen), findsOneWidget);
+          final l10n = AppLocalizations.of(tester.element(find.byType(AdaptiveTxPowerSettingsScreen)));
           expect(find.widgetWithText(SwitchListTile, l10n.adaptiveTxPower).hitTestable(), findsOneWidget);
         } else {
           expect(tester.widget<SettingsScreen>(find.byType(SettingsScreen)).initialTarget, target);
@@ -350,7 +351,7 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(sections.writes, isEmpty);
         if (licensed) {
-          expect(find.byType(ModSettingsScreen), findsOneWidget);
+          expect(find.byType(ModSettingsScreen), findsNothing);
           expect(find.text('Proxy settings destination').hitTestable(), findsOneWidget);
           expect(sections.licenseOpens, 0);
         } else {
