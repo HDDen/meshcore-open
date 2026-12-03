@@ -2857,6 +2857,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routing_floodDelivery => '플러드 전송';
 
   @override
+  String get pathEditor_pickOnMap => 'Choose on map';
+
+  @override
   String get pathEditor_title => '경로 만들기';
 
   @override
@@ -10777,6 +10780,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bookmarks_saveFailed => 'Could not update bookmarks.';
 
   @override
+  String get settings_modSettingsChannelRouting => 'Manage channel routes';
+
+  @override
   String get settings_modSettingsHistoryDeduplication =>
       'Message history deduplication';
 
@@ -10787,4 +10793,38 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settings_modSettingsHistoryDeduplicationDescription =>
       'Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages.';
+
+  @override
+  String get channels_setRoute => 'Set route';
+
+  @override
+  String get channels_routeHint =>
+      'The route applies to all data sent to this channel, including images and retries. The last repeater transmits to companions within its radio range; the packet does not continue as a flood. Routed GRP_TXT requires raw-packet support (firmware version code 13 or newer).';
+
+  @override
+  String get channels_routeSharedHint =>
+      'Saved for this channel across all connected radios, independently of its name and slot.';
+
+  @override
+  String get channels_routeInvalid => 'Route unavailable';
+
+  @override
+  String get channels_routeInvalidHint =>
+      'Channel settings could not be accessed. Try again later.';
+
+  @override
+  String get channels_routeSaveFailed => 'Could not save the channel route.';
+
+  @override
+  String channels_routeHopLimit(int count) {
+    return 'Maximum $count hops for this ID width.';
+  }
+
+  @override
+  String get channels_routeHistoryConfirmed => 'Last hop heard';
+
+  @override
+  String channels_routeWidth(int width) {
+    return 'Bytes per hop ID: $width';
+  }
 }

@@ -202,6 +202,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -492,9 +493,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "de": [
@@ -700,6 +711,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -990,9 +1002,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "es": [
@@ -1198,6 +1220,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -1488,9 +1511,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "fr": [
@@ -1696,6 +1729,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -1986,9 +2020,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "hu": [
@@ -2194,6 +2238,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -2484,9 +2529,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "it": [
@@ -2692,6 +2747,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -2982,9 +3038,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "ja": [
@@ -3190,6 +3256,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -3480,9 +3547,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "ko": [
@@ -3688,6 +3765,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -3978,9 +4056,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "nl": [
@@ -4186,6 +4274,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -4476,9 +4565,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "pl": [
@@ -4684,6 +4783,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -4974,9 +5074,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "pt": [
@@ -5182,6 +5292,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -5472,9 +5583,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "pt_PT": [
@@ -5672,6 +5793,7 @@
     "appSettings_experimentalRouteRankingHelp",
     "chat_deleteSelectedFailed",
     "chat_confirmDeleteSelected",
+    "pathEditor_pickOnMap",
     "settings_modSettingsPressureUnits",
     "telemetry_pressureUnitHpa",
     "telemetry_pressureUnitMmHg",
@@ -5883,9 +6005,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "ru": [
@@ -6101,6 +6233,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -6391,9 +6524,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "sl": [
@@ -6599,6 +6742,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -6889,9 +7033,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "sv": [
@@ -7097,6 +7251,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -7387,9 +7542,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "uk": [
@@ -7595,6 +7760,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -7885,9 +8051,19 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ],
 
   "zh": [
@@ -8093,6 +8269,7 @@
     "chat_confirmDeleteSelected",
     "routing_modeDirect",
     "routing_modeDirectHint",
+    "pathEditor_pickOnMap",
     "map_showOnlineLinks",
     "repeater_hoursMinsSecs",
     "settings_modSettingsPressureUnits",
@@ -8383,8 +8560,18 @@
     "settings_exportBookmarksSuccess",
     "settings_exportBookmarksNoBookmarks",
     "bookmarks_saveFailed",
+    "settings_modSettingsChannelRouting",
     "settings_modSettingsHistoryDeduplication",
     "settings_modSettingsHistoryDeduplicationChannels",
-    "settings_modSettingsHistoryDeduplicationDescription"
+    "settings_modSettingsHistoryDeduplicationDescription",
+    "channels_setRoute",
+    "channels_routeHint",
+    "channels_routeSharedHint",
+    "channels_routeInvalid",
+    "channels_routeInvalidHint",
+    "channels_routeSaveFailed",
+    "channels_routeHopLimit",
+    "channels_routeHistoryConfirmed",
+    "channels_routeWidth"
   ]
 }

@@ -25,6 +25,19 @@ hides the builder without discarding the draft. While open, including collapsed,
 whole map route ignores the app's edge-back swipe, even from margins beside the panel.
 Buttons, editing and other map gestures remain usable.
 
+## Selecting a route for the manual editor
+
+In **Build Path**, **Choose on map** sits immediately before **Advanced HEX**.
+The shared editor provides this for channels, chat contacts, repeaters and room
+servers, including routing opened from login, CLI, status and telemetry screens.
+It opens the map with the trace builder already active, including for an empty
+route. The current hops and their hash width are passed to an isolated draft;
+the ordinary map trace draft is retained. Pick repeaters in order, then press
+**Close** in the trace panel to return to the editor. Its HEX field contains the
+selected route and the Advanced HEX section opens automatically. The editor's
+**Use Path** and the routing sheet's **Save** still apply the final selection.
+Choosing nodes and closing the map do not send a trace; **Trace** remains explicit.
+
 ## Drafts and last result
 
 Drafts live in memory for the app session. Returning from a result retains hops/mode;

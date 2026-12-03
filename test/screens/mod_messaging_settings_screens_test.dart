@@ -110,6 +110,17 @@ void main() {
         await settings.setSharedMessageHistoryMode(SharedMessageHistoryMode.disabled);
         await tester.pumpAndSettle();
         expect(settings.settings.channelHistoryDeduplicationEnabled, isFalse);
+        final routing = find.byKey(const ValueKey('channel-routing-enabled'));
+        await reveal(routing);
+        expect(tester.widget<SwitchListTile>(routing).value, isTrue);
+        await tester.tap(routing);
+        await tester.pumpAndSettle();
+        expect(settings.settings.channelRoutingEnabled, isFalse);
+        expect(tester.widget<SwitchListTile>(routing).value, isFalse);
+        await tester.tap(routing);
+        await tester.pumpAndSettle();
+        expect(settings.settings.channelRoutingEnabled, isTrue);
+
         Navigator.of(tester.element(find.byType(ModMessagingGeneralSettingsScreen))).pop();
         await tester.pumpAndSettle();
         final parentScroll = find.descendant(

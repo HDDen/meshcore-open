@@ -5002,6 +5002,12 @@ abstract class AppLocalizations {
   /// **'Flood delivery'**
   String get routing_floodDelivery;
 
+  /// No description provided for @pathEditor_pickOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get pathEditor_pickOnMap;
+
   /// No description provided for @pathEditor_title.
   ///
   /// In en, this message translates to:
@@ -18719,6 +18725,12 @@ abstract class AppLocalizations {
   /// **'Could not update bookmarks.'**
   String get bookmarks_saveFailed;
 
+  /// No description provided for @settings_modSettingsChannelRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage channel routes'**
+  String get settings_modSettingsChannelRouting;
+
   /// No description provided for @settings_modSettingsHistoryDeduplication.
   ///
   /// In en, this message translates to:
@@ -18736,6 +18748,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages.'**
   String get settings_modSettingsHistoryDeduplicationDescription;
+
+  /// No description provided for @channels_setRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Set route'**
+  String get channels_setRoute;
+
+  /// No description provided for @channels_routeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The route applies to all data sent to this channel, including images and retries. The last repeater transmits to companions within its radio range; the packet does not continue as a flood. Routed GRP_TXT requires raw-packet support (firmware version code 13 or newer).'**
+  String get channels_routeHint;
+
+  /// No description provided for @channels_routeSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for this channel across all connected radios, independently of its name and slot.'**
+  String get channels_routeSharedHint;
+
+  /// No description provided for @channels_routeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Route unavailable'**
+  String get channels_routeInvalid;
+
+  /// No description provided for @channels_routeInvalidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel settings could not be accessed. Try again later.'**
+  String get channels_routeInvalidHint;
+
+  /// No description provided for @channels_routeSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the channel route.'**
+  String get channels_routeSaveFailed;
+
+  /// No description provided for @channels_routeHopLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum {count} hops for this ID width.'**
+  String channels_routeHopLimit(int count);
+
+  /// No description provided for @channels_routeHistoryConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last hop heard'**
+  String get channels_routeHistoryConfirmed;
+
+  /// No description provided for @channels_routeWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bytes per hop ID: {width}'**
+  String channels_routeWidth(int width);
 }
 
 class _AppLocalizationsDelegate

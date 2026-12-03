@@ -98,6 +98,11 @@ import '../widgets/chat_day_separator.dart';
 import '../widgets/channel_edit_sheet.dart';
 import '../widgets/channel_sender_name_dialog.dart';
 import '../widgets/channel_sender_name_line.dart';
+import '../widgets/channel_direct_progress_bar.dart';
+import '../widgets/channel_direct_route_label.dart';
+import '../widgets/aeic_direct_progress_bar.dart';
+import '../widgets/channel_route_control.dart';
+import '../widgets/channel_routing_sheet.dart';
 import '../widgets/chat_additional_actions_menu.dart';
 import '../widgets/mcoa_chat_bubble_box.dart';
 import '../widgets/conditional_intrinsic_width.dart';
@@ -1077,6 +1082,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     _scrollController.jumpToBottom();
   }
 
+  Future<void> _editChannelRoute() async {
+    final connector = context.read<MeshCoreConnector>();
+    await ChannelRoutingSheet.show(context, channel: widget.channel,
+      contacts: connector.allContacts,
+      defaultHashWidth: connector.pathHashByteWidth);
+    if (mounted) setState(() {});
+  }
+
   void _editChannelSenderName(MeshCoreConnector connector) {
     unawaited(
       showChannelSenderNameDialog(
@@ -1121,6 +1134,9 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   }
 
   Widget _buildChat(BuildContext context, {required bool selecting}) {
+    final channelRoutingEnabled = context.select<AppSettingsService, bool>(
+      (service) => service.settings.channelRoutingEnabled,
+    );
     final selectionBar = selecting
         ? PreferredSize(
             preferredSize: const Size.fromHeight(kToolbarHeight),
@@ -1142,6 +1158,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                Row(children: [
+                  Flexible(child:
                 Text(
                   widget.channel.name.isEmpty
                       ? context.l10n.channels_channelIndex(
@@ -1154,6 +1172,15 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                  ),
+                  if (channelRoutingEnabled) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(constraints: const BoxConstraints(maxWidth: 140),
+                    child: Transform.translate(offset: const Offset(-2, 1),
+                      child: ChannelRouteControl(channel: widget.channel,
+                        onEdit: () => unawaited(_editChannelRoute())))),
+                  ],
+                ]),
                 Consumer<MeshCoreConnector>(
                   builder: (context, connector, _) {
                     final radioDefault = connector.defaultRegionScopeLabel;
@@ -1235,6 +1262,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                       context,
                       ChatBackgroundService.channelKey(widget.channel),
                     ));
+                  case 'channelRoute':
+                    unawaited(_editChannelRoute());
                   case 'editChannel':
                     final connector = context.read<MeshCoreConnector>();
                     showChannelEditSheet(context, connector, widget.channel);
@@ -1302,6 +1331,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                       text: context.l10n.channels_editChannel,
                     ),
                   ),
+                if (channelRoutingEnabled && widget.channel.storageId != null)
+                  PopupMenuItem(key: const ValueKey('channel-route-menu-open'),
+                    value: 'channelRoute',
+                    child: PopupMenuRow(icon: Icons.route,
+                      text: context.l10n.channels_setRoute)),
                 if (ChatBackgroundService.channelKey(widget.channel).isNotEmpty &&
                     context.read<ChatBackgroundService?>() != null)
                   PopupMenuItem(
@@ -1958,6 +1992,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     } else {
       packetRegionLabel = context.l10n.channels_messageRegionUnknown;
     }
+    final hasDirectObservedPath =
+        message.isOutgoing && message.directObservedPath.isNotEmpty;
     final displayPath = message.pathBytes.isNotEmpty
         ? message.pathBytes
         : (message.pathVariants.isNotEmpty
@@ -2587,7 +2623,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                           // the last leg of a relay. The route chip says
                           // DIRECT and the reading follows it.
                           if (showHops &&
-                              (displayPath.isNotEmpty ||
+                              (displayPath.isNotEmpty || hasDirectObservedPath ||
                                   showSignalReading)) ...[
                             const SizedBox(height: 4),
                             Padding(
@@ -2599,10 +2635,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                                 runSpacing: 2,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  RouteChip(
-                                    isDirect: (message.pathLength ?? -1) >= 0,
-                                    hops: displayHopCount,
-                                  ),
+                                  if (hasDirectObservedPath)
+                                    ChannelDirectRouteLabel(message: message,
+                                      color: metaColor, textScale: textScale)
+                                  else
+                                    RouteChip(
+                                      isDirect: (message.pathLength ?? -1) >= 0,
+                                      hops: displayHopCount,
+                                    ),
                                   Text.rich(
                                     TextSpan(
                                       children: [
@@ -2625,7 +2665,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                                             spreadingFactor:
                                                 connector.currentSf,
                                             afterHopList:
-                                                displayPath.isNotEmpty,
+                                                displayPath.isNotEmpty || hasDirectObservedPath,
                                           ),
                                         // The region joins the hop row's own
                                         // text under the "region next to hop
@@ -2652,7 +2692,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                           if (showMessageRegion &&
                               !(regionOnHopsLine &&
                                   showHops &&
-                                  (displayPath.isNotEmpty ||
+                                  (displayPath.isNotEmpty || hasDirectObservedPath ||
                                       showSignalReading))) ...[
                             const SizedBox(height: 3),
                             Padding(
@@ -2918,6 +2958,10 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                                 ? const EdgeInsets.symmetric(horizontal: 8)
                                 : EdgeInsets.zero,
                           ),
+                        if (isOutgoing && message.directTotalHops > 0) ...[
+                          const SizedBox(height: 6),
+                          ChannelDirectProgressBar(message: message, color: metaColor),
+                        ],
                       ],
                     ),
                     ),
@@ -3773,6 +3817,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         regionInfoAvailable: true,
       );
       await connector.syncImageTxPowerBoost(registered);
+      await connector.syncImageDirectProgress(registered);
     } on Exception catch (error) {
       debugPrint('outgoing image registration failed: $error');
     }
@@ -4183,6 +4228,9 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                         ],
                       ),
                     ),
+                    if (entry.isOutgoing && entry.directTotalSteps > 0)
+                      Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+                        child: AeicDirectProgressBar(entry: entry, color: metaColor)),
                   ],
                 ),
               ),

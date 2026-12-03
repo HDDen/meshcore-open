@@ -29,5 +29,6 @@ bool channelNeedsRetransmissionWarning(
   required bool hasCoverageShortfall,
 }) => message.isOutgoing &&
     message.sentByRadioAt != null &&
+    !channelDirectRouteHeard(message) &&
     message.status != ChannelMessageStatus.failed &&
     (message.repeatCount == 0 || hasCoverageShortfall);

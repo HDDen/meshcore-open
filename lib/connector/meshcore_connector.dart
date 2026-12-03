@@ -23,6 +23,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_blue_plus_platform_interface/flutter_blue_plus_platform_interface.dart';
 
 import '../models/channel.dart';
+import '../models/channel_send_route.dart';
 import '../models/community.dart';
 import '../models/additional_identity_message.dart';
 import '../models/channel_message.dart';
@@ -61,6 +62,11 @@ import '../helpers/channel_binary_data_helper.dart';
 import '../helpers/channel_image_replay.dart';
 import '../helpers/channel_echo_recovery.dart';
 import '../helpers/channel_raw_packet.dart';
+import '../helpers/channel_packet_routing.dart';
+import '../helpers/channel_direct_delivery.dart';
+import '../helpers/aeic_direct_delivery.dart';
+import '../storage/channel_route_store.dart';
+import '../storage/channel_route_history_store.dart';
 import '../helpers/channel_key_hash_cache.dart';
 import '../helpers/channel_sender_name.dart';
 import '../helpers/aeic_sender_prefix.dart';
@@ -3624,6 +3630,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   String channelSendName(int channelIndex) =>
       channelSenderNameInEffect(channelIndex) ?? _selfName ?? 'Me';
 
+  ChannelSendRoute? _effectiveChannelRoute(Channel channel) =>
+      (_appSettingsService?.settings.channelRoutingEnabled ?? true)
+          ? _channelRouteStore.load(channel) : null;
+
   /// The bytes of text a message to the channel may carry under the name it
   /// goes out with. A packet built by the app (see [ChannelRawPacket]) has
   /// to fit the companion frame with its own header: 160 bytes of plaintext
@@ -3631,7 +3641,18 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// five bytes of text on top of its length.
   int maxChannelTextBytes(int channelIndex) {
     final name = channelSendName(channelIndex);
-    final limit = maxChannelMessageBytes(name);
+    var limit = maxChannelMessageBytes(name);
+    final channel = _findChannelByIndex(channelIndex);
+    if (channel != null && channel.storageId != null) {
+      try {
+        final route = _effectiveChannelRoute(channel);
+        if (route != null) {
+          limit = math.min(limit, ChannelPacketRouting.textBudget(route, name));
+        }
+      } catch (_) {
+        return 0;
+      }
+    }
     if (channelSenderNameInEffect(channelIndex) == null) return limit;
     return math.max(
       0,
@@ -8082,6 +8103,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _channelKeyHashCache.clear();
     _directFloodRepeats.clear();
     _heardChannelPackets.clear();
+    _channelDirectDelivery.clear();
+    _aeicDirectDelivery.clear();
     _directEchoAckUnsupported = false;
     _unscopedSendUnsupported = false;
     _stoppedSendAcks.clear();
@@ -8527,6 +8550,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _channelKeyHashCache.clear();
     _directFloodRepeats.clear();
     _heardChannelPackets.clear();
+    _channelDirectDelivery.clear();
+    _aeicDirectDelivery.clear();
     _setSelfPublicKey(null);
     _persistedStateLoadedKey = null;
     _selfName = null;
@@ -8629,6 +8654,45 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     return _packetBackgroundWork.dispatch(() => service.mcoX1(data, sendDirect));
   }
 
+  final ChannelPacketRouting _channelPacketRouting = ChannelPacketRouting();
+  final ChannelRouteStore _channelRouteStore = ChannelRouteStore();
+  late final ChannelDirectDelivery _channelDirectDelivery =
+      ChannelDirectDelivery(onUpdate: _updateChannelDirectProgress);
+
+  void _updateChannelDirectProgress(
+      int channelIndex, String messageId, int total, int completed,
+      List<int> observedPath, int hashWidth) {
+    if (_disposed) return;
+    final messages = _channelMessages[channelIndex];
+    final index = messages?.indexWhere((m) => m.messageId == messageId) ?? -1;
+    if (messages == null || index < 0 || !messages[index].isOutgoing) return;
+    var updated = messages[index].copyWith(
+      directTotalHops: total, directCompletedHops: completed,
+      directObservedPath: observedPath, directPathHashWidth: hashWidth,
+    );
+    if (total > 0 && completed > 0) {
+      updated = updated.copyWith(status: ChannelMessageStatus.sent,
+          noRetransmissionWarningSeconds: null);
+      _channelHopShortfalls.remove(messageId);
+      _channelHopChecks.remove(messageId);
+      _retriableChannelMessageSends.remove(messageId);
+      _cancelChannelNoRetransmissionWarning(messageId);
+      _channelResendRevision++;
+    }
+    if (total > 0 && completed == total) {
+      final channelId = _findChannelByIndex(channelIndex)?.storageId;
+      if (channelId != null) {
+        unawaited(ChannelRouteHistoryStore().rememberConfirmed(channelId,
+          ChannelSendRoute.direct(hashWidth: hashWidth, bytes: observedPath)));
+      }
+    }
+    messages[index] = updated;
+    unawaited(_channelMessageStore.saveChannelMessage(channelIndex, updated));
+    _wakeChannelHopCheck(messageId);
+    notifyListeners();
+  }
+
+
   Future<void> _sendFrameDirect(
     Uint8List data, {
     String? channelSendQueueId,
@@ -8639,6 +8703,16 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     if (!isConnected) {
       throw const RadioNotConnectedException();
     }
+
+    final originalData = data;
+    final prepared = _channelPacketRouting.prepareOutgoing(
+      frame: data,
+      findChannel: _findChannelByIndex,
+      routeFor: _effectiveChannelRoute,
+      senderName: _selfName ?? 'Me',
+      supportsRawPackets: supportsRawPacketSend,
+    );
+    data = prepared.bytes;
 
     // Register the expected reply before writing. Some transports can deliver
     // the response quickly enough that waiting until after write races with
@@ -8654,14 +8728,23 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       awaitsReply: pendingAck?.completer != null,
       operation: () async {
         try {
-          await _writeFrameToActiveTransport(data, beforeSend: beforeSend).timeout(_commandAckTimeout);
+          await _writeFrameToActiveTransport(data, beforeSend: () {
+            beforeSend?.call();
+            prepared.checkCurrent();
+            _channelDirectDelivery.register(prepared,
+              messages: _channelMessages[prepared.channel?.index] ?? const [],
+              dataHash: _computeChannelDataHash,
+              messageId: channelSendQueueId,
+            );
+            _aeicDirectDelivery.register(prepared);
+          }).timeout(_commandAckTimeout);
         } catch (_) {
           if (pendingAck != null) {
             _pendingGenericAckQueue.remove(pendingAck);
           }
           rethrow;
         }
-        _registerChannelEchoExpectation(data);
+        _registerChannelEchoExpectation(originalData);
 
         if (pendingAck?.completer != null) {
           try {
@@ -10864,8 +10947,14 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         var satisfied = false;
         while (true) {
           if (run.cancelled) { return; }
-          // Сохраняем исходное окно после завершения callback. Только ручная
-          // отмена завершает ожидание без оставшейся паузы.
+          // Direct repeater evidence can arrive during the original send's
+          // ACK wait, before this watcher starts its first listening window.
+          message = _findChannelMessageById(messageId);
+          if (message != null && channelDirectRouteHeard(message)) {
+            hops = message.directCompletedHops;
+            satisfied = true;
+            break;
+          }
           final remaining = deadline.difference(_channelResendNow());
           if (remaining > Duration.zero) {
             await run.wait(remaining);
@@ -10874,17 +10963,15 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           message = _findChannelMessageById(messageId);
           if (message == null) return;
           if (message.status == ChannelMessageStatus.failed) return;
-          hops = message.pathLength ?? 0;
+          hops = message.directTotalHops > 0
+              ? message.directCompletedHops : message.pathLength ?? 0;
           satisfied = _channelResendConditionMet(message, minHops);
           if (satisfied || !_channelResendNow().isBefore(deadline)) break;
         }
         if (satisfied) {
           _channelHopShortfalls.remove(messageId);
           _appDebugLogService?.info(
-            hops >= minHops
-                ? 'Channel message reached $hops hops after $attempt resends'
-                : 'Channel message heard via ${distinctFirstHopRepeaters(message, selfPublicKey: _selfPublicKey).length} '
-                      'first-hop repeaters after $attempt resends',
+            'Channel message reached its forwarding target after $attempt resends',
             tag: 'Channel resend',
           );
           return;
@@ -10990,6 +11077,43 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       hops: message.pathLength ?? 0, required: control.minHops);
     _channelResendRevision++;
     notifyListeners();
+  }
+
+  late final AeicDirectDelivery _aeicDirectDelivery =
+      AeicDirectDelivery(onUpdate: _updateImageDirectProgress,
+        onChunkProgress: (channel, blob, total, completed) =>
+            _aeicChunkResends.directProgress(channel, blob,
+                total: total, completed: completed));
+
+  void _updateImageDirectProgress(AeicDirectProgress progress) {
+    if (_disposed) return;
+    if (progress.totalSteps > 0 && progress.completedSteps == progress.totalSteps) {
+      unawaited(ChannelRouteHistoryStore().rememberConfirmed(
+          progress.channelId, progress.route));
+    }
+    unawaited(_persistImageDirectProgress(progress));
+    _notifyImageSendStatus();
+  }
+
+  Future<void> _persistImageDirectProgress(AeicDirectProgress progress) async {
+    try {
+      await _receivedImageStore?.markOutgoingDirectProgress(
+        channelIndex: progress.channelIndex, channelId: progress.channelId,
+        senderPrefix: progress.senderPrefix, imgId: progress.imgId,
+        startedAt: progress.startedAt, totalSteps: progress.totalSteps,
+        completedSteps: progress.completedSteps,
+      );
+    } catch (error) {
+      appLogger.warn('Could not save image route progress: $error');
+    }
+  }
+
+  Future<void> syncImageDirectProgress(ReceivedImageEntry entry) async {
+    if (!entry.isOutgoing) return;
+    final progress = _aeicDirectDelivery.progressFor(entry.channelIndex,
+        entry.senderPrefix, entry.imgId, entry.firstSeen,
+        channelId: entry.channelId);
+    if (progress != null) await _persistImageDirectProgress(progress);
   }
 
   final _aeicChunkResends = AeicChunkResends();
@@ -11373,6 +11497,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     }
     var watching = false;
     try {
+      final sendChannel = _findChannelByIndex(channelIndex);
+      if (sendChannel != null && sendChannel.storageId != null) {
+        _aeicDirectDelivery.begin(channelIndex: channelIndex,
+          channelId: sendChannel.storageId!, blobs: blobs,
+          route: _effectiveChannelRoute(sendChannel));
+      }
       await _runScopedChannelSend(() async {
         for (var i = 0; i < blobs.length; i++) {
           if (!isConnected) {
@@ -12481,6 +12611,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     DateTime? since,
   }) {
     _cancelChannelNoRetransmissionWarning(messageId);
+    final message = _findChannelMessageById(messageId);
+    if (message != null && channelDirectRouteHeard(message)) return;
     final seconds =
         _appSettingsService?.settings.noRetransmissionWarningSeconds ?? 0;
     if (seconds <= 0) return;
@@ -15732,6 +15864,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       _channelKeyHashCache.clear();
       _directFloodRepeats.clear();
       _heardChannelPackets.clear();
+    _channelDirectDelivery.clear();
+    _aeicDirectDelivery.clear();
       _contactRegions.clear();
     }
 
@@ -19781,14 +19915,14 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         plaintext: plaintext,
       );
     }
-    return ChannelRawPacket.sendFrame(
+    return _channelPacketRouting.tag(ChannelRawPacket.sendFrame(
       ChannelRawPacket.floodPacket(
         payloadType: payloadTypeGRPTXT,
         payload: payload,
         pathHashWidth: _pathHashByteWidth,
         transportCode: transportCode,
       ),
-    );
+    ), channel);
   }
 
   /// Every frame written to the radio passes through here; only channel text
@@ -20708,6 +20842,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _handleLogRxDataCore(Uint8List frame) async {
+    _channelDirectDelivery.observe(frame);
+    _aeicDirectDelivery.observe(frame);
     if (frame.length < 4) return;
     try {
       final reader = BufferReader(frame);
@@ -20828,7 +20964,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           }
           if (packet.payloadType == _payloadTypeGroupData) {
             if (_countImageChunkRepeat(channel.index, decryptedBytes,
-              pathBytes: packet.pathBytes,
+              receiveDirect: !packet.isFlood,
+              pathBytes: ChannelPacketRouting.receivedPath(
+                    packet.pathBytes, isFlood: packet.isFlood),
               hopCount: packet.isFlood ? packet.hopCount : 0,
               hashWidth: packet.pathHashWidth,
             )) {
@@ -20849,7 +20987,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
                   heardKey,
                   channel.index,
                   receivedAt: DateTime.now(),
-                  pathBytes: packet.pathBytes,
+                  pathBytes: ChannelPacketRouting.receivedPath(
+                    packet.pathBytes, isFlood: packet.isFlood),
                   pathLength: packet.isFlood ? packet.hopCount : 0,
                   pathHashWidth: packet.pathHashWidth,
                   snr: snr,
@@ -20936,7 +21075,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
                 heardKey,
                 channel.index,
                 receivedAt: DateTime.now(),
-                pathBytes: packet.pathBytes,
+                pathBytes: ChannelPacketRouting.receivedPath(
+                    packet.pathBytes, isFlood: packet.isFlood),
                 pathLength: packet.isFlood ? packet.hopCount : 0,
                 pathHashWidth: packet.pathHashWidth,
                 snr: snr,
@@ -21000,7 +21140,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
             status: ChannelMessageStatus.sent,
             pathLength: packet.isFlood ? packet.hopCount : 0,
             pathHashWidth: packet.pathHashWidth,
-            pathBytes: packet.pathBytes,
+            pathBytes: ChannelPacketRouting.receivedPath(
+                    packet.pathBytes, isFlood: packet.isFlood),
             snr: snr,
             rssi: rssi,
             channelIndex: channel.index,
@@ -21059,6 +21200,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// and reports that the frame was one so the caller stops parsing it as a
   /// message.
   ///
+  /// Direct copies also enter the existing image reassembler early; its
+  /// completed-stream cache handles the later companion queue duplicate.
   /// This is the only place a repeat of an image packet can be observed. The
   /// firmware does not deliver our own flood echo through the decoded
   /// channel-data path — it surfaces only here, in `PUSH_CODE_LOG_RX_DATA`,
@@ -21067,6 +21210,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// `[dataType u16][len][payload]`, the same layout [_parseLogRxChannelData]
   /// reads.
   bool _countImageChunkRepeat(int channelIndex, Uint8List decryptedBytes, {
+    required bool receiveDirect,
     required Uint8List pathBytes,
     required int hopCount,
     required int hashWidth,
@@ -21083,6 +21227,16 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _aeicChunkResends.heard(channelIndex, blob,
       pathBytes: pathBytes, hopCount: hopCount, hashWidth: hashWidth);
     _onImageChunkRepeat?.call(blob, channelIndex);
+    if (receiveDirect &&
+        (_appSettingsService?.settings.imageMessagesEnabled ?? false)) {
+      final outcome = _imageTransport?.reassembler.addChunk(
+          blob, channelIndex: channelIndex);
+      if (outcome != null) {
+        _lastChannelMsgRxTime = DateTime.now();
+        _onImageChunk?.call(outcome);
+        notifyListeners();
+      }
+    }
     return true;
   }
 
@@ -21168,7 +21322,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       status: ChannelMessageStatus.sent,
       pathLength: packet.isFlood ? packet.hopCount : 0,
       pathHashWidth: packet.pathHashWidth,
-      pathBytes: packet.pathBytes,
+      pathBytes: ChannelPacketRouting.receivedPath(
+                    packet.pathBytes, isFlood: packet.isFlood),
       snr: snr,
       rssi: rssi,
       channelIndex: channelIndex,
@@ -23595,6 +23750,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     // Flush pending unread writes before disposal
     _unreadStore.flush();
 
+    _channelDirectDelivery.clear();
+    _aeicDirectDelivery.clear();
     super.dispose();
   }
 

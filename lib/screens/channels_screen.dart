@@ -1888,6 +1888,13 @@ class _ChannelsScreenState extends State<ChannelsScreen>
     }
     if (groupA != null) return -1;
     if (groupB != null) return 1;
+    final channelA = a.item!.channel;
+    final channelB = b.item!.channel;
+    if (channelA != null && channelB != null) {
+      return channelA.index.compareTo(channelB.index);
+    }
+    if (channelA != null) return -1;
+    if (channelB != null) return 1;
     return _itemNameForSort(a.item!).compareTo(_itemNameForSort(b.item!));
   }
 

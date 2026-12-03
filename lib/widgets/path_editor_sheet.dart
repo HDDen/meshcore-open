@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../connector/meshcore_protocol.dart';
 import '../helpers/path_helper.dart';
+import '../helpers/path_editor_map_picker.dart';
 import '../l10n/contact_localization.dart';
 import '../l10n/l10n.dart';
 import '../models/contact.dart';
@@ -12,12 +13,14 @@ class PathEditorSheet extends StatefulWidget {
   final List<Contact> availableContacts;
   final List<int> initialPath;
   final int pathHashByteWidth;
+  final PathEditorMapPicker mapPicker;
 
   const PathEditorSheet({
     super.key,
     required this.availableContacts,
     this.initialPath = const [],
     this.pathHashByteWidth = pathHashSize,
+    this.mapPicker = pickEditorPathOnMap,
   });
 
   static Future<Uint8List?> show(
@@ -25,6 +28,7 @@ class PathEditorSheet extends StatefulWidget {
     required List<Contact> availableContacts,
     List<int> initialPath = const [],
     int pathHashByteWidth = pathHashSize,
+    PathEditorMapPicker mapPicker = pickEditorPathOnMap,
   }) {
     return showModalBottomSheet<Uint8List>(
       context: context,
@@ -40,6 +44,7 @@ class PathEditorSheet extends StatefulWidget {
             availableContacts: availableContacts,
             initialPath: initialPath,
             pathHashByteWidth: pathHashByteWidth,
+            mapPicker: mapPicker,
           ),
         ),
       ),
@@ -66,6 +71,9 @@ class _PathEditorSheetState extends State<PathEditorSheet> {
   bool _syncingHex = false;
   String _search = '';
   int _nextHopId = 0;
+  bool _pickingMap = false;
+  int _hexExpansionRevision = 0;
+  bool _expandHex = false;
 
   @override
   void initState() {
@@ -102,6 +110,30 @@ class _PathEditorSheetState extends State<PathEditorSheet> {
         )
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  Future<void> _pickOnMap() async {
+    if (_pickingMap) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _pickingMap = true);
+    try {
+      final path = Uint8List.fromList([
+        for (final hop in _hops) ...hop.bytes,
+      ]);
+      final selected = await widget.mapPicker(context, path, widget.pathHashByteWidth);
+      if (!mounted || selected == null) return;
+      setState(() {
+        _hops
+          ..clear()
+          ..addAll(PathHelper.splitPathBytes(selected, widget.pathHashByteWidth)
+              .map((bytes) => _Hop(_nextHopId++, bytes)));
+        _syncHexFromHops();
+        _expandHex = true;
+        _hexExpansionRevision++;
+      });
+    } finally {
+      if (mounted) setState(() => _pickingMap = false);
+    }
   }
 
   void _syncHexFromHops() {
@@ -337,7 +369,16 @@ class _PathEditorSheetState extends State<PathEditorSheet> {
                 ),
               const Divider(),
               const SizedBox(height: 8),
+              ListTile(
+                key: const ValueKey('path-editor-pick-map'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.map_outlined),
+                title: Text(l10n.pathEditor_pickOnMap),
+                onTap: _pickingMap ? null : _pickOnMap,
+              ),
               ExpansionTile(
+                key: ValueKey('path-editor-advanced-hex:$_hexExpansionRevision'),
+                initiallyExpanded: _expandHex,
                 tilePadding: EdgeInsets.zero,
                 title: Text(
                   l10n.pathEditor_advancedHex,
@@ -345,7 +386,7 @@ class _PathEditorSheetState extends State<PathEditorSheet> {
                 ),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(top: 12, bottom: 12),
                     child: TextField(
                       controller: _hexController,
                       onChanged: _onHexChanged,

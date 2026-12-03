@@ -16,6 +16,17 @@ import 'package:meshcore_open/models/power_saving_settings.dart';
 import 'package:meshcore_open/services/app_settings_service.dart';
 import 'package:meshcore_open/storage/channel_message_store.dart';
 
+import 'package:meshcore_open/services/image_chunk_transport.dart' as image;
+import 'package:meshcore_open/widgets/image_send_codec_binding.dart'
+    show ImageCodecRatePoint;
+import 'package:meshcore_open/services/message_retry_service.dart';
+import 'package:meshcore_open/services/path_history_service.dart';
+import 'package:meshcore_open/services/storage_service.dart';
+
+import 'package:meshcore_open/models/channel_send_route.dart';
+import 'package:meshcore_open/storage/channel_route_store.dart';
+import 'package:meshcore_open/storage/channel_route_history_store.dart';
+
 import '../support/history_test_environment.dart';
 
 // What the connector promises about the copies of one channel packet, pinned
@@ -142,6 +153,11 @@ class _Connector extends MeshCoreConnector {
   bool get isSessionReady => readyToSend || super.isSessionReady;
 }
 
+class _RoutedConnector extends _Connector {
+  @override
+  bool get supportsRawPacketSend => true;
+}
+
 Uint8List _selfInfoFrame() {
   final data = ByteData(58);
   final frame = data.buffer.asUint8List();
@@ -160,9 +176,9 @@ Uint8List _selfInfoFrame() {
 /// A connector with [channels] installed the way a channel sync installs
 /// them, each as (index, name, PSK).
 Future<_Connector> _connectorWithChannels(
-  List<(int, String, Uint8List)> channels,
+  List<(int, String, Uint8List)> channels, {bool rawSupport = false}
 ) async {
-  final connector = _Connector();
+  final connector = rawSupport ? _RoutedConnector() : _Connector();
   addTearDown(connector.dispose);
   connector.setFrameWriterForTest((_) async {});
   // Incoming companion messages require a bound node and a durable history.
@@ -203,6 +219,160 @@ Future<void> main() async {
   final environment = HistoryTestEnvironment();
   setUp(environment.setUp);
   tearDown(environment.tearDown);
+
+  for (final width in [1, 2, 3]) {
+    test('direct channel text decrypts early without storing its remaining path '
+        '(width=$width)', () async {
+      final connector = await _connectorWithChannels([(0, 'Test', psk)]);
+      Uint8List direct(List<List<int>> hops) {
+        final frame = _rxLogTextFrame(psk: psk,
+          timestampSeconds: _timestamp, senderName: 'Alice', text: 'hello',
+          hashWidth: width, hops: hops);
+        frame[3] = (_groupTextPayloadType << 2) | 2;
+        frame[4] = ((width - 1) << 6) | hops.length;
+        return frame;
+      }
+      connector.handleFrameForTest(direct([
+        List.filled(width, 0x22), List.filled(width, 0x33),
+      ]));
+      await _settle();
+      var messages = connector.getLoadedChannelMessages(connector.channels.single);
+      expect(messages, hasLength(1));
+      expect(messages.single.text, 'hello');
+      expect(messages.single.pathLength, 0);
+      expect(messages.single.pathBytes, isEmpty);
+      expect(messages.single.pathVariants, isEmpty);
+
+      connector.handleFrameForTest(direct([]));
+      await _settle();
+      connector.handleFrameForTest(_channelMessageFrame(channelIndex: 0,
+        timestampSeconds: _timestamp, senderName: 'Alice', text: 'hello'));
+      await _settle();
+      messages = connector.getLoadedChannelMessages(connector.channels.single);
+      expect(messages, hasLength(1));
+      expect(messages.single.pathBytes, isEmpty);
+      expect(messages.single.pathVariants, isEmpty);
+      expect(connector.channels.single.unreadCount, 1);
+    });
+  }
+
+  test('early direct AEIC assembles once before the companion queue copy', () async {
+    final connector = await _connectorWithChannels([(0, 'Test', psk)]);
+    final settings = AppSettingsService();
+    await settings.setImageMessagesEnabled(true);
+    final retry = MessageRetryService();
+    final paths = PathHistoryService(StorageService());
+    addTearDown(settings.dispose);
+    addTearDown(retry.dispose);
+    addTearDown(paths.dispose);
+    final outcomes = <image.ImageChunkOutcome>[];
+    final transport = image.ImageChunkTransport(send: (_, channel) async {},
+        reassembler: image.ImageReassembler(selfPrefix: 0xFFFF),
+        senderPrefix: 0xFFFF);
+    connector.initialize(retryService: retry, pathHistoryService: paths,
+        appSettingsService: settings, imageTransport: transport,
+        onImageChunk: outcomes.add);
+    final data = Uint8List.fromList(List.generate(32, (i) => i));
+    final chunks = image.buildImageChunks(payload: data,
+        metadata: const image.ImageStreamMetadata(rate: ImageCodecRatePoint.standard),
+        senderPrefix: 0x1234, imgId: 7, parity: false);
+    for (final blob in chunks.blobs) {
+      final plain = ChannelEchoRecovery.groupDataPlaintext(
+          dataType: image.dataTypeAeicImage, payload: blob);
+      connector.handleFrameForTest(Uint8List.fromList([
+        pushCodeLogRxData, 16, 170, (payloadTypeGRPDATA << 2) | 2,
+        0x41, 0x22, 0x33, _channelHash(psk),
+        ...ChannelEchoRecovery.encryptedPayloadFor(psk, plain),
+      ]));
+      await _settle();
+    }
+    expect(outcomes.where((o) => o.status == image.ImageChunkStatus.completed),
+        hasLength(1));
+    expect(outcomes.firstWhere((o) => o.status == image.ImageChunkStatus.completed)
+        .result!.data, data);
+    for (final blob in chunks.blobs) {
+      connector.handleFrameForTest(Uint8List.fromList([
+        respCodeChannelDataRecv, 16, 0, 0, 0, 255,
+        image.dataTypeAeicImage & 255, image.dataTypeAeicImage >> 8,
+        blob.length, ...blob,
+      ]));
+      await _settle();
+    }
+    expect(outcomes.where((o) => o.status == image.ImageChunkStatus.completed),
+        hasLength(1));
+    expect(connector.getLoadedChannelMessages(connector.channels.single), isEmpty);
+  });
+
+  test('actual routed text send advances only on RX and retains one outgoing row', () async {
+    final connector = await _connectorWithChannels([(0, 'Test', psk)], rawSupport: true);
+    final channel = connector.channels.single;
+    await ChannelRouteStore().save(channel,
+        ChannelSendRoute.direct(hashWidth: 2, bytes: [0x22, 0x23, 0x33, 0x34]));
+    final settings = AppSettingsService();
+    connector.attachAppSettingsServiceForTest(settings);
+    addTearDown(settings.dispose);
+    await settings.updateSettings(settings.settings.copyWith(
+      channelMinHopsEnabled: true, channelMinHops: 8,
+      channelMinHopsRetries: 3, channelMinHopsDelaySeconds: 2,
+      channelMinHopsCountRepeaters: true, channelMinHopsRepeaterCount: 8,
+      noRetransmissionWarningSeconds: 1,
+    ));
+    Uint8List? transmitted;
+    var transmissions = 0;
+    connector.setFrameWriterForTest((frame) async {
+      if (frame[0] == cmdSendRawPacket) {
+        transmitted = Uint8List.fromList(frame);
+        transmissions++;
+      }
+      connector.handleFrameForTest(frame[0] == cmdGetDefaultFloodScope
+          ? [respCodeDefaultFloodScope] : [respCodeOk]);
+    });
+    connector.readyToSend = true;
+    await connector.sendChannelMessage(channel, 'hello');
+    expect(transmitted, isNotNull);
+    var message = connector.getLoadedChannelMessages(channel).single;
+    expect(message.directTotalHops, 2);
+    expect(message.directCompletedHops, 0);
+    void echo(List<int> remaining) {
+      connector.handleFrameForTest(Uint8List.fromList([
+        pushCodeLogRxData, 16, 170, (payloadTypeGRPTXT << 2) | 2,
+        0x40 | (remaining.length ~/ 2), ...remaining,
+        ...transmitted!.sublist(8),
+      ]));
+    }
+    echo([0x33, 0x34]);
+    await _settle();
+    message = connector.getLoadedChannelMessages(channel).single;
+    expect(message.directCompletedHops, 1);
+    expect(connector.canStopChannelSending(message.messageId), isFalse);
+    expect(connector.channelResendProgress(message.messageId), isNull);
+    expect(connector.channelHopShortfall(message.messageId), isNull);
+    expect(message.directObservedPath, [0x22, 0x23]);
+    expect(ChannelRouteHistoryStore().load(channel.storageId!), isEmpty);
+    expect(message.directPathHashWidth, 2);
+    echo([]);
+    await _settle();
+    final messages = connector.getLoadedChannelMessages(channel);
+    expect(messages, hasLength(1));
+    expect(messages.single.isOutgoing, isTrue);
+    expect(messages.single.directCompletedHops, 2);
+    expect(connector.canStopChannelSending(message.messageId), isFalse);
+    expect(connector.channelResendProgress(message.messageId), isNull);
+    expect(connector.channelHopShortfall(message.messageId), isNull);
+    expect(messages.single.status, ChannelMessageStatus.sent);
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    expect(connector.getLoadedChannelMessages(channel).single.noRetransmissionWarningSeconds, isNull);
+
+    expect(messages.single.directObservedPath, [0x22, 0x23, 0x33, 0x34]);
+    final stored = await connector.loadLatestPersistedChannelMessages(0, limit: 10);
+    expect(stored.single.directObservedPath, [0x22, 0x23, 0x33, 0x34]);
+    expect(transmissions, 1);
+    final history = ChannelRouteHistoryStore().load(channel.storageId!).single;
+    expect(history.confirmedAt, isNotNull);
+    expect(history.route.bytes, [0x22, 0x23, 0x33, 0x34]);
+    expect(history.route.hashWidth, 2);
+    expect(messages.single.pathVariants, isEmpty);
+  });
 
   group('one packet, one message', () {
     for (final cached in [false, true]) {

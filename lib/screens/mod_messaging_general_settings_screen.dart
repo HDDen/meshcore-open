@@ -352,6 +352,16 @@ class ModMessagingGeneralSettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            MeshCard(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                key: const ValueKey('channel-routing-enabled'),
+                secondary: const Icon(Icons.route, size: 20),
+                title: Text(context.l10n.settings_modSettingsChannelRouting),
+                value: settings.channelRoutingEnabled,
+                onChanged: settingsService.setChannelRoutingEnabled,
+              ),
+            ),
           ],
         );
       },

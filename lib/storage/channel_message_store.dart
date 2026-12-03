@@ -529,6 +529,12 @@ class ChannelMessageStore with ChannelNameKeyedStore {
       'channelIndex': msg.channelIndex,
       'repeatCount': msg.repeatCount,
       'resendCount': msg.resendCount,
+      if (msg.directTotalHops > 0) 'directTotalHops': msg.directTotalHops,
+      if (msg.directTotalHops > 0) 'directCompletedHops': msg.directCompletedHops,
+      if (msg.directObservedPath.isNotEmpty)
+        'directObservedPath': msg.directObservedPath,
+      if (msg.directObservedPath.isNotEmpty)
+        'directPathHashWidth': msg.directPathHashWidth,
       if (msg.sentWithTxPowerBoost) 'sentWithTxPowerBoost': true,
       if (msg.sentWithAdaptiveLna) 'sentWithAdaptiveLna': true,
       'pathLength': msg.pathLength,
@@ -674,6 +680,11 @@ class ChannelMessageStore with ChannelNameKeyedStore {
       status: ChannelMessageStatus.values[json['status'] as int],
       repeatCount: (json['repeatCount'] as int?) ?? 0,
       resendCount: (json['resendCount'] as int?) ?? 0,
+      directTotalHops: (json['directTotalHops'] as int?) ?? 0,
+      directCompletedHops: (json['directCompletedHops'] as int?) ?? 0,
+      directObservedPath: (json['directObservedPath'] as List<dynamic>?)
+          ?.cast<int>() ?? const [],
+      directPathHashWidth: (json['directPathHashWidth'] as int?) ?? 1,
       sentWithTxPowerBoost: json['sentWithTxPowerBoost'] == true,
       sentWithAdaptiveLna: json['sentWithAdaptiveLna'] == true,
       pathLength: decodedPathLength,

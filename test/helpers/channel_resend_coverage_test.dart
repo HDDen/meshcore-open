@@ -30,6 +30,24 @@ ChannelMessage _echoed(
 
 void main() {
   group('channelResendSatisfied', () {
+    test('one matching direct repeater replaces flood coverage thresholds', () {
+      final partial = _echoed([[1, 2, 3, 4]]).copyWith(
+          directTotalHops: 2, directCompletedHops: 1);
+      for (final nearby in [false, true]) {
+        expect(channelResendSatisfied(partial, minHops: 1,
+            countDistinctRepeaters: nearby, minRepeaters: 1), isTrue);
+        final complete = partial.copyWith(directCompletedHops: 2,
+            pathBytes: Uint8List(0), pathVariants: [], pathLength: 0);
+        expect(channelResendSatisfied(complete, minHops: 8,
+            countDistinctRepeaters: nearby, minRepeaters: 8), isTrue);
+      }
+      expect(channelDirectRouteHeard(partial), isTrue);
+      expect(channelDirectRouteHeard(partial.copyWith(directCompletedHops: 0)), isFalse);
+      expect(channelDirectRouteHeard(partial.copyWith(directCompletedHops: 2)), isTrue);
+      expect(channelDirectRouteHeard(partial.copyWith(
+          isOutgoing: false, directCompletedHops: 2)), isFalse);
+    });
+
     for (final width in [1, 2, 3]) {
       test('four sends through the same repeater still miss 2 hops or 3 nearby repeaters (width=$width)', () {
         final hop = [0x81, 0x30, 0x05].sublist(0, width);

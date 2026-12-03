@@ -333,6 +333,26 @@ absent or blank name retains a locally known name. A completed full contact
 sync drops keys omitted by the radio so those nodes can appear in discovery
 again. An incremental sync only reports changes.
 
+## Routed channel sends
+
+Channel route selection uses existing companion commands, without new command
+IDs. CMD_SEND_CHANNEL_TXT_MSG (3) has no route field. For routed GRP_TXT the
+app builds its authenticated channel payload and sends
+`[CMD_SEND_RAW_PACKET=65][priority=0][direct packet]` (firmware version code 13+).
+
+Routed GRP_DATA uses
+`[CMD_SEND_CHANNEL_DATA=62][channel index][packed path length][path bytes][data_type u16 LE][data...]`.
+The packed byte is `((width - 1) << 6) | hopCount`, for 1–3-byte hop IDs and
+at most 64 path bytes / 63 hops. `0xFF` selects Flood; a packed zero-hop path
+selects Direct and is not the Flood sentinel. The application data bytes remain
+unchanged when applying the channel route.
+
+Repeaters remove one hop per direct forward. An RX-log direct path is the
+remaining suffix, not an observed flood history. A matching payload with an
+empty remaining path confirms the final repeater's transmission, without an
+end-recipient ACK or an automatic switch to flood. See
+[channel send routes](channel-direct-routing.md).
+
 ## Additional identities
 
 The app uses `[CMD_SEND_RAW_PACKET=65][priority][raw packet]` to send

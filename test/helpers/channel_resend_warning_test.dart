@@ -16,6 +16,15 @@ ChannelMessage _message(List<List<int>> paths) => ChannelMessage(
 );
 
 void main() {
+  test('first direct repeat clears shortfall without requiring flood paths', () {
+    final message = _message([]).copyWith(directTotalHops: 2, directCompletedHops: 1);
+    expect(channelResendShortfallAfterEcho(message, (hops: 0, required: 8),
+        countDistinctRepeaters: true, minRepeaters: 8), isNull);
+    expect(channelNeedsRetransmissionWarning(message, hasCoverageShortfall: true), isFalse);
+    expect(channelNeedsRetransmissionWarning(
+        message.copyWith(directCompletedHops: 0), hasCoverageShortfall: true), isTrue);
+  });
+
   const previous = (hops: 1, required: 2);
   test('one or two nearby repeaters retain shortfall until the third distinct hop', () {
     for (final paths in [

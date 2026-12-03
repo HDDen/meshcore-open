@@ -2952,6 +2952,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get routing_floodDelivery => 'Доставка флудом';
 
   @override
+  String get pathEditor_pickOnMap => 'Выбрать на карте';
+
+  @override
   String get pathEditor_title => 'Создать маршрут';
 
   @override
@@ -11221,6 +11224,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bookmarks_saveFailed => 'Не удалось обновить закладки.';
 
   @override
+  String get settings_modSettingsChannelRouting =>
+      'Управлять маршрутами для каналов';
+
+  @override
   String get settings_modSettingsHistoryDeduplication =>
       'Дедупликация истории сообщений';
 
@@ -11231,4 +11238,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settings_modSettingsHistoryDeduplicationDescription =>
       'Внимание! Синхронизируемые с других нод сообщения будут объединены с историей другой ноды, если она уже передавала эти сообщения!';
+
+  @override
+  String get channels_setRoute => 'Задать маршрут';
+
+  @override
+  String get channels_routeHint =>
+      'Маршрут действует для всех отправок в канал, включая изображения и повторы. Последний репитер передаёт пакет компаньонам в своём радиусе; дальше пакет не распространяется флудом. GRP_TXT по маршруту требует поддержки raw-пакетов (код версии прошивки 13 или новее).';
+
+  @override
+  String get channels_routeSharedHint =>
+      'Сохраняется для этого канала на всех подключаемых нодах, независимо от имени и слота.';
+
+  @override
+  String get channels_routeInvalid => 'Маршрут недоступен';
+
+  @override
+  String get channels_routeInvalidHint =>
+      'Не удалось получить доступ к настройкам канала. Попробуйте позже.';
+
+  @override
+  String get channels_routeSaveFailed => 'Не удалось сохранить маршрут канала.';
+
+  @override
+  String channels_routeHopLimit(int count) {
+    return 'Не более $count хопов при этой ширине ID.';
+  }
+
+  @override
+  String get channels_routeHistoryConfirmed => 'Услышан последний хоп';
+
+  @override
+  String channels_routeWidth(int width) {
+    return 'Байт в ID хопа: $width';
+  }
 }

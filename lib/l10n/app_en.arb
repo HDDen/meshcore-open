@@ -1304,6 +1304,7 @@
     }
   },
   "routing_floodDelivery": "Flood delivery",
+  "pathEditor_pickOnMap": "Choose on map",
   "pathEditor_title": "Build Path",
   "pathEditor_hopCounter": "{count} of 64 hops",
   "@pathEditor_hopCounter": {
@@ -5521,7 +5522,31 @@
   "settings_exportBookmarksSuccess": "Bookmarks exported.",
   "settings_exportBookmarksNoBookmarks": "No bookmarks to export.",
   "bookmarks_saveFailed": "Could not update bookmarks.",
+  "settings_modSettingsChannelRouting": "Manage channel routes",
   "settings_modSettingsHistoryDeduplication": "Message history deduplication",
   "settings_modSettingsHistoryDeduplicationChannels": "Enabled for channels",
-  "settings_modSettingsHistoryDeduplicationDescription": "Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages."
+  "settings_modSettingsHistoryDeduplicationDescription": "Warning! Messages synchronized from other nodes will be merged into another node’s history if it has already supplied those messages.",
+  "channels_setRoute": "Set route",
+  "channels_routeHint": "The route applies to all data sent to this channel, including images and retries. The last repeater transmits to companions within its radio range; the packet does not continue as a flood. Routed GRP_TXT requires raw-packet support (firmware version code 13 or newer).",
+  "channels_routeSharedHint": "Saved for this channel across all connected radios, independently of its name and slot.",
+  "channels_routeInvalid": "Route unavailable",
+  "channels_routeInvalidHint": "Channel settings could not be accessed. Try again later.",
+  "channels_routeSaveFailed": "Could not save the channel route.",
+  "channels_routeHopLimit": "Maximum {count} hops for this ID width.",
+  "@channels_routeHopLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channels_routeHistoryConfirmed": "Last hop heard",
+  "channels_routeWidth": "Bytes per hop ID: {width}",
+  "@channels_routeWidth": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -25,7 +25,13 @@ Set<String> distinctFirstHopRepeaters(
   return hops;
 }
 
-/// Whether a channel resend has heard [message] travel far enough:
+/// A matched repeat is based on the route bound at transmission, not on
+/// the current channel setting or the separate flood coverage thresholds.
+bool channelDirectRouteHeard(ChannelMessage message) =>
+    message.isOutgoing && message.directTotalHops > 0 &&
+    message.directCompletedHops > 0;
+
+/// A bound direct route needs one matched repeater; otherwise use flood coverage:
 /// an echo through at least [minHops] repeaters, or, when
 /// [countDistinctRepeaters] is on, echoes from at least [minRepeaters] different
 /// first-hop repeaters.
@@ -36,6 +42,7 @@ bool channelResendSatisfied(
   int minRepeaters = 2,
   Uint8List? selfPublicKey,
 }) {
+  if (message.directTotalHops > 0) return channelDirectRouteHeard(message);
   if ((message.pathLength ?? 0) >= minHops) return true;
   if (!countDistinctRepeaters) return false;
   return distinctFirstHopRepeaters(

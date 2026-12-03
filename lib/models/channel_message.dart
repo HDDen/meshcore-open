@@ -106,6 +106,10 @@ class ChannelMessage {
   /// Repeated transmissions of this packet under the resend-until-N-hops
   /// setting: 0 for an incoming message and for one sent once.
   final int resendCount;
+  final int directTotalHops;
+  final int directCompletedHops;
+  final List<int> directObservedPath;
+  final int directPathHashWidth;
   final bool sentWithTxPowerBoost;
   final bool sentWithAdaptiveLna;
   final int? pathLength;
@@ -181,6 +185,10 @@ class ChannelMessage {
     this.repeats = const [],
     this.repeatCount = 0,
     this.resendCount = 0,
+    this.directTotalHops = 0,
+    this.directCompletedHops = 0,
+    this.directObservedPath = const [],
+    this.directPathHashWidth = 1,
     this.sentWithTxPowerBoost = false,
     this.sentWithAdaptiveLna = false,
     this.pathLength,
@@ -245,6 +253,10 @@ class ChannelMessage {
     List<Repeat>? repeats,
     int? repeatCount,
     int? resendCount,
+    int? directTotalHops,
+    int? directCompletedHops,
+    List<int>? directObservedPath,
+    int? directPathHashWidth,
     bool? sentWithTxPowerBoost,
     bool? sentWithAdaptiveLna,
     int? pathLength,
@@ -374,6 +386,10 @@ class ChannelMessage {
       repeats: repeats ?? this.repeats,
       repeatCount: repeatCount ?? this.repeatCount,
       resendCount: resendCount ?? this.resendCount,
+      directTotalHops: directTotalHops ?? this.directTotalHops,
+      directCompletedHops: directCompletedHops ?? this.directCompletedHops,
+      directObservedPath: directObservedPath ?? this.directObservedPath,
+      directPathHashWidth: directPathHashWidth ?? this.directPathHashWidth,
       sentWithTxPowerBoost: sentWithTxPowerBoost ?? this.sentWithTxPowerBoost,
       sentWithAdaptiveLna: sentWithAdaptiveLna ?? this.sentWithAdaptiveLna,
       pathLength: pathLength ?? this.pathLength,

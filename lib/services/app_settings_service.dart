@@ -1370,6 +1370,10 @@ class AppSettingsService extends ChangeNotifier {
     );
   }
 
+  Future<void> setChannelRoutingEnabled(bool value) async {
+    await updateSettings(_settings.copyWith(channelRoutingEnabled: value));
+  }
+
   Future<void> setImageMessagesEnabled(bool value) async {
     await updateSettings(_settings.copyWith(imageMessagesEnabled: value));
   }

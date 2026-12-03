@@ -4,6 +4,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/helpers/aeic_chunk_resends.dart';
 
 void main() {
+  testWidgets('first direct chunk repeat wakes and finishes the retry wait', (tester) async {
+    final tracker = AeicChunkResends();
+    final blob = Uint8List.fromList([1, 2, 3]);
+    final packet = tracker.track(0, blob);
+    final other = tracker.track(1, blob);
+    var finished = false;
+    var retries = 0;
+    tracker.directProgress(0, blob, total: 2, completed: 0);
+    final running = packet.watch(maxResends: 3,
+      delay: () => const Duration(seconds: 20), now: tester.binding.clock.now,
+      canContinue: () => true,
+      isSatisfied: () => packet.satisfied(minHops: 8,
+          countRepeaters: true, minRepeaters: 8),
+      resend: (_) async { retries++; }).then((_) { finished = true; });
+    tracker.directProgress(0, blob, total: 2, completed: 1);
+    await tester.pump();
+    expect(finished, isTrue);
+    tracker.directProgress(0, blob, total: 2, completed: 2);
+    await tester.pump();
+    expect(finished, isTrue);
+    await running;
+    await tester.pump(const Duration(seconds: 60));
+    expect(retries, 0);
+    expect(other.satisfied(minHops: 8, countRepeaters: true, minRepeaters: 8), isFalse);
+    tracker.cancelAll();
+  });
+
   test('coverage is per exact channel and packet, including parity', () {
     final tracker = AeicChunkResends();
     final blob = Uint8List.fromList([1, 2, 3]);

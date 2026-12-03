@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/models/app_settings.dart';
 
 void main() {
+  test('channel routing opt-out survives serialization and unrelated changes', () {
+    final disabled = AppSettings().copyWith(channelRoutingEnabled: false);
+    expect(AppSettings.fromJson(disabled.toJson()).channelRoutingEnabled, isFalse);
+    expect(disabled.copyWith(enableTimeSeconds: false).channelRoutingEnabled, isFalse);
+    expect(disabled.copyWith(channelRoutingEnabled: true).channelRoutingEnabled, isTrue);
+  });
+
   test('path copy defaults and stored user templates remain independent', () {
     const hop = r'%collisionMarker%%hopKey%: %hopName%%div%';
     const finalPath = r'@%senderName% - %hops%h:\n%path%';
@@ -19,6 +26,7 @@ void main() {
   });
 
   const defaults = <String, Object>{
+    'channel_routing_enabled': true,
     'clear_path_on_max_retry': true,
     'enable_time_seconds': true,
     'notify_on_new_advert': false,

@@ -44,7 +44,7 @@ is saved per node, while automatic sorts put it first.
 
 | Mode | Behavior |
 |---|---|
-| Manual (initial mode) | Saved drag order; handles hidden during search |
+| Manual (initial mode) | Saved drag order; channels without a saved position follow radio slot indices; handles hidden during search |
 | A–Z | Alphabetical |
 | Latest messages | Most recent first |
 | Unread | Most unread first |

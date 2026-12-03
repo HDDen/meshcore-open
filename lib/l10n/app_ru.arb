@@ -2078,6 +2078,7 @@
   "routing_qualityUntested": "Непроверенный",
   "routing_neverWorked": "неподтверждённый",
   "routing_floodDelivery": "Доставка флудом",
+  "pathEditor_pickOnMap": "Выбрать на карте",
   "pathEditor_title": "Создать маршрут",
   "pathEditor_hopCounter": "{count} из 64 хопов",
   "pathEditor_noHops": "Хопы пока не добавлены. Нажмите на репитеры ниже, чтобы добавить их по порядку, или сохраните без хопов для прямой отправки.",
@@ -4274,7 +4275,31 @@
   "settings_exportBookmarksSubtitle": "Поделиться сообщениями из закладок или сохранить их в файл Markdown.",
   "settings_exportBookmarksSuccess": "Закладки экспортированы.",
   "settings_exportBookmarksNoBookmarks": "Нет закладок для экспорта.",
+  "settings_modSettingsChannelRouting": "Управлять маршрутами для каналов",
   "settings_modSettingsHistoryDeduplication": "Дедупликация истории сообщений",
   "settings_modSettingsHistoryDeduplicationChannels": "Активно для каналов",
-  "settings_modSettingsHistoryDeduplicationDescription": "Внимание! Синхронизируемые с других нод сообщения будут объединены с историей другой ноды, если она уже передавала эти сообщения!"
+  "settings_modSettingsHistoryDeduplicationDescription": "Внимание! Синхронизируемые с других нод сообщения будут объединены с историей другой ноды, если она уже передавала эти сообщения!",
+  "channels_setRoute": "Задать маршрут",
+  "channels_routeHint": "Маршрут действует для всех отправок в канал, включая изображения и повторы. Последний репитер передаёт пакет компаньонам в своём радиусе; дальше пакет не распространяется флудом. GRP_TXT по маршруту требует поддержки raw-пакетов (код версии прошивки 13 или новее).",
+  "channels_routeSharedHint": "Сохраняется для этого канала на всех подключаемых нодах, независимо от имени и слота.",
+  "channels_routeInvalid": "Маршрут недоступен",
+  "channels_routeInvalidHint": "Не удалось получить доступ к настройкам канала. Попробуйте позже.",
+  "channels_routeSaveFailed": "Не удалось сохранить маршрут канала.",
+  "channels_routeHopLimit": "Не более {count} хопов при этой ширине ID.",
+  "@channels_routeHopLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channels_routeHistoryConfirmed": "Услышан последний хоп",
+  "channels_routeWidth": "Байт в ID хопа: {width}",
+  "@channels_routeWidth": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -63,6 +63,15 @@ class _ExportNode extends MeshCoreConnector {
   bool get isSessionReady => true;
 }
 
+Future<MCKeyPair> _validTestKeyPair({String? differentFrom}) async {
+  while (true) {
+    final pair = await generateKeyPair();
+    if (pair.public.first == 0 || pair.public.first == 0xff) continue;
+    if (hex.encode(pair.public) == differentFrom) continue;
+    return pair;
+  }
+}
+
 void main() {
   final history = HistoryTestEnvironment();
   late _Node node;
@@ -70,10 +79,7 @@ void main() {
   setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
     await history.setUp();
-    MCKeyPair pair;
-    do {
-      pair = await generateKeyPair();
-    } while (pair.public.first == 0 || pair.public.first == 0xff);
+    final pair = await _validTestKeyPair();
     final entry = await AdditionalIdentityEntry.parse(
       'Test radio',
       hex.encode(pair.private),
@@ -204,7 +210,8 @@ void main() {
     expect(NodeIdentityImportPrompt.shouldOffer(sameKey, sameKey.txPowerSession), isFalse);
 
     final different = (await tester.runAsync(() async {
-      final pair = await generateKeyPair();
+      final pair = await _validTestKeyPair(
+          differentFrom: node.entry.identity.publicKeyHex);
       return AdditionalIdentityEntry.parse(node.entry.name, hex.encode(pair.private));
     }))!;
     final otherKey = _Node(different);

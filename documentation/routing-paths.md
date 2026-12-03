@@ -92,3 +92,31 @@ text. Long option labels wrap onto multiple lines without shortening the
 text or changing their values. Full path details in the routing sheet also
 scroll, preserving the complete selectable path and repeater names above the
 trace/close buttons.
+
+## Channel send routes
+
+Tap **Flood / hop count** next to the channel name, or choose **Set route**
+after **Edit channel** in its menu. Both open the same sheet. Choose Flood,
+zero-hop Direct, or Manual (the existing path editor), then Save. Cancel keeps
+the previous valid setting. The route belongs to the channel's PSK-derived ID,
+not its name, slot or connected radio. Stored hop width is retained when
+changing radios. A damaged setting resets to Flood and is removed automatically.
+
+The setting applies to all channel text/data sends, chunks, delayed sends and
+retries. Routed GRP_TXT requires raw-packet support (firmware version code 13+).
+The text budget accounts for the route and AES blocks. MTU/capability failures
+stop sending rather than falling back to Flood. The last repeater transmits the
+packet to nearby companions; it does not become an onward flood.
+
+Outgoing message bars track heard direct forwards, with 100% on a matching
+copy whose remaining path is empty. This confirms the last repeater's
+transmission, not reception by all channel members. Direct AEIC chunks can
+reach the existing reassembler early. The outgoing AEIC card aggregates the
+heard forwards of every chunk in its full manifest, including transmitted
+parity, and persists the counters. Unsent chunks stay at zero; duplicate copies
+do not increase progress. Changing the route between chunks hides the aggregate
+rather than combining evidence from different routes. Stock companion firmware omits
+RX logs for radio packets that exceed its frame limit; large AEIC chunks need
+extended RX-frame support (and its transport enabled) for their forwards to be
+observable. Missing logs leave progress incomplete even if delivery succeeded. See the
+[implementation stages and verification](channel-direct-routing.md).

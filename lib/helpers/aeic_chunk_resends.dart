@@ -28,6 +28,21 @@ class AeicChunkResends {
     }
   }
 
+  /// Progress comes from the authenticated payload/suffix tracker.
+  void directProgress(int channelIndex, Uint8List blob,
+      {required int total, required int completed}) {
+    final key = base64Encode(blob);
+    for (final packet in _packets) {
+      if (packet.channelIndex != channelIndex || packet.key != key ||
+          packet.cancelled || total <= 0) {
+        continue;
+      }
+      packet._directTotal = total;
+      if (completed > packet._directCompleted) packet._directCompleted = completed;
+      packet._control.wake();
+    }
+  }
+
   void release(AeicChunkResend packet) {
     packet.cancel();
     _packets.remove(packet);
@@ -52,12 +67,16 @@ class AeicChunkResend {
   final _control = ChannelResendControl(minHops: 0);
   final _firstHops = <String>{};
   int _maxHops = 0;
+  int _directTotal = 0;
+  int _directCompleted = 0;
   int get maxHops => _maxHops;
   int get distinctRepeaters => _firstHops.length;
   bool get cancelled => _control.cancelled;
 
   bool satisfied({required int minHops, required bool countRepeaters,
-    required int minRepeaters}) => _maxHops >= minHops ||
+    required int minRepeaters}) => _directTotal > 0
+      ? _directCompleted > 0
+      : _maxHops >= minHops ||
       (countRepeaters && _firstHops.length >= minRepeaters);
 
   void _heard(Uint8List path, int hops, int width) {

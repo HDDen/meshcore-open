@@ -125,6 +125,22 @@ void main() {
   });
   tearDown(PrefsManager.reset);
 
+  testWidgets('already heard direct repeater succeeds without waiting for the last hop', (tester) async {
+    await _withHarness(tester, (h) async {
+      h.connector.setChannelMessagesForTest(0, [h.message.copyWith(
+          directTotalHops: 2, directCompletedHops: 1,
+          pathLength: 0, pathBytes: Uint8List(0), pathVariants: [], repeatCount: 0)]);
+      h.start();
+      await tester.pump();
+      expect(h.finished, isTrue);
+      expect(h.resends, 0);
+      expect(h.connector.channelResendProgress(h.message.messageId), isNull);
+      expect(h.connector.channelHopShortfall(h.message.messageId), isNull);
+      await tester.pump(const Duration(seconds: 30));
+      expect(h.message.noRetransmissionWarningSeconds, isNull);
+    }, minHops: 8, heardEcho: false);
+  });
+
   testWidgets('one heard hop after four sends warns without changing sent status or packet time', (tester) async {
     await _withHarness(tester, (h) async {
       final original = h.message;

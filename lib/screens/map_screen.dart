@@ -105,6 +105,7 @@ class MapScreen extends StatefulWidget {
   final bool highlightAsEstimate;
   final List<LatLng> highlightLinks;
   final Uint8List? initialTracePath;
+  final bool routePickerMode;
   final int? initialTraceHashByteWidth;
   final Contact? regionRequestTarget;
 
@@ -128,6 +129,7 @@ class MapScreen extends StatefulWidget {
     this.highlightAsEstimate = false,
     this.highlightLinks = const [],
     this.initialTracePath,
+    this.routePickerMode = false,
     this.initialTraceHashByteWidth,
     this.regionRequestTarget,
     this.initializeInitialTraceViewport = false,
@@ -152,6 +154,7 @@ class _MapScreenState extends State<MapScreen>
 
   bool get _usesMainMapCenterMemory =>
       !widget.locationPickerMode &&
+      !widget.routePickerMode &&
       widget.highlightPosition == null &&
       widget.neighborFocus == null &&
       (widget.initialTracePath == null || widget.initialTracePath!.isEmpty);
@@ -192,8 +195,8 @@ class _MapScreenState extends State<MapScreen>
   bool _traceDraftRestored = false;
   bool _traceReturnPath = true;
   int? _pathTraceHashWidth;
-  // Region-request routes never overwrite the ordinary map's session draft.
-  late final MapPathTraceDraft _traceDraft = widget.regionRequestTarget != null
+  // Region requests and route pickers keep the ordinary map draft intact.
+  late final MapPathTraceDraft _traceDraft = (widget.regionRequestTarget != null || widget.routePickerMode)
       ? MapPathTraceDraft()
       : context.read<UiViewStateService>().mapPathTrace;
   Contact? _regionRequestTarget;
@@ -365,8 +368,8 @@ class _MapScreenState extends State<MapScreen>
         final connector = context.read<MeshCoreConnector>();
         connector.getChannels();
         final initialTrace = widget.initialTracePath;
-        if (initialTrace != null && initialTrace.isNotEmpty) {
-          unawaited(_initializeInitialTrace(connector, initialTrace));
+        if (widget.routePickerMode || (initialTrace != null && initialTrace.isNotEmpty)) {
+          unawaited(_initializeInitialTrace(connector, initialTrace ?? Uint8List(0)));
         }
         if (widget.highlightPosition != null && widget.highlightLinks.isEmpty) {
           _mapController.move(
@@ -7811,7 +7814,7 @@ class _MapScreenState extends State<MapScreen>
     if (_traceDraftRestored) return;
     final connector = context.read<MeshCoreConnector>();
     final draft = _traceDraft;
-    if (widget.initialTracePath?.isNotEmpty ?? false) {
+    if (widget.routePickerMode || (widget.initialTracePath?.isNotEmpty ?? false)) {
       _traceDraftRestored = true;
       return;
     }
@@ -7871,6 +7874,10 @@ class _MapScreenState extends State<MapScreen>
   void _closePathTrace() {
     _commitPathEdit();
     _pathEditFocus.unfocus();
+    if (widget.routePickerMode) {
+      Navigator.of(context).pop(Uint8List.fromList(_pathTrace));
+      return;
+    }
     setState(() {
       _isBuildingPathTrace = false;
       _savePathTraceDraft();

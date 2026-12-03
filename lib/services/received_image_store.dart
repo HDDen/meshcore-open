@@ -202,6 +202,8 @@ class ReceivedImageEntry {
   /// This is the local user's own send. Its PNG is their real 512x512 crop, so
   /// [synthesized] is false and the R6 label must NOT be shown.
   final bool isOutgoing;
+  final int directTotalSteps;
+  final int directCompletedSteps;
   final bool sentWithTxPowerBoost;
   final bool sentWithAdaptiveLna;
 
@@ -277,6 +279,8 @@ class ReceivedImageEntry {
     this.metadataAssumed = true,
     this.recoveredWithParity = false,
     this.isOutgoing = false,
+    this.directTotalSteps = 0,
+    this.directCompletedSteps = 0,
     this.sentWithTxPowerBoost = false,
     this.sentWithAdaptiveLna = false,
     this.decodeMs,
@@ -323,6 +327,8 @@ class ReceivedImageEntry {
     int? aspectCode,
     bool? metadataAssumed,
     bool? recoveredWithParity,
+    int? directTotalSteps,
+    int? directCompletedSteps,
     bool? sentWithTxPowerBoost,
     bool? sentWithAdaptiveLna,
     Object? decodeMs = _unset,
@@ -356,6 +362,8 @@ class ReceivedImageEntry {
       metadataAssumed: metadataAssumed ?? this.metadataAssumed,
       recoveredWithParity: recoveredWithParity ?? this.recoveredWithParity,
       isOutgoing: isOutgoing,
+      directTotalSteps: directTotalSteps ?? this.directTotalSteps,
+      directCompletedSteps: directCompletedSteps ?? this.directCompletedSteps,
       sentWithTxPowerBoost: sentWithTxPowerBoost ?? this.sentWithTxPowerBoost,
       sentWithAdaptiveLna: sentWithAdaptiveLna ?? this.sentWithAdaptiveLna,
       decodeMs: identical(decodeMs, _unset) ? this.decodeMs : decodeMs as int?,
@@ -397,6 +405,8 @@ class ReceivedImageEntry {
     'metadataAssumed': metadataAssumed,
     'recoveredWithParity': recoveredWithParity,
     'isOutgoing': isOutgoing,
+    if (directTotalSteps > 0) 'directTotalSteps': directTotalSteps,
+    if (directTotalSteps > 0) 'directCompletedSteps': directCompletedSteps,
     if (sentWithTxPowerBoost) 'sentWithTxPowerBoost': true,
     if (sentWithAdaptiveLna) 'sentWithAdaptiveLna': true,
     'synthesized': synthesized,
@@ -433,6 +443,8 @@ class ReceivedImageEntry {
       metadataAssumed: json['metadataAssumed'] as bool? ?? true,
       recoveredWithParity: json['recoveredWithParity'] as bool? ?? false,
       isOutgoing: json['isOutgoing'] as bool? ?? false,
+      directTotalSteps: json['directTotalSteps'] as int? ?? 0,
+      directCompletedSteps: json['directCompletedSteps'] as int? ?? 0,
       sentWithTxPowerBoost: json['sentWithTxPowerBoost'] as bool? ?? false,
       sentWithAdaptiveLna: json['sentWithAdaptiveLna'] as bool? ?? false,
       decodeMs: json['decodeMs'] as int?,
@@ -1285,6 +1297,23 @@ class ReceivedImageStore extends ChangeNotifier {
     final stored = await _store(entry);
     await evictToBudget(protect: stored.streamId);
     return stored;
+  }
+
+  Future<void> markOutgoingDirectProgress({required int channelIndex,
+    required String channelId, required int senderPrefix, required int imgId, required DateTime startedAt,
+    required int totalSteps, required int completedSteps}) async {
+    final matches = _entries.values.where((entry) => entry.isOutgoing &&
+        entry.channelIndex == channelIndex && entry.channelId == channelId &&
+        entry.senderPrefix == senderPrefix &&
+        entry.imgId == imgId && !entry.firstSeen.isBefore(startedAt)).toList();
+    for (final entry in matches) {
+      if (entry.directTotalSteps == totalSteps &&
+          entry.directCompletedSteps == completedSteps) {
+        continue;
+      }
+      await _store(entry.copyWith(directTotalSteps: totalSteps,
+          directCompletedSteps: completedSteps));
+    }
   }
 
   /// Stamp only an outgoing stream registered after this send started.

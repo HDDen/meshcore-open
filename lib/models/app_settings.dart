@@ -351,6 +351,7 @@ class AppSettings {
   final bool simplifiedMentions;
   final SharedMessageHistoryMode sharedMessageHistoryMode;
   final bool channelHistoryDeduplicationEnabled;
+  final bool channelRoutingEnabled;
   final int noRetransmissionWarningSeconds;
   final bool backgroundTcpEnabled;
   final bool roomServerShowNotemptyOnChatscreen;
@@ -852,6 +853,7 @@ class AppSettings {
     this.simplifiedMentions = false,
     this.sharedMessageHistoryMode = SharedMessageHistoryMode.disabled,
     this.channelHistoryDeduplicationEnabled = false,
+    this.channelRoutingEnabled = true,
     int? noRetransmissionWarningSeconds,
     this.backgroundTcpEnabled = true,
     this.roomServerShowNotemptyOnChatscreen = false,
@@ -1045,6 +1047,7 @@ class AppSettings {
       'simplified_mentions': simplifiedMentions,
       'shared_message_history_mode': sharedMessageHistoryMode.value,
       'channel_history_deduplication_enabled': channelHistoryDeduplicationEnabled,
+      'channel_routing_enabled': channelRoutingEnabled,
       'no_retransmission_warning_seconds': noRetransmissionWarningSeconds,
       'background_tcp_enabled': backgroundTcpEnabled,
       'room_server_show_notempty_on_chatscreen':
@@ -1275,6 +1278,7 @@ class AppSettings {
         json['shared_message_history_mode'],
       ),
       channelHistoryDeduplicationEnabled: json['channel_history_deduplication_enabled'] == true,
+      channelRoutingEnabled: json['channel_routing_enabled'] as bool? ?? true,
       noRetransmissionWarningSeconds: json['no_retransmission_warning_seconds'],
       backgroundTcpEnabled: json['background_tcp_enabled'] as bool? ?? true,
       roomServerShowNotemptyOnChatscreen:
@@ -1554,6 +1558,7 @@ class AppSettings {
     bool? simplifiedMentions,
     SharedMessageHistoryMode? sharedMessageHistoryMode,
     bool? channelHistoryDeduplicationEnabled,
+    bool? channelRoutingEnabled,
     int? noRetransmissionWarningSeconds,
     bool? backgroundTcpEnabled,
     bool? roomServerShowNotemptyOnChatscreen,
@@ -1744,6 +1749,7 @@ class AppSettings {
       channelHistoryDeduplicationEnabled:
           (sharedMessageHistoryMode ?? this.sharedMessageHistoryMode).includesChannels &&
           (channelHistoryDeduplicationEnabled ?? this.channelHistoryDeduplicationEnabled),
+      channelRoutingEnabled: channelRoutingEnabled ?? this.channelRoutingEnabled,
       noRetransmissionWarningSeconds:
           noRetransmissionWarningSeconds ?? this.noRetransmissionWarningSeconds,
       backgroundTcpEnabled: backgroundTcpEnabled ?? this.backgroundTcpEnabled,
