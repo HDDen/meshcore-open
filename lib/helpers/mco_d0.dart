@@ -139,7 +139,12 @@ class _McoD0 {
       u: mcoD1,
       v: () {
         if (p0._disposed || !identical(p0._settingsSectionsService, p1)) { return []; }
-        return [for (final q0 in p0.contacts) (a: List<int>.of(q0.publicKey), b: q0.name)];
+        return [for (final q0 in p0.contacts) (a: List<int>.of(q0.publicKey), b: q0.name, c: q0.type)];
+      },
+      w: () {
+        if (p0._disposed || !identical(p0._settingsSectionsService, p1)) { return []; }
+        return [for (final q0 in p0.discoveredContacts) if (q0.publicKeyHex != p0.storageKeyHex)
+          (a: List<int>.of(q0.publicKey), b: q0.name, c: q0.type)];
       },
       r: (q0) => buildMessageSearchQueries(q0, maps: [
         for (final q1 in p0._appSettingsService?.settings.cyr2latProfiles ?? const <Cyr2LatProfile>[])
