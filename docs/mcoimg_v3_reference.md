@@ -1911,7 +1911,10 @@ The optional `*.md5` file stores the identity hash used to match a received
 MCOimg message to the pack original. Its content is a 32-character hexadecimal
 MD5 string. The canonical formula is implemented by
 `lib/helpers/mco_image_identity.dart`: lowercase MD5 of the `.mcoimg.bin` bytes,
-with the v3 body nonce byte zeroed before hashing. If the `*.md5` file is
+with the v3 body nonce byte zeroed before hashing. For v4, use
+`MD5(0x14 | 0x00 | canonicalDocument)`, excluding the transport tail; see
+[the v4 identity specification](mcoimg_v4_reference.md#identity). Legacy v1/v2
+bytes are hashed unchanged. If the `*.md5` file is
 missing, the app computes the same hash from the `.mcoimg.bin` file while
 building the pack-originals index.
 

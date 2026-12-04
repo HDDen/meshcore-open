@@ -190,7 +190,9 @@ shows replacement originals. Missing/unknown values retain LoRa previews. Origin
 keep their aspect ratio and fit the tile, respecting `maxImageSize`; unavailable
 originals fall back to MCOimg. **Show original / Show BIN** still switches either
 way for the current gallery session. Reopening the gallery reapplies the pack
-default. Optional `maxChatSize` caps the longest side of both original and LoRa
+default. Tapping a sticker sends its saved MCOimg BIN in either display mode.
+To open the canvas, long-press and select **Send to canvas**.
+Optional `maxChatSize` caps the longest side of both original and LoRa
 chat images in logical pixels, preserving aspect ratio. It accepts a finite
 positive number; omitted/invalid values use the default limit of 256 logical pixels. Gallery
 sizes remain independent. These settings are local pack metadata, not wire data.
@@ -210,3 +212,17 @@ supplies its name; otherwise the label is **Node ae1c**. A receiver whose own ke
 starts with the same prefix drops the chunks as self-echo, including `AE1C`.
 Multiple anonymous senders also share this prefix and can collide when their
 image IDs/channel/time window coincide. The prefix does not authenticate a key.
+
+## Browser smile-pack generator
+
+The standalone [MCOimg pack generator](../docs/mcoimg-pack-generator/README.md)
+creates `.mcoimg.pack` archives in the browser, using a fixed editable v4 text
+sticker template or an existing `.mcoimg.bin`, plus optional original images/animations.
+Imported BIN bytes are preserved; the preview supports raster v1–v3 and vector,
+text and mixed v4 documents. Deploy its `index.php`
+and `assets/` directory together in any PHP site subdirectory. File contents
+are processed locally; there is no upload handler or CDN dependency. The tool
+includes metadata editing, unique sticker text, multiple originals, live JSON,
+previews and ZIP download. Existing packs can be opened locally to edit metadata,
+stickers and originals; each export includes canonical MD5 sidecars. See its README for supported formats, preview limits
+and owner-run interoperability checks.
