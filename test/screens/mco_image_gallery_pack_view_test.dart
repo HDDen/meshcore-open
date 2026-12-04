@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/helpers/mcoimg_types.dart';
 import 'package:meshcore_open/helpers/mcoimg_v3_codec.dart';
+import 'package:meshcore_open/helpers/mcoimg_v4_codec.dart';
+import 'package:meshcore_open/helpers/mcoimg_v4_model.dart';
 import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/mco_image_pack.dart';
 import 'package:meshcore_open/screens/mco_image_gallery_screen.dart';
@@ -30,14 +32,34 @@ Map<String, dynamic> _info(Object? view, {Object? maxChatSize}) => {
   'maxChatSize': ?maxChatSize,
 };
 
-Uint8List _pack(Object? view, {Object? maxChatSize}) {
-  final binary = MCOImageV3Codec().encode(MCOImage(
-    width: 2,
-    height: 1,
-    paletteProfile: PaletteProfile.mono,
-    pixels: [0, 1],
-    encodingVersion: MCOImageEncodingVersion.v3,
-  )).toAppPayloadWithoutSender();
+Uint8List _pack(Object? view, {Object? maxChatSize, bool vector = false}) {
+  final Uint8List binary;
+  if (vector) {
+    const codec = MCOImageV4Codec();
+    final encoded = codec.encode(MCOImageV4Document(
+      width: 2,
+      height: 1,
+      paletteProfile: PaletteProfile.mono,
+      palette: const [0, 1],
+      figures: const [MCOImageV4Text(
+        origin: MCOImageV4Point(0, 0),
+        width: 2,
+        fontSize: 1,
+        align: MCOImageV4TextAlign.center,
+        text: '😀',
+        style: MCOImageV4Style(strokeColor: 1),
+      )],
+    ));
+    binary = codec.appPayloadWithoutSender(encoded);
+  } else {
+    binary = MCOImageV3Codec().encode(MCOImage(
+      width: 2,
+      height: 1,
+      paletteProfile: PaletteProfile.mono,
+      pixels: [0, 1],
+      encodingVersion: MCOImageEncodingVersion.v3,
+    )).toAppPayloadWithoutSender();
+  }
   final archive = Archive();
   void add(String path, List<int> bytes) {
     archive.addFile(ArchiveFile(path, bytes.length, bytes));
@@ -214,6 +236,77 @@ void main() {
       expect(size.width / size.height, closeTo(2, 0.01));
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final version in [3, 4]) {
+    for (final view in ['LoRa', 'classicFormats']) {
+      for (final edit in [false, true]) {
+        testWidgets('gallery v$version $view: tap sends BIN; explicit edit opens canvas (edit=$edit)', (tester) async {
+          final imported = await tester.runAsync(() async {
+            final store = MCOImageGalleryStore();
+            await store.importPack(_pack(view, vector: version == 4));
+            return (await store.loadItems()).single;
+          });
+          final originalItem = imported!;
+          final settings = AppSettingsService();
+          addTearDown(settings.dispose);
+          addTearDown(() async {
+            await tester.pumpWidget(const SizedBox.shrink());
+            VisibilityDetectorController.instance.notifyNow();
+            await tester.pump();
+          });
+          MCOImageGalleryResult? result;
+          await tester.pumpWidget(ChangeNotifierProvider.value(
+            value: settings,
+            child: MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Builder(builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () async {
+                    result = await showModalBottomSheet<MCOImageGalleryResult>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => const MCOImageGalleryScreen(),
+                    );
+                  },
+                  child: const Text('Open gallery'),
+                ),
+              )),
+            ),
+          ));
+          await tester.tap(find.text('Open gallery'));
+          await _waitForGallery(tester);
+          await tester.ensureVisible(find.text('2x1'));
+          await tester.pump();
+          final tile = find.text('2x1').hitTestable();
+          expect(tile, findsOneWidget);
+          if (edit) {
+            final l10n = AppLocalizations.of(tester.element(find.byType(MCOImageGalleryScreen)));
+            await tester.longPress(tile);
+            await _pumpUntil(tester,
+              () => find.text(l10n.chat_canvasSendToEdit).hitTestable().evaluate().length == 1,
+              'the explicit edit action',
+            );
+            await tester.tap(find.text(l10n.chat_canvasSendToEdit).hitTestable());
+          } else {
+            await tester.tap(tile);
+          }
+          await _pumpUntil(tester,
+            () => result != null && find.byType(MCOImageGalleryScreen).evaluate().isEmpty,
+            'the selected gallery result',
+          );
+          expect(result!.action, edit ? MCOImageGalleryAction.edit : MCOImageGalleryAction.send);
+          expect(result!.item.binaryPayload, orderedEquals(originalItem.binaryPayload));
+          expect(result!.item.textPayload, originalItem.textPayload);
+          if (!edit) {
+            expect(result!.item.showPngFallback, view == 'classicFormats');
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   }
 
   for (final view in ['LoRa', 'classicFormats']) {

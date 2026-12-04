@@ -65,7 +65,7 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
   }
 
   Future<void> _selectItem(MCOImageGalleryItem item) async {
-    final action = item.showPngFallback || item.tryDecodeImage() == null
+    final action = item.tryDecodeImage() == null
         ? MCOImageGalleryAction.edit
         : MCOImageGalleryAction.send;
     final resultItem = action == MCOImageGalleryAction.edit
