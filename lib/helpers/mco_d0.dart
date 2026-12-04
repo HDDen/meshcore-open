@@ -137,6 +137,10 @@ class _McoD0 {
       s: (q0, q1) => h(p0, p1, q0, q1),
       t: () => p0.pathHashByteWidth,
       u: mcoD1,
+      v: () {
+        if (p0._disposed || !identical(p0._settingsSectionsService, p1)) { return []; }
+        return [for (final q0 in p0.contacts) (a: List<int>.of(q0.publicKey), b: q0.name)];
+      },
       r: (q0) => buildMessageSearchQueries(q0, maps: [
         for (final q1 in p0._appSettingsService?.settings.cyr2latProfiles ?? const <Cyr2LatProfile>[])
           q1.charMap,
