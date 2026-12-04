@@ -18,6 +18,11 @@ The Contacts screen is the primary hub for managing mesh nodes your radio has a 
 | Room | Magenta | Meeting room | A room server for group chat |
 | Sensor | Teal | Sensors | A sensor device |
 
+Verified adverts refresh the type of an existing contact with the same full
+public key, including a companion reflashed as a repeater. An older advert
+cannot restore its previous type. Matching routing prefixes alone never merge
+contacts: different full keys remain separate entries.
+
 ## Contact List
 
 Служебная строка [CompanionCLI](companion-cli.md) закреплена над списком

@@ -24039,6 +24039,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         timestamp * 1000,
       );
       final newerAdvert = advertAt.isAfter(existing.lastSeen);
+      final olderAdvert = advertAt.isBefore(existing.lastSeen);
+      final nextType = olderAdvert ? existing.type : type;
       final keepTelemetryFix = existing.telemetryFixAt != null &&
           existing.hasLocation && !newerAdvert;
       // Do not allocate a replacement for each identical relayed advert.
@@ -24047,8 +24049,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           ? existing.latitude : latitude;
       final nextLongitude = keepTelemetryFix || !hasLocation
           ? existing.longitude : longitude;
-      final nextLastSeen = keepTelemetryFix ? existing.lastSeen : advertAt;
+      final nextLastSeen = keepTelemetryFix || olderAdvert
+          ? existing.lastSeen : advertAt;
       final changed =
+          nextType != existing.type ||
           nextName != existing.name ||
           nextLatitude != existing.latitude ||
           nextLongitude != existing.longitude ||
@@ -24059,16 +24063,23 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           latitude: nextLatitude,
           longitude: nextLongitude,
           name: nextName,
+          type: nextType,
           lastMessageAt: mergedLastMessageAt,
           lastSeen: nextLastSeen,
           clearTelemetryFix: newerAdvert,
         );
+        if (nextType != existing.type) {
+          _handleDiscovery(
+            _contacts[existingIndex], rawPacket, noNotify: true, addActive: true,
+          );
+          unawaited(_persistContacts());
+        }
         notifyListeners();
       }
 
       if (_pathHistoryService != null && path.isNotEmpty) {
         _pathHistoryService!.handlePathUpdated(
-          existing.copyWith(
+          _contacts[existingIndex].copyWith(
             path: _reversePathByHop(path, pathHashWidth),
             pathLength: path.length ~/ pathHashWidth,
             pathHashWidth: pathHashWidth,
