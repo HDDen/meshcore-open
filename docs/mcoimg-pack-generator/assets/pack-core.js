@@ -102,15 +102,20 @@
     ...Array.from({length:80}, (_,i) => String.fromCodePoint(0x1f600+i)),
     ...Array.from({length:63}, (_,i) => String.fromCodePoint(0x1f400+i)),
   ]);
-  function randomEmoji(used, random = Math.random) {
+  function availableEmojis(used) {
     const occupied = new Set(Array.from(used, value => value.trim().normalize('NFC')));
     const available = emojiCandidates.filter(value => !occupied.has(value));
     if (!available.length) fail('Нет свободных эмодзи');
+    return available;
+  }
+  function randomEmoji(used, random = Math.random) {
+    const available = availableEmojis(used);
     return available[Math.floor(random() * available.length)];
   }
+  function nextEmoji(used) { return availableEmojis(used)[0]; }
   function safeName(name) {
     const cleaned = name.normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '');
     return cleaned && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(cleaned) ? cleaned : 'file_' + cleaned;
   }
-  root.PackCore = Object.freeze({makeSticker, readSticker, zip, crc32, identityHash, randomEmoji, safeName, template: () => fromHex(TEMPLATE)});
+  root.PackCore = Object.freeze({makeSticker, readSticker, zip, crc32, identityHash, randomEmoji, nextEmoji, safeName, template: () => fromHex(TEMPLATE)});
 }(typeof window !== 'undefined' ? window : globalThis));

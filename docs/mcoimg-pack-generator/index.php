@@ -48,6 +48,10 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
   </section>
   <div class="divider"><span>02 / Стикеры</span><span id="sticker-count">1 стикер</span></div>
   <p class="section-note">Для текстовых стикеров нужны уникальное эмодзи или текст. Вместо шаблона можно загрузить готовый BIN с предпросмотром. Первый задаёт подпись для новых карточек. Оригиналы: PNG, WebP, GIF, JPG, Lottie JSON и .lottie.</p>
+  <fieldset class="emoji-policy"><legend>Эмодзи для новых стикеров</legend>
+    <label><input type="radio" name="new-emoji-policy" value="random" checked>К каждому новому стикеру подставлять случайный эмодзи</label>
+    <label><input type="radio" name="new-emoji-policy" value="ordered">К каждому новому стикеру подставлять следующий по порядку эмодзи</label>
+  </fieldset>
   <section id="stickers" aria-label="Стикеры"></section>
   <button id="add-sticker" type="button" class="add-button"><span>＋</span> Добавить стикер</button>
   <footer class="export-panel"><div><h2>Пак почти готов</h2><p id="export-summary">Заполните название и ID, затем добавьте стикеры.</p><p class="small-note">Без загруженного оригинала добавим PNG-превью LoRa-экземпляра. Для каждого стикера сохраняется BIN.</p></div><button id="export-pack" type="button" class="primary">Скачать .mcoimg.pack <span>↓</span></button></footer>

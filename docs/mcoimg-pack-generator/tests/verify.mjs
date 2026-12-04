@@ -40,6 +40,14 @@ assert.notEqual(core.randomEmoji(['  😀  '],()=>0),'😀');
 const lastCandidate=core.randomEmoji([],()=>0.999999);
 assert.notEqual(core.randomEmoji([lastCandidate],()=>0.999999),lastCandidate);
 
+assert.equal(core.nextEmoji([]),'😀');
+assert.equal(core.nextEmoji(['😀']),'😁');
+assert.equal(core.nextEmoji(['😀','😂']),'😁'); // Reuse the earliest free slot.
+assert.equal(core.nextEmoji(['  😀  ','😁']),'😂');
+const ordered=[];
+for(let i=0;i<100;i++) { const symbol=core.nextEmoji(ordered);assert.ok(symbol&&!ordered.includes(symbol));ordered.push(symbol); }
+assert.equal(new Set(ordered).size,100);
+
 const cases = [
   ['😀', 'Стикерпак\nhttps://example.com/smiles.mcoimg.pack'],
   ['👩‍🚀', 'Другой заголовок\nhttps://example.com/pack\nЕщё строка'],

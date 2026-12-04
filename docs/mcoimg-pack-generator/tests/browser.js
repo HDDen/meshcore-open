@@ -164,6 +164,24 @@
       check(created.querySelector('.caption').value===inheritedCaption,'Наследование подписи изменилось');
       usedSymbols.add(symbol);
     }
-    output.textContent='Успех: BIN, ZIP/MD5, drag-and-drop, открытие пака, редактирование, экспорт и уникальные случайные эмодзи.'+compressedNote;output.style.color='green';
+    const randomPolicy=d.querySelector('input[name="new-emoji-policy"][value="random"]');
+    const orderedPolicy=d.querySelector('input[name="new-emoji-policy"][value="ordered"]');
+    check(randomPolicy.checked,'По умолчанию должен быть случайный режим');
+    const beforePolicy=Array.from(d.querySelectorAll('.symbol'),input=>input.value);
+    orderedPolicy.checked=true;orderedPolicy.dispatchEvent(new w.Event('change',{bubbles:true}));
+    check(Array.from(d.querySelectorAll('.symbol'),input=>input.value).every((v,i)=>v===beforePolicy[i]),'Смена порядка изменила существующие стикеры');
+    for(let i=0;i<3;i++) {
+      const expected=w.PackCore.nextEmoji(usedSymbols);
+      d.querySelector('#add-sticker').click();
+      const created=Array.from(d.querySelectorAll('.sticker')).at(-1);
+      const symbol=created.querySelector('.symbol').value;
+      check(symbol===expected&&!usedSymbols.has(symbol),'Не выбран следующий свободный эмодзи');
+      usedSymbols.add(symbol);
+    }
+    randomPolicy.checked=true;randomPolicy.dispatchEvent(new w.Event('change',{bubbles:true}));
+    d.querySelector('#add-sticker').click();
+    const afterSwitch=Array.from(d.querySelectorAll('.symbol')).at(-1).value;
+    check(afterSwitch&&!usedSymbols.has(afterSwitch),'Возврат к случайному режиму создал дубликат');
+    output.textContent='Успех: BIN, ZIP/MD5, drag-and-drop, открытие пака, редактирование, экспорт и оба режима подстановки эмодзи.'+compressedNote;output.style.color='green';
   } catch(error) { output.textContent='Ошибка: '+error.message; output.style.color='red'; }
 }());

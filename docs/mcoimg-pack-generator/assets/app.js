@@ -227,7 +227,8 @@
     s.el.querySelector('.source-select').addEventListener('change', event => { s.source = event.target.value; clearTimeout(s.paintTimer); updateSource(s); paint(s); sync(); });
     s.el.querySelector('.bin-file').addEventListener('change', event => { const file = event.target.files[0]; event.target.value = ''; loadBin(s,file); });
     s.el.querySelector('.clear-bin').addEventListener('click', () => { s.binRequest = (s.binRequest || 0) + 1; s.imported = null; s.el.querySelector('.bin-file-name').textContent = 'Файл не выбран'; paint(s); sync(); });
-    s.symbol.value = initial ? initial.texts?.[0] ?? '' : first ? '😀' : PackCore.randomEmoji(stickers.map(item => item.symbol.value));
+    const chooseEmoji = $('input[name="new-emoji-policy"]:checked').value === 'ordered' ? PackCore.nextEmoji : PackCore.randomEmoji;
+    s.symbol.value = initial ? initial.texts?.[0] ?? '' : first ? '😀' : chooseEmoji(stickers.map(item => item.symbol.value));
     s.caption.value = initial?.texts ? initial.texts[1] + '\n' + initial.texts[2] : seed ? seed.caption.value : automaticCaption();
     s.extraFiles = initial?.extras || [];
     if (initial) {
