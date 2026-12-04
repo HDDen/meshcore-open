@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/custom_theme.dart';
 import '../services/app_settings_service.dart';
 import '../theme/mesh_theme.dart';
+import '../theme/mcoa_theme_style.dart';
 import 'mcoa_theme_editor_section.dart';
 import 'mcoa_theme_color_control.dart';
 import 'mcoa_theme_palette.dart';
@@ -101,6 +102,7 @@ class McoaThemeEditorState extends State<McoaThemeEditor> {
       'quote_background' => scheme.surfaceContainerHighest.withValues(alpha: 0.5),
       'quote_text' => scheme.onSurface.withValues(alpha: 0.7),
       'mention_border' || 'mention_text' => MeshPalette.blue,
+      'accent_2' => McoaThemeStyle.buttonTextFallback(base),
       'hop_border' => scheme.outlineVariant,
       'hop_background' => scheme.surfaceContainerHigh,
       'hop_text' => scheme.onSurfaceVariant,
@@ -291,6 +293,7 @@ class McoaThemeEditorState extends State<McoaThemeEditor> {
       _color('${direction}_mention_border', l10n.themes_mcoaMentionBorder),
       _color('${direction}_mention_background', l10n.themes_mcoaMentionBackground),
       _color('${direction}_mention_text', l10n.themes_mcoaMentionText),
+      _color('${direction}_accent_2', l10n.themes_mcoaAccent2),
       _color('${direction}_hop_border', l10n.themes_mcoaHopBorder),
       _color('${direction}_hop_background', l10n.themes_mcoaHopBackground),
       _color('${direction}_hop_text', l10n.themes_mcoaHopText),

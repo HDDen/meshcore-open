@@ -4130,6 +4130,7 @@
   "themes_mcoaMentionBorder": "Граница упоминания",
   "themes_mcoaMentionBackground": "Фон упоминания",
   "themes_mcoaMentionText": "Цвет текста упоминания",
+  "themes_mcoaAccent2": "Акцентный цвет 2 (текст кнопок и т.д.)",
   "themes_mcoaDpi": "Регулировка DPI, %",
   "themes_mcoaSenderSize": "Размер имён отправителей, %",
   "themes_mcoaIncomingBorder": "Граница входящего сообщения",

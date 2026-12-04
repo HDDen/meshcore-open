@@ -83,6 +83,14 @@ Repeater CLI send uses composer send-button colors. Link overrides include under
 unset links use the standard style. Message SNR/RSSI uses its override or quality ramp;
 external signal indicators and failed-message semantic warnings keep their roles.
 
+The Incoming and Outgoing sections each have **Accent color 2 (button text, etc.)**
+after the mention text color. The independent `incoming_accent_2` and
+`outgoing_accent_2` keys color the Add/Update contact button's label, icon and
+loading indicator in shared contact messages, in both channel and direct chats.
+Disabled buttons dim the selected ink. Clearing the override inherits the actual
+FilledButton foreground, keeping its background/foreground pair together even
+with a white custom accent; it does not change ordinary message text or links.
+
 Unsupported packet/image placeholders inherit the incoming/outgoing message text color;
 inside a quote they inherit its quote-text color.
 

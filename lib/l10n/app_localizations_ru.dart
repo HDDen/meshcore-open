@@ -10899,6 +10899,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themes_mcoaMentionText => 'Цвет текста упоминания';
 
   @override
+  String get themes_mcoaAccent2 => 'Акцентный цвет 2 (текст кнопок и т.д.)';
+
+  @override
   String get themes_mcoaDpi => 'Регулировка DPI, %';
 
   @override

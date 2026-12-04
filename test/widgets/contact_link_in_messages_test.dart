@@ -9,6 +9,10 @@ import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:meshcore_open/helpers/contact_share_helper.dart';
 import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/contact.dart';
+import 'package:meshcore_open/models/custom_theme.dart';
+import 'package:meshcore_open/helpers/mcoa_theme_options.dart';
+import 'package:meshcore_open/theme/mcoa_theme_style.dart';
+import 'package:meshcore_open/theme/mesh_theme.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
 import 'package:meshcore_open/widgets/shared_contact_message.dart';
 import 'package:meshcore_open/widgets/translated_message_content.dart';
@@ -81,10 +85,12 @@ Widget _app(_Node node, String text) => _shell(
   TranslatedMessageContent(displayText: text, style: const TextStyle()),
 );
 
-Widget _shell(_Node node, Widget body) =>
+Widget _shell(_Node node, Widget body, {ThemeData? theme}) =>
     ChangeNotifierProvider<MeshCoreConnector>.value(
       value: node,
       child: MaterialApp(
+        theme: theme,
+        themeAnimationStyle: AnimationStyle.noAnimation,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
@@ -144,6 +150,64 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     PrefsManager.reset();
     await PrefsManager.initialize();
+  });
+
+  for (final outgoing in [false, true]) {
+    testWidgets('shared contact buttons use directional accent 2 (outgoing=$outgoing)', (tester) async {
+      final node = _Node();
+      addTearDown(node.dispose);
+      final gate = Completer<void>();
+      const incoming = Color(0xFF123456), sent = Color(0xFF654321);
+      final expected = outgoing ? sent : incoming;
+      final theme = MeshTheme.fromCustom(const CustomTheme(
+        id: 'buttons', name: 'Buttons', background: Color(0xFF101010), accent: Colors.white,
+        mcoa: McoaThemeOptions(colors: {'incoming_accent_2': incoming, 'outgoing_accent_2': sent}),
+      ));
+      await tester.pumpWidget(_shell(node,
+        McoaMessageScope(outgoing: outgoing, child: SharedContactMessage(
+          contact: SharedContactInfo(publicKey: hexToPubKey(_addKey), type: advTypeChat, name: 'Relay'),
+          textStyle: const TextStyle(fontSize: 14), metaColor: Colors.grey, textScale: 1,
+          onAddContact: () => gate.future,
+        )), theme: theme,
+      ));
+      final button = tester.widget<FilledButton>(find.byWidgetPredicate((widget) => widget is FilledButton));
+      expect(button.style!.foregroundColor!.resolve({}), expected);
+      expect(DefaultTextStyle.of(tester.element(find.text('Add contact'))).style.color, expected);
+      expect(IconTheme.of(tester.element(find.byIcon(Icons.person_add_alt_1))).color, expected);
+      await tester.tap(find.text('Add contact'));
+      await tester.pump();
+      expect(tester.widget<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).color, expected);
+      final pending = tester.widget<FilledButton>(find.byWidgetPredicate((widget) => widget is FilledButton));
+      expect(pending.style!.foregroundColor!.resolve({WidgetState.disabled}), expected.withValues(alpha: expected.a * 0.38));
+      gate.complete();
+      await tester.pumpAndSettle();
+      node.held[_addKey] = _contact(_addKey, 'Relay');node.notifyListeners();
+      await tester.pumpAndSettle();
+      expect(find.text('Update contact'), findsOneWidget);
+      expect(DefaultTextStyle.of(tester.element(find.text('Update contact'))).style.color, expected);
+    });
+  }
+
+  testWidgets('shared contact button inherits readable FilledButton ink with a white accent', (tester) async {
+    final node = _Node();
+    addTearDown(node.dispose);
+    final theme = MeshTheme.fromCustom(const CustomTheme(
+      id: 'white-accent', name: 'White accent', background: Color(0xFF101010), accent: Colors.white,
+    ));
+    await tester.pumpWidget(_shell(node, SharedContactMessage(
+      contact: SharedContactInfo(publicKey: hexToPubKey(_addKey), type: advTypeChat, name: 'Relay'),
+      textStyle: const TextStyle(fontSize: 14), metaColor: Colors.grey, textScale: 1,
+      onAddContact: () async {},
+    ), theme: theme));
+    final inherited = theme.filledButtonTheme.style!.foregroundColor!.resolve({})!;
+    final button = tester.widget<FilledButton>(find.byWidgetPredicate((widget) => widget is FilledButton));
+    expect(button.style!.foregroundColor!.resolve({}), inherited);
+    expect(inherited, isNot(Colors.white));
+    expect(button.style!.backgroundColor?.resolve({}) ?? theme.filledButtonTheme.style!.backgroundColor!.resolve({}),
+        theme.filledButtonTheme.style!.backgroundColor!.resolve({}));
+    node.connected = false;node.notifyListeners();await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.byWidgetPredicate((widget) => widget is FilledButton)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.byWidgetPredicate((widget) => widget is FilledButton)).style!.foregroundColor!.resolve({WidgetState.disabled}), inherited.withValues(alpha: inherited.a * 0.38));
   });
 
   testWidgets('U32: cards show status and only start one pending add',

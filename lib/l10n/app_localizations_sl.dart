@@ -10864,6 +10864,9 @@ class AppLocalizationsSl extends AppLocalizations {
   String get themes_mcoaMentionText => 'Mention text color';
 
   @override
+  String get themes_mcoaAccent2 => 'Accent color 2 (button text, etc.)';
+
+  @override
   String get themes_mcoaDpi => 'DPI scale, %';
 
   @override

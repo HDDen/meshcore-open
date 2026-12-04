@@ -5371,6 +5371,7 @@
   "themes_mcoaMentionBorder": "Mention border",
   "themes_mcoaMentionBackground": "Mention background",
   "themes_mcoaMentionText": "Mention text color",
+  "themes_mcoaAccent2": "Accent color 2 (button text, etc.)",
   "themes_mcoaDpi": "DPI scale, %",
   "themes_mcoaSenderSize": "Sender name size, %",
   "themes_mcoaIncomingBorder": "Incoming message border",

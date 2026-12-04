@@ -25,6 +25,14 @@ class McoaThemeStyle extends ThemeExtension<McoaThemeStyle> {
     return of(context).colors['${direction ? 'outgoing' : 'incoming'}_$part'] ?? fallback;
   }
 
+  /// The message button uses the app's FilledButton background/foreground pair.
+  static Color buttonTextFallback(ThemeData theme) =>
+      theme.filledButtonTheme.style?.foregroundColor?.resolve({}) ??
+      theme.colorScheme.onSecondaryContainer;
+
+  static Color buttonText(BuildContext context) =>
+      color(context, 'accent_2', buttonTextFallback(Theme.of(context)));
+
   static Color senderNameColor(BuildContext context, Color fallback, {required bool colored}) {
     final options = of(context);
     final explicit = options.colors['incoming_sender_name'];

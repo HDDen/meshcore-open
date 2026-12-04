@@ -18119,6 +18119,12 @@ abstract class AppLocalizations {
   /// **'Mention text color'**
   String get themes_mcoaMentionText;
 
+  /// No description provided for @themes_mcoaAccent2.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color 2 (button text, etc.)'**
+  String get themes_mcoaAccent2;
+
   /// No description provided for @themes_mcoaDpi.
   ///
   /// In en, this message translates to:

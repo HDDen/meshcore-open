@@ -7,6 +7,7 @@ import '../helpers/contact_share_helper.dart';
 import '../helpers/contact_ui.dart';
 import '../l10n/l10n.dart';
 import '../theme/mesh_theme.dart';
+import '../theme/mcoa_theme_style.dart';
 
 class SharedContactMessage extends StatefulWidget {
   final SharedContactInfo contact;
@@ -55,7 +56,7 @@ class _SharedContactMessageState extends State<SharedContactMessage> {
       canWrite: connector.isConnected && !connector.isOfflineMode,
     ));
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final buttonInk = McoaThemeStyle.buttonText(context);
     final typeColor = contactTypeColor(contact.type);
     final typeLabel = switch (contact.type) {
       advTypeRepeater => l10n.chat_contactTypeRepeater,
@@ -112,9 +113,9 @@ class _SharedContactMessageState extends State<SharedContactMessage> {
               FilledButton.tonalIcon(
                 onPressed: status.canWrite && !_adding ? _addContact : null,
                 icon: _adding
-                    ? const SizedBox.square(
+                    ? SizedBox.square(
                         dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: buttonInk),
                       )
                     : Icon(
                         status.saved ? Icons.refresh : Icons.person_add_alt_1,
@@ -127,7 +128,8 @@ class _SharedContactMessageState extends State<SharedContactMessage> {
                 ),
                 style: FilledButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  foregroundColor: scheme.onSecondaryContainer,
+                  foregroundColor: buttonInk,
+                  disabledForegroundColor: buttonInk.withValues(alpha: buttonInk.a * 0.38),
                 ),
               ),
           ],

@@ -8,6 +8,24 @@ import 'package:meshcore_open/models/app_settings.dart';
 import 'package:meshcore_open/models/custom_theme.dart';
 
 void main() {
+  test('message accent 2 colors remain independent across storage and sharing', () {
+    const options = McoaThemeOptions(colors: {
+      'incoming_accent_2': Color(0xFF123456),
+      'outgoing_accent_2': Color(0x80654321),
+    });
+    const theme = CustomTheme(id: 'button-ink', name: 'Button ink',
+      background: Color(0xFF101010), accent: Color(0xFFFFFFFF), mcoa: options);
+    expect(McoaThemeOptions.fromJson(options.toJson()), options);
+    expect(CustomTheme.fromJson(theme.toJson()), theme);
+    expect(CustomTheme.fromShareCode(theme.toShareCode(), newId: theme.id), theme);
+    final resetIncoming = options.copyWith(colors: {
+      'outgoing_accent_2': options.colors['outgoing_accent_2']!,
+    });
+    expect(resetIncoming.colors['incoming_accent_2'], isNull);
+    expect(resetIncoming.colors['outgoing_accent_2'], options.colors['outgoing_accent_2']);
+    expect(McoaThemeOptions.fromJson({'version': 1}).colors['incoming_accent_2'], isNull);
+  });
+
   test('Attention and Warning round-trip without changing extension version', () {
     const options = McoaThemeOptions(colors: {
       'attention': Color(0xFF12AB34), 'warning': Color(0x801234AB),
@@ -217,7 +235,7 @@ void main() {
     expect(AppSettings.fromJson(AppSettings(customThemes: [theme]).toJson())
         .customThemes.single, theme);
     expect(options.toJson()['version'], 1);
-    expect(McoaThemeOptions.colorKeys, hasLength(67));
+    expect(McoaThemeOptions.colorKeys, hasLength(69));
     expect(McoaThemeOptions.fromJson(options.toJson()), options);
     expect(theme.sameContent(theme.copyWith(mcoa: const McoaThemeOptions())), isFalse);
     final upstream = jsonDecode(theme.toShareCode()) as Map<String, dynamic>;
