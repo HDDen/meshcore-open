@@ -3,6 +3,7 @@
   const $ = s => document.querySelector(s), form = $('#metadata'), host = $('#stickers');
   const stickers = []; let sequence = 0, pending = 0, busy = false;
   let extraMetadata = {}, packExtras = [];
+  let emojiListCursor = 0;
   const metadataKeys = ['name','id','ver','author','authorUrl','packUrl','maxImageSize','maxChatSize','preferredGalleryView'];
   const LIMIT = 200 * 1024 * 1024;
   const formats = /\.(png|webp|gif|jpe?g|json|lottie)$/i;
@@ -24,6 +25,7 @@
     $('#export-summary').textContent = `${stickers.length} стикеров · ${stickers.reduce((n, s) => n + s.files.length, 0)} оригиналов · ZIP собирается на этом устройстве`;
     stickers.forEach((s, i) => { s.el.querySelector('.number').textContent = String(i + 1).padStart(2, '0'); });
     validateSymbols(); $('#export-pack').disabled = busy || pending > 0; $('#open-pack').disabled = busy || pending > 0;
+    $('#request-emoji-list').disabled = busy || pending > 0;
   }
   function validateSymbols() {
     const counts = new Map();
@@ -45,7 +47,7 @@
     ctx.clearRect(0, 0, 340, 320); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 340, 320);
     const lines = s.caption.value.replace(/\r\n?/g, '\n').split('\n');
     const texts = [s.symbol.value.trim(), lines.shift() || '', lines.join('\n')];
-    const geometry = [{x:0,y:1,w:16,font:6}, {x:3,y:9,w:10,font:1}, {x:0,y:11,w:16,font:1}];
+    const geometry = [{x:0,y:2,w:16,font:3}, {x:3,y:9,w:10,font:1}, {x:0,y:11,w:16,font:1}];
     ctx.save(); ctx.scale(20, 20); ctx.fillStyle = '#000'; ctx.textBaseline = 'top';
     texts.forEach((text, i) => {
       const g = geometry[i]; ctx.font = `${g.font}px Arial, sans-serif`;
@@ -220,6 +222,28 @@
   });
   window.addEventListener('drop', event => { if (isFileDrag(event)) event.preventDefault(); clearFileDrag(); });
   window.addEventListener('dragend', clearFileDrag);
+  function emojiPolicy() { return $('input[name="new-emoji-policy"]:checked').value; }
+  function listedEmojis() {
+    const value = $('#new-emoji-list').value;
+    return value.trim() ? value.split('|').map(item => item.trim()) : [];
+  }
+  function nextStickerSymbol(first) {
+    if (emojiPolicy() === 'list') return listedEmojis()[emojiListCursor++] ?? '';
+    if (first) return '😀';
+    const choose = emojiPolicy() === 'ordered' ? PackCore.nextEmoji : PackCore.randomEmoji;
+    return choose(stickers.map(item => item.symbol.value));
+  }
+  function updateEmojiPolicy() {
+    const useList = emojiPolicy() === 'list';
+    $('#emoji-list-settings').hidden = !useList;
+    const values = listedEmojis(), seed = stickers[0];
+    // Only the untouched example follows the list; imported/edited text stays.
+    if (useList && values.length && seed?.initialExample && seed.autoSymbol) {
+      seed.symbol.value = values[0]; seed.preservedTemplateBin = null;
+      emojiListCursor = Math.max(emojiListCursor, 1);
+      paint(seed); sync();
+    }
+  }
   function addSticker(first = false, initial = null) {
     if (stickers.length >= 100) { status('В одном паке можно собрать до 100 стикеров.', true); return; }
     const seed = stickers[0]; const el = $('#sticker-template').content.firstElementChild.cloneNode(true);
@@ -227,8 +251,8 @@
     s.el.querySelector('.source-select').addEventListener('change', event => { s.source = event.target.value; clearTimeout(s.paintTimer); updateSource(s); paint(s); sync(); });
     s.el.querySelector('.bin-file').addEventListener('change', event => { const file = event.target.files[0]; event.target.value = ''; loadBin(s,file); });
     s.el.querySelector('.clear-bin').addEventListener('click', () => { s.binRequest = (s.binRequest || 0) + 1; s.imported = null; s.el.querySelector('.bin-file-name').textContent = 'Файл не выбран'; paint(s); sync(); });
-    const chooseEmoji = $('input[name="new-emoji-policy"]:checked').value === 'ordered' ? PackCore.nextEmoji : PackCore.randomEmoji;
-    s.symbol.value = initial ? initial.texts?.[0] ?? '' : first ? '😀' : chooseEmoji(stickers.map(item => item.symbol.value));
+    s.initialExample = first && !initial; s.autoSymbol = !initial;
+    s.symbol.value = initial ? initial.texts?.[0] ?? '' : nextStickerSymbol(first);
     s.caption.value = initial?.texts ? initial.texts[1] + '\n' + initial.texts[2] : seed ? seed.caption.value : automaticCaption();
     s.extraFiles = initial?.extras || [];
     if (initial) {
@@ -241,7 +265,7 @@
     }
     // Associate real labels with each control, including mobile screen readers.
     for (const control of el.querySelectorAll('input,textarea')) { control.id = `sticker-${s.id}-${control.className}`; control.closest('label')?.setAttribute('for', control.id); }
-    s.symbol.addEventListener('input', () => { s.preservedTemplateBin = null; schedulePaint(s); sync(); });
+    s.symbol.addEventListener('input', () => { s.autoSymbol = false; s.preservedTemplateBin = null; schedulePaint(s); sync(); });
     s.caption.addEventListener('input', () => { s.preservedTemplateBin = null; s.autoCaption = false; schedulePaint(s); });
     el.querySelector('.reset-caption').addEventListener('click', () => { s.preservedTemplateBin = null; s.autoCaption = true; s.caption.value = automaticCaption(); paint(s); });
     wireOriginalDrop(s);
@@ -297,12 +321,18 @@
   });
   function editableTemplateTexts(bytes, doc) {
     try { return PackCore.readSticker(bytes); } catch (_) { /* Recognize the previous supplied text template below. */ }
-    const geometry = [[4,1,5,6],[3,9,10,1],[0,11,16,1]];
-    if (doc.version !== 4 || doc.width !== 17 || doc.height !== 16 || doc.profile !== 2 || doc.background !== 0xffffff || doc.figures.length !== 3) return null;
-    const matches = doc.figures.every((f,i) => f.kind === 'text' &&
+    const geometries = [
+      [[0,2,16,3],[3,9,10,1],[0,11,16,1]],
+      [[0,2,16,4],[3,9,10,1],[0,11,16,1]],
+      [[0,1,16,6],[3,9,10,1],[0,11,16,1]],
+      [[4,1,5,6],[3,9,10,1],[0,11,16,1]],
+    ];
+    const background = PackBinPreview.decode(PackCore.template()).background;
+    if (doc.version !== 4 || doc.width !== 17 || doc.height !== 16 || doc.profile !== 2 || doc.background !== background || doc.figures.length !== 3) return null;
+    const matches = geometries.some(geometry => doc.figures.every((f,i) => f.kind === 'text' &&
       f.origin[0] === geometry[i][0] && f.origin[1] === geometry[i][1] &&
       f.width === geometry[i][2] && f.font === geometry[i][3] && f.align === 1 &&
-      f.style.fill === null && f.style.stroke === 0 && f.style.width === 1);
+      f.style.fill === null && f.style.stroke === 0 && f.style.width === 1));
     return matches ? doc.figures.map(f => f.text) : null;
   }
   async function openPack(file) {
@@ -326,7 +356,7 @@
       }
       // Validate and prepare every file before replacing the current editable pack.
       for (const s of stickers) { clearTimeout(s.paintTimer); disposePreview(s); }
-      stickers.length = 0; host.replaceChildren();
+      stickers.length = 0; emojiListCursor = 0; host.replaceChildren();
       extraMetadata = Object.fromEntries(Object.entries(pack.info).filter(([key]) => !metadataKeys.includes(key)));
       packExtras = pack.extras;
       for (const key of metadataKeys) field(key).value = pack.info[key] ?? '';
@@ -343,6 +373,26 @@
     if (event.target.name === 'packUrl') for (const s of stickers) if (s.autoCaption) { s.preservedTemplateBin = null; s.caption.value = automaticCaption(); schedulePaint(s); }
     sync();
   });
+  for (const control of document.querySelectorAll('input[name="new-emoji-policy"]')) control.addEventListener('change', updateEmojiPolicy);
+  $('#new-emoji-list').addEventListener('input', updateEmojiPolicy);
+  $('#request-emoji-list').addEventListener('click', async () => {
+    if (busy || pending || emojiPolicy() !== 'list') return;
+    const url = window.prompt('Введите url стикерпака');
+    if (url === null) return;
+    if (!url.trim()) { window.alert('Введите URL стикерпака.'); return; }
+    pending++; sync(); status('Запрашиваем список эмодзи…');
+    try {
+      const {getEmojiList} = await import('./emoji-pack.js');
+      const result = await getEmojiList(url.trim());
+      const input = $('#new-emoji-list'); input.value = result;
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+      const message = result ? 'Список эмодзи получен и записан в поле.' : 'Запрос выполнен: стикерпак вернул пустой список эмодзи.';
+      status(message); window.alert(message);
+    } catch (error) {
+      const message = 'Не удалось получить список эмодзи: ' + (error.message || 'неизвестная ошибка');
+      status(message, true); window.alert(message);
+    } finally { pending--; sync(); }
+  });
   $('#add-sticker').addEventListener('click', () => addSticker());
   $('#copy-json').addEventListener('click', async () => {
     const text = JSON.stringify(metadata(), null, 2);
@@ -356,5 +406,5 @@
     } catch (e) { status(e.message || 'Не удалось скопировать JSON', true); }
   });
   window.addEventListener('beforeunload', () => { for (const s of stickers) disposePreview(s); });
-  addSticker(true);
+  addSticker(true); updateEmojiPolicy();
 }());

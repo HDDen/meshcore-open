@@ -11,7 +11,7 @@ for (const name of ['vendor/mcotxt.js', 'vendor/mcoimg-codec.global.js', 'vendor
 const core = context.PackCore;
 const template = new Uint8Array(fs.readFileSync(path.join(root, 'assets/sticker-template.mcoimg.bin')));
 assert.equal(Buffer.from(core.template()).toString('hex'), Buffer.from(template).toString('hex'));
-assert.deepEqual(Array.from(core.readSticker(template)), ['😀', 'Стикерпак', 'https://t.me/any_link']);
+assert.deepEqual(Array.from(core.readSticker(template)), ['🤔', 'Стикерпак', 'https://t.me/mcoadvanced/1772/4269']);
 assert.equal(core.crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 const md5 = bytes => createHash('md5').update(bytes).digest('hex');
 assert.equal(core.identityHash(template), md5(template));

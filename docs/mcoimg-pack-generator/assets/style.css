@@ -3,3 +3,7 @@
 .upload.drag-over{border:2px solid var(--green);padding:11px;background:#edf7ed;box-shadow:0 0 0 3px #216d4515}
 .pack-toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}.pack-toolbar button{border:1px solid #c3d0c4}.pack-toolbar small{max-width:500px}
 .emoji-policy{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px 16px 16px;margin:0 0 20px;display:flex;flex-direction:column;gap:10px}.emoji-policy legend{font-size:12px;font-weight:650;color:var(--muted);padding:0 6px}.emoji-policy label{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;color:#243c30;cursor:pointer}.emoji-policy input{width:auto;flex-shrink:0;margin:3px 0 0;padding:0;accent-color:var(--green)}
+
+.emoji-list-settings[hidden]{display:none}.emoji-list-settings label{font-weight:650;color:var(--muted);margin-bottom:7px;cursor:default}.emoji-list-settings textarea{display:block;width:100%;margin-bottom:7px}
+
+.emoji-list-settings .file-button{display:block;width:fit-content;margin:0 0 7px;border:1px solid #c3d0c4;text-align:left}

@@ -25,12 +25,12 @@ void main() {
     expect(metadata.maxChatSize, 128);
     final template = File('docs/mcoimg-pack-generator/assets/sticker-template.mcoimg.bin').readAsBytesSync();
     final reference = const MCOImageV4Codec().decodeBody(Uint8List.sublistView(template, 1)).document;
-    // Geometry from the owner's replacement template (primer_tekstivigi_stikera-3).
+    // Geometry from the owner's replacement template (primer_tekstivigi_stikera-5).
     final emojiLayer = reference.figures.whereType<MCOImageV4Text>().first;
     expect(emojiLayer.origin.x, 0);
-    expect(emojiLayer.origin.y, 1);
+    expect(emojiLayer.origin.y, 2);
     expect(emojiLayer.width, 16);
-    expect(emojiLayer.fontSize, 6);
+    expect(emojiLayer.fontSize, 3);
     for (var i = 0; i < expected.length; i++) {
       final folder = 'images/${(i + 1).toString().padLeft(3, '0')}';
       final file = archive.files.singleWhere((f) => f.name == '$folder/sticker.mcoimg.bin');

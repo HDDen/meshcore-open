@@ -1,7 +1,7 @@
 /* Focused editor for the supplied three-TEXT MCOimg v4 template. No codec changes. */
 (function (root) {
   'use strict';
-  const TEMPLATE = '140048f09d7f18e3af320ee28487fc8c807f30ab096c85285f08050bf6e1f60fa3e50d8ef0cdbdcae8fa7a6830a975576f326ee400';
+  const TEMPLATE = '140048f09d7f18e42f310ee28487fc92947f30ab096c85285f08050bf6e1f60fa3e52d99c04926d31a5d5fb74167dd5384433527e5a1f5c6a143edf56efba001';
   const encoder = new TextEncoder();
   const fromHex = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
   const bitsOf = bytes => Array.from(bytes).flatMap(x => Array.from({length: 8}, (_, k) => (x >>> k) & 1));
