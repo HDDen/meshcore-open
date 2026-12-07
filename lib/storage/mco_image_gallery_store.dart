@@ -68,6 +68,23 @@ class MCOImageGalleryStore {
     await PrefsManager.instance.setString(_key, jsonEncode(jsonList));
   }
 
+  static const _favoritesKey = 'mco_image_gallery_favorites';
+
+  Future<Set<String>> loadFavoriteIds() async {
+    final encoded = PrefsManager.instance.getString(_favoritesKey);
+    if (encoded == null) return {};
+    try {
+      return (jsonDecode(encoded) as List).whereType<String>().toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> saveFavoriteIds(Set<String> ids) async {
+    final ordered = ids.toList()..sort();
+    await PrefsManager.instance.setString(_favoritesKey, jsonEncode(ordered));
+  }
+
   Future<Set<String>> loadCollapsedGroupIds() async {
     final jsonString = PrefsManager.instance.getString(_collapsedGroupsKey);
     if (jsonString == null || jsonString.isEmpty) return {};

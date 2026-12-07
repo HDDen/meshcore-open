@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/helpers/mcoimg_types.dart';
@@ -32,7 +33,7 @@ Map<String, dynamic> _info(Object? view, {Object? maxChatSize}) => {
   'maxChatSize': ?maxChatSize,
 };
 
-Uint8List _pack(Object? view, {Object? maxChatSize, bool vector = false}) {
+Uint8List _pack(Object? view, {Object? maxChatSize, bool vector = false, int count = 1}) {
   final Uint8List binary;
   if (vector) {
     const codec = MCOImageV4Codec();
@@ -65,12 +66,16 @@ Uint8List _pack(Object? view, {Object? maxChatSize, bool vector = false}) {
     archive.addFile(ArchiveFile(path, bytes.length, bytes));
   }
   add('info.json', utf8.encode(jsonEncode(_info(view, maxChatSize: maxChatSize))));
-  add('images/1/image.mcoimg.bin', binary);
+  for (var i = 1; i <= count; i++) {
+    add('images/$i/image.mcoimg.bin', binary);
+  }
   // A large, non-square original also exercises tile constraints.
-  add('images/1/image.lottie.json', utf8.encode(jsonEncode({
+  for (var i = 1; i <= count; i++) {
+    add('images/$i/image.lottie.json', utf8.encode(jsonEncode({
     'v': '5.7.4', 'fr': 30, 'ip': 0, 'op': 1,
     'w': 640, 'h': 320, 'layers': [],
-  })));
+    })));
+  }
   return Uint8List.fromList(ZipEncoder().encode(archive));
 }
 
@@ -234,6 +239,73 @@ void main() {
       final size = tester.getSize(find.byType(MCOImageOriginalOrFallback));
       expect(size.longestSide, closeTo(30.5, 0.01));
       expect(size.width / size.height, closeTo(2, 0.01));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final view in ['LoRa', 'classicFormats']) {
+    testWidgets('favorites persist, stay inside their pack and restore order ($view)', (tester) async {
+      final store = MCOImageGalleryStore();
+      await tester.runAsync(() => store.importPack(_pack(view, count: 3)));
+      final items = await tester.runAsync(() => store.loadItems());
+      expect(items, hasLength(3), reason: 'Each pack sticker needs both BIN and original');
+      final ids = items!.map((item) => item.id).toList();
+      // Resolve real file reads before widget gestures and teardown on Windows.
+      await tester.runAsync(() async {
+        for (final item in items) {
+          await McoImagePackOriginals.instance.resolveOriginalCandidates(
+            item.originalRelativePaths,
+          );
+        }
+      });
+      final settings = AppSettingsService();
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        VisibilityDetectorController.instance.notifyNow();
+        await tester.pump();
+        settings.dispose();
+      });
+      Future<void> open() async {
+        await tester.pumpWidget(ChangeNotifierProvider.value(
+          value: settings,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: MCOImageGalleryScreen(key: UniqueKey())),
+          ),
+        ));
+        await _pumpUntil(tester,
+          () => find.byKey(ValueKey('gallery-item:${ids.last}')).evaluate().isNotEmpty,
+          'all three stickers',
+        );
+      }
+      Finder tile(String id) => find.byKey(ValueKey('gallery-item:$id'));
+      await open();
+      final l10n = AppLocalizations.of(tester.element(find.byType(MCOImageGalleryScreen)));
+      await tester.ensureVisible(tile(ids.last));
+      await tester.longPress(tile(ids.last));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text(view == 'classicFormats' ? l10n.chat_canvasGalleryShowBIN : l10n.chat_canvasGalleryShowPNG)).dy,
+          lessThan(tester.getTopLeft(find.text(l10n.listFilter_addToFavorites)).dy));
+      await tester.tap(find.text(l10n.listFilter_addToFavorites));
+      await tester.pumpAndSettle();
+      await _pumpUntil(tester, () => find.byIcon(Icons.star).evaluate().length == 1, 'favorite star');
+      expect(await store.loadFavoriteIds(), {ids.last});
+      expect(tester.getTopLeft(tile(ids.last)).dx, lessThan(tester.getTopLeft(tile(ids.first)).dx));
+      expect(tester.widget<Icon>(find.byIcon(Icons.star)).color,
+          Theme.of(tester.element(tile(ids.last))).colorScheme.primary);
+      // A fresh screen reloads persisted favorites for file-backed pack entries.
+      await open();
+      expect(find.byIcon(Icons.star), findsOneWidget);
+      await tester.tap(tile(ids.last), buttons: kSecondaryMouseButton, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.listFilter_removeFromFavorites), findsOneWidget);
+      await tester.tap(find.text(l10n.listFilter_removeFromFavorites));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.star), findsNothing);
+      expect(await store.loadFavoriteIds(), isEmpty);
+      expect(tester.getTopLeft(tile(ids.first)).dx, lessThan(tester.getTopLeft(tile(ids.last)).dx));
       expect(tester.takeException(), isNull);
     });
   }

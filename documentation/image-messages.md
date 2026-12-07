@@ -10,6 +10,15 @@ their chat scale and sharpening; Lottie replacement size; and nearest-neighbor
 scaling. These preferences save immediately. Sharpening retains the existing
 warning that it disables GIF animation.
 
+## Gallery favorites
+
+Long-press a gallery sticker or right-click it, then choose **Add to favorites**
+(after the source display action). Favorites show a star in the theme accent
+color and appear first within their own set. Their relative order follows the
+set's original order. **Remove from favorites** removes the star and restores
+the sticker's usual position. Favorites are saved locally across gallery and
+application restarts, for both LoRa and original previews; pack files are unchanged.
+
 ## Requirements and setup
 
 - Companion firmware version code **11 or later** (identified in the connector as v1.15.0) for the current channel-data layout.

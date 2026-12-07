@@ -35,6 +35,7 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
   final MCOImageGalleryStore _store = MCOImageGalleryStore();
   List<MCOImageGalleryItem> _items = [];
   final Set<String> _collapsedGroupIds = {};
+  Set<String> _favoriteIds = {};
   bool _loading = true;
 
   @override
@@ -47,12 +48,14 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
     final results = await Future.wait([
       _store.loadItems(),
       _store.loadCollapsedGroupIds(),
+      _store.loadFavoriteIds(),
     ]);
     final items = results[0] as List<MCOImageGalleryItem>;
     final collapsedGroupIds = results[1] as Set<String>;
     if (!mounted) return;
     setState(() {
       _items = items;
+      _favoriteIds = results[2] as Set<String>;
       _collapsedGroupIds
         ..clear()
         ..addAll(collapsedGroupIds);
@@ -128,6 +131,17 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
               },
             ),
             ListTile(
+              leading: Icon(_favoriteIds.contains(item.id)
+                  ? Icons.star : Icons.star_border),
+              title: Text(_favoriteIds.contains(item.id)
+                  ? context.l10n.listFilter_removeFromFavorites
+                  : context.l10n.listFilter_addToFavorites),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _toggleFavorite(item);
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.edit_outlined),
               title: Text(context.l10n.chat_canvasSendToEdit),
               onTap: () {
@@ -162,6 +176,15 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
         ),
       ),
     );
+  }
+
+  void _toggleFavorite(MCOImageGalleryItem item) {
+    setState(() {
+      if (!_favoriteIds.add(item.id)) {
+        _favoriteIds.remove(item.id);
+      }
+    });
+    unawaited(_store.saveFavoriteIds(_favoriteIds));
   }
 
   Future<void> _editItem(MCOImageGalleryItem item) async {
@@ -450,6 +473,16 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
       if (b.id == MCOImageGalleryItem.commonGroupId) return 1;
       return a.title.toLowerCase().compareTo(b.title.toLowerCase());
     });
+    for (final group in groups) {
+      // Stable partition: removing a favorite restores the original position.
+      final ordered = [
+        ...group.items.where((item) => _favoriteIds.contains(item.id)),
+        ...group.items.where((item) => !_favoriteIds.contains(item.id)),
+      ];
+      group.items
+        ..clear()
+        ..addAll(ordered);
+    }
     return groups;
   }
 
@@ -498,7 +531,9 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final item = group.items[index];
                   return _GalleryTile(
+                    key: ValueKey('gallery-item:${item.id}'),
                     item: item,
+                    isFavorite: _favoriteIds.contains(item.id),
                     onTap: () => unawaited(_selectItem(item)),
                     onLongPress: () => _showItemActions(item),
                   );
@@ -587,11 +622,14 @@ class _GalleryGroupHeader extends StatelessWidget {
 
 class _GalleryTile extends StatelessWidget {
   final MCOImageGalleryItem item;
+  final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
   const _GalleryTile({
+    super.key,
     required this.item,
+    required this.isFavorite,
     required this.onTap,
     required this.onLongPress,
   });
@@ -644,25 +682,43 @@ class _GalleryTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            children: [
-              Expanded(child: Center(child: preview)),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  _Badge('${item.byteLength} B', color: scheme.primary),
-                  _Badge('${item.width}x${item.height}', color: scheme.primary),
-                  _Badge('v${item.codecVersion}', color: scheme.primary),
-                ],
+        onSecondaryTap: onLongPress,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _buildContent(preview, scheme),
+            if (isFavorite)
+              Positioned(
+                top: 8,
+                left: 8,
+                child: IgnorePointer(
+                  child: Icon(Icons.star, color: scheme.primary, size: 22),
+                ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(Widget preview, ColorScheme scheme) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        children: [
+          Expanded(child: Center(child: preview)),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              _Badge('${item.byteLength} B', color: scheme.primary),
+              _Badge('${item.width}x${item.height}', color: scheme.primary),
+              _Badge('v${item.codecVersion}', color: scheme.primary),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
