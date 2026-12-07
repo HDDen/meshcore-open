@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/helpers/mcoimg_types.dart';
+import 'package:meshcore_open/helpers/mco_image_identity.dart';
 import 'package:meshcore_open/helpers/mcoimg_v3_codec.dart';
 import 'package:meshcore_open/helpers/mcoimg_v4_codec.dart';
 import 'package:meshcore_open/helpers/mcoimg_v4_model.dart';
@@ -77,6 +78,32 @@ Uint8List _pack(Object? view, {Object? maxChatSize, bool vector = false, int cou
     })));
   }
   return Uint8List.fromList(ZipEncoder().encode(archive));
+}
+
+class _TrackingGalleryStore extends MCOImageGalleryStore {
+  int rebuilds = 0;
+
+  @override
+  Future<void> rebuildPackOriginalsIndex() async {
+    rebuilds++;
+    await super.rebuildPackOriginalsIndex();
+  }
+}
+
+Uint8List _indexedPack(String id, String? hash) {
+  final archive = ZipDecoder().decodeBytes(_pack('LoRa'));
+  final output = Archive();
+  for (final file in archive.files) {
+    final bytes = file.name == 'info.json'
+        ? utf8.encode(jsonEncode({..._info('LoRa'), 'id': id}))
+        : file.content;
+    output.addFile(ArchiveFile(file.name, bytes.length, bytes));
+  }
+  if (hash != null) {
+    final bytes = utf8.encode(hash);
+    output.addFile(ArchiveFile('images/1/image.md5', bytes.length, bytes));
+  }
+  return Uint8List.fromList(ZipEncoder().encode(output));
 }
 
 Future<void> _pumpUntil(
@@ -167,6 +194,67 @@ void main() {
     messenger.setMockMessageHandler('flutter/assets', null);
     PrefsManager.reset();
     await root.delete(recursive: true);
+  });
+
+  test('new pack updates index without rescanning existing packs and preserves every file', () async {
+    final store = _TrackingGalleryStore();
+    await PrefsManager.instance.setString(MCOImageGalleryStore.packOriginalsIndexKey, '{}');
+    final first = _indexedPack('first', '11111111111111111111111111111111');
+    final second = _indexedPack('second', '22222222222222222222222222222222');
+    final a = await store.importPack(first);
+    final before = PrefsManager.instance.getString(MCOImageGalleryStore.packOriginalsIndexKey)!;
+    final b = await store.importPack(second);
+    expect(store.rebuilds, 0);
+    final index = jsonDecode(PrefsManager.instance.getString(MCOImageGalleryStore.packOriginalsIndexKey)!) as Map;
+    expect(index.length, 2);
+    expect(index['11111111111111111111111111111111'],
+        (jsonDecode(before) as Map)['11111111111111111111111111111111']);
+    expect(index['22222222222222222222222222222222'],
+        ['${b.folderName}/images/1/image.lottie.json']);
+    final directory = await store.packsDirectoryPath();
+    for (final entry in [(a, first), (b, second)]) {
+      for (final file in ZipDecoder().decodeBytes(entry.$2).files) {
+        final installed = File([directory, entry.$1.folderName, ...file.name.split('/')].join(Platform.pathSeparator));
+        expect(await installed.readAsBytes(), orderedEquals(file.content), reason: file.name);
+      }
+    }
+  });
+
+  test('replacing a pack removes stale hashes; duplicate hashes retain full rebuild policy', () async {
+    final store = _TrackingGalleryStore();
+    await PrefsManager.instance.setString(MCOImageGalleryStore.packOriginalsIndexKey, '{}');
+    await store.importPack(_indexedPack('first', '11111111111111111111111111111111'));
+    await store.importPack(_indexedPack('first', '22222222222222222222222222222222'));
+    expect(store.rebuilds, 1);
+    final index = jsonDecode(PrefsManager.instance.getString(MCOImageGalleryStore.packOriginalsIndexKey)!) as Map;
+    expect(index.keys, ['22222222222222222222222222222222']);
+    await store.importPack(_indexedPack('second', '22222222222222222222222222222222'));
+    expect(store.rebuilds, 2);
+  });
+
+  for (final hash in [null, 'invalid-md5']) {
+    test('new pack calculates missing or invalid MD5 ($hash) without rescanning', () async {
+      final store = _TrackingGalleryStore();
+      await PrefsManager.instance.setString(MCOImageGalleryStore.packOriginalsIndexKey, '{}');
+      final bytes = _indexedPack('fallback', hash);
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final bin = archive.files.singleWhere((file) => file.name.endsWith('.mcoimg.bin')).content;
+      await store.importPack(bytes);
+      final index = jsonDecode(PrefsManager.instance.getString(MCOImageGalleryStore.packOriginalsIndexKey)!) as Map;
+      expect(index.keys, [MCOImageIdentity.hashFromBinaryPayload(bin)]);
+      expect(store.rebuilds, 0);
+    });
+  }
+
+  test('missing or malformed index is rebuilt including existing packs', () async {
+    final store = _TrackingGalleryStore();
+    await store.importPack(_indexedPack('first', '11111111111111111111111111111111'));
+    await PrefsManager.instance.setString(MCOImageGalleryStore.packOriginalsIndexKey, 'broken');
+    final before = store.rebuilds;
+    await store.importPack(_indexedPack('second', '22222222222222222222222222222222'));
+    expect(store.rebuilds, before + 1);
+    final index = jsonDecode(PrefsManager.instance.getString(MCOImageGalleryStore.packOriginalsIndexKey)!) as Map;
+    expect(index.length, 2);
   });
 
   for (final view in [null, 'LoRa', 'classicFormats']) {

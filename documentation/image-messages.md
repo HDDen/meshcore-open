@@ -19,6 +19,30 @@ set's original order. **Remove from favorites** removes the star and restores
 the sticker's usual position. Favorites are saved locally across gallery and
 application restarts, for both LoRa and original previews; pack files are unchanged.
 
+## Pack import I/O
+
+Import writes at most four stickers concurrently, awaits all writes before
+publishing the index, and closes each file without forcing a separate disk flush.
+BIN, originals and supplied MD5 bytes are preserved. Valid supplied MD5 values
+are used directly; missing or invalid values fall back to canonical BIN identity.
+For new packs with distinct hashes, the originals index is extended from the
+already opened archive. Replacements, duplicate hashes and missing or malformed
+indexes retain the full disk rebuild to preserve original selection behavior.
+Gallery reload still reads BIN metadata for all installed packs.
+
+For an owner-run measurement from the repository root:
+
+```powershell
+$env:MCOIMG_BENCH_PACK = 'C:\path\example.mcoimg.pack'
+flutter test tool/benchmark_mcoimg_pack_import_test.dart --reporter expanded
+```
+
+The diagnostic uses a temporary gallery and reports import and subsequent gallery
+reload separately over three rounds. It does not open or modify the real gallery.
+For a before/after comparison run the same diagnostic with the same pack and
+machine on both revisions; retain each round because filesystem caches affect
+results. No measured speedup is claimed without those results.
+
 ## Requirements and setup
 
 - Companion firmware version code **11 or later** (identified in the connector as v1.15.0) for the current channel-data layout.

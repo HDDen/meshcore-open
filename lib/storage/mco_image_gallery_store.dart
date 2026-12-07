@@ -189,39 +189,107 @@ class MCOImageGalleryStore {
 
     final packsDir = await _packsDirectory();
     final packDir = Directory(_joinPath(packsDir.path, folderName));
-    if (await packDir.exists()) {
+    final replacing = await packDir.exists();
+    if (replacing) {
       await packDir.delete(recursive: true);
     }
     await packDir.create(recursive: true);
 
     await File(
       _joinPath(packDir.path, 'info.json'),
-    ).writeAsBytes(_archiveFileBytes(infoFile), flush: true);
+    ).writeAsBytes(_archiveFileBytes(infoFile));
 
-    for (final pair in imagePairs) {
-      final imageDir = Directory(
-        _joinPath(_joinPath(packDir.path, 'images'), pair.directoryName),
-      );
-      await imageDir.create(recursive: true);
-      for (final original in pair.originals) {
+    // Bound open files and in-flight decompression. Await every worker even
+    // on failure so callers never delete a directory while writes are pending.
+    var nextPair = 0;
+    Future<void> writePairs() async {
+      while (nextPair < imagePairs.length) {
+        final pair = imagePairs[nextPair++];
+        final imageDir = Directory(
+          _joinPath(_joinPath(packDir.path, 'images'), pair.directoryName),
+        );
+        await imageDir.create(recursive: true);
+        for (final original in pair.originals) {
+          await File(
+            _joinPath(imageDir.path, original.fileName),
+          ).writeAsBytes(_archiveFileBytes(original.file));
+        }
         await File(
-          _joinPath(imageDir.path, original.fileName),
-        ).writeAsBytes(_archiveFileBytes(original.file), flush: true);
-      }
-      await File(
-        _joinPath(imageDir.path, pair.binFileName),
-      ).writeAsBytes(_archiveFileBytes(pair.binFile), flush: true);
-      final md5File = pair.md5File;
-      final md5FileName = pair.md5FileName;
-      if (md5File != null && md5FileName != null) {
-        await File(
-          _joinPath(imageDir.path, md5FileName),
-        ).writeAsBytes(_archiveFileBytes(md5File), flush: true);
+          _joinPath(imageDir.path, pair.binFileName),
+        ).writeAsBytes(_archiveFileBytes(pair.binFile));
+        final md5File = pair.md5File;
+        final md5FileName = pair.md5FileName;
+        if (md5File != null && md5FileName != null) {
+          await File(
+            _joinPath(imageDir.path, md5FileName),
+          ).writeAsBytes(_archiveFileBytes(md5File));
+        }
       }
     }
+    await Future.wait([
+      for (var i = 0; i < 4 && i < imagePairs.length; i++) writePairs(),
+    ]);
 
-    await rebuildPackOriginalsIndex();
+    await _updateImportedPackIndex(folderName, imagePairs, replacing: replacing);
     return metadata;
+  }
+
+  Future<void> _updateImportedPackIndex(
+    String folderName,
+    List<_PackImagePair> pairs, {
+    required bool replacing,
+  }) async {
+    // Replacing a pack can expose another pack previously shadowed by the same
+    // hash. Preserve the existing full-rebuild behavior for that case.
+    if (replacing || _packOriginalsIndexNeedsRebuild()) {
+      await rebuildPackOriginalsIndex();
+      return;
+    }
+    final index = decodeMcoImageOriginalsIndex(jsonDecode(
+      PrefsManager.instance.getString(packOriginalsIndexKey)!,
+    ));
+    final added = <String, List<String>>{};
+    for (final pair in pairs) {
+      String? hash;
+      final md5 = pair.md5File;
+      if (md5 != null) {
+        try {
+          final value = utf8.decode(_archiveFileBytes(md5)).trim().toLowerCase();
+          if (MCOImageIdentity.isValidHash(value)) hash = value;
+        } catch (_) {
+          // Match disk-index recovery for unreadable MD5 files.
+        }
+      }
+      if (hash == null) {
+        try {
+          hash = MCOImageIdentity.hashFromBinaryPayload(
+            _archiveFileBytes(pair.binFile),
+          );
+        } catch (_) {
+          continue;
+        }
+      }
+      if (index.containsKey(hash) || added.containsKey(hash)) {
+        // Directory traversal determines the winner for duplicate hashes in
+        // the legacy index; do not silently change its selection policy.
+        await rebuildPackOriginalsIndex();
+        return;
+      }
+      added[hash] = [
+        for (final original in pair.originals)
+          '$folderName/images/${pair.directoryName}/${original.fileName}',
+      ];
+    }
+    index.addAll(added);
+    await _savePackOriginalsIndex(index);
+  }
+
+  Future<void> _savePackOriginalsIndex(Map<String, List<String>> index) async {
+    await PrefsManager.instance.setString(
+      packOriginalsIndexKey,
+      jsonEncode(index),
+    );
+    McoImagePackOriginals.instance.replaceIndex(index);
   }
 
   /// Absolute path of the installed packs directory.
@@ -295,11 +363,7 @@ class MCOImageGalleryStore {
       }
     }
 
-    await PrefsManager.instance.setString(
-      packOriginalsIndexKey,
-      jsonEncode(index),
-    );
-    McoImagePackOriginals.instance.replaceIndex(index);
+    await _savePackOriginalsIndex(index);
   }
 
   Future<List<String>> _loadBundledPackAssetPaths() async {
