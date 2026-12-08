@@ -29,6 +29,21 @@ for(const bytes of [new Uint8Array(await context.PackCore.zip(files).arrayBuffer
   assert.equal(pack.extras[0].name,'notes.txt');assert.equal(pack.stickers[0].originals[0].name,'оригинал.png');assert.equal(pack.stickers[0].extras[0].name,'extra.txt');
   assert.deepEqual(pack.stickers[0].bin.data,bin);assert.deepEqual(bytes,before);
 }
+// Packs above the former 100-sticker cap retain every sticker and its files.
+const largeFiles=[{name:'info.json',data:encode(JSON.stringify(info))},
+  ...Array.from({length:150},(_,i)=>[
+    {name:`images/${i+1}/sticker.mcoimg.bin`,data:bin},
+    {name:`images/${i+1}/original.png`,data:png}]).flat()];
+const largePack=await context.PackReader.readPack(
+  new Uint8Array(await context.PackCore.zip(largeFiles).arrayBuffer()));
+assert.equal(largePack.stickers.length,150);
+assert.equal(largePack.stickers[149].folder,'150');
+for(const sticker of largePack.stickers){
+  assert.deepEqual(sticker.bin.data,bin);
+  assert.deepEqual(sticker.originals[0].data,png);
+}
+await assert.rejects(context.PackReader.readPack(zip([
+  {name:'info.json',data:encode(JSON.stringify(info))}],0)),/хотя бы один стикер/);
 for(const name of ['../outside','/absolute','images/../outside','C:/drive'])await assert.rejects(context.PackReader.readZip(zip([{name,data:png}],0)),/путь/);
 await assert.rejects(context.PackReader.readZip(zip([{name:'same',data:png},{name:'SAME',data:png}],0)),/Повторяющийся/);
 const corrupt=zip(files,0);corrupt[30+new DataView(corrupt.buffer).getUint16(26,true)]^=1;await assert.rejects(context.PackReader.readZip(corrupt),/CRC/);

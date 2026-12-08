@@ -245,7 +245,6 @@
     }
   }
   function addSticker(first = false, initial = null) {
-    if (stickers.length >= 100) { status('В одном паке можно собрать до 100 стикеров.', true); return; }
     const seed = stickers[0]; const el = $('#sticker-template').content.firstElementChild.cloneNode(true);
     const s = {id:++sequence, el, symbol:el.querySelector('.symbol'), caption:el.querySelector('.caption'), files:[], selected:0, previewToken:0, autoCaption:seed ? seed.autoCaption : true, mode:'lora', source:'text', imported:null};
     s.el.querySelector('.source-select').addEventListener('change', event => { s.source = event.target.value; clearTimeout(s.paintTimer); updateSource(s); paint(s); sync(); });

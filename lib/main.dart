@@ -248,6 +248,8 @@ Future<void> _startApplication() async {
   final translationService = TranslationService(appSettingsService);
   final uiViewStateService = UiViewStateService();
   final settingsSectionsService = SettingsSectionsService();
+  settingsSectionsService.mcoY7((language) =>
+    lookupAppLocalizations(Locale(language)).quickActions_extraHops);
   final timeoutPredictionService = TimeoutPredictionService(storage);
   final wardriveService = WardriveService(
     connector,

@@ -157,6 +157,8 @@ class SettingsSectionsService extends ChangeNotifier {
   ({String a, IconData b, bool c, bool d, Future<void> Function() e,
     Future<void> Function(BuildContext) f})? mcoY0(BuildContext a) => null;
 
+  void mcoY7(String Function(String) a) {}
+
   int? get mcoY5 => null;
 
   bool get mcoZ0 => false;

@@ -97,7 +97,7 @@
     const identity = bytes[0] === 0x14 ? root.PackBinPreview.canonicalPayload(bytes) : bytes;
     return root.MCOImgBrowser.packIdentityHash(identity);
   }
-  // More candidates than the gallery's 100-card limit: faces and animals.
+  // Default emoji candidates: faces and animals.
   const emojiCandidates = Object.freeze([
     ...Array.from({length:80}, (_,i) => String.fromCodePoint(0x1f600+i)),
     ...Array.from({length:63}, (_,i) => String.fromCodePoint(0x1f400+i)),

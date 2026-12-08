@@ -74,7 +74,7 @@
       if(!groups.has(parts[1]))groups.set(parts[1],[]);
       groups.get(parts[1]).push({name:parts.slice(2).join('/'),data:file.data});
     }
-    if(!groups.size||groups.size>100)fail('Пак должен содержать от 1 до 100 стикеров');
+    if(!groups.size)fail('Пак должен содержать хотя бы один стикер');
     const stickers=[];
     for(const [folder,entries] of [...groups].sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true}))) {
       const bins=entries.filter(f=>/\.mcoimg\.bin$/i.test(f.name)),originals=entries.filter(f=>/\.(png|webp|gif|jpe?g|lottie(?:\.json)?)$/i.test(f.name));

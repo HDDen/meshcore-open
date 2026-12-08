@@ -267,6 +267,11 @@
     freshRandom.checked=true;freshRandom.dispatchEvent(new fw.Event('change',{bubbles:true}));
     fresh.querySelector('#add-sticker').click();
     check(Array.from(fresh.querySelectorAll('.symbol')).at(-1).value!=='','Случайный режим после списка перестал назначать эмодзи');
+    const targetCount=105;
+    for(let i=fresh.querySelectorAll('.sticker').length;i<targetCount;i++) {
+      fresh.querySelector('#add-sticker').click();
+    }
+    check(fresh.querySelectorAll('.sticker').length===targetCount,'Добавление стикеров остановилось на прежнем лимите');
     output.textContent='Успех: BIN, ZIP/MD5, drag-and-drop, открытие пака, редактирование, экспорт, три режима подстановки эмодзи и запрос списка из стикерпака.'+compressedNote;output.style.color='green';
   } catch(error) { output.textContent='Ошибка: '+error.message; output.style.color='red'; }
 }());

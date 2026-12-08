@@ -389,7 +389,7 @@ class _McoD0 {
         d: q4.index, e: q4.psk, f: p0._outgoingChannelRegion(q4.index), g: true,
         h: p0.supportsRawPacketSend, i: q0[0] == cmdSendRawPacket,
         j: ChannelEchoRecovery.encryptedPayloadFor, k: ChannelRawPacket.regionTransportCode);
-      if (q7 == null) { return null; }
+      if (q7 == null) { throw StateError('S30a'); }
       return (a: q7.a, b: () {
         if (!current()) { throw StateError('S30a'); }
         q7.b();
