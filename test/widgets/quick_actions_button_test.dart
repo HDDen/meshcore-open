@@ -153,7 +153,7 @@ class _ProxySections extends SettingsSectionsService {
   int licenseOpens = 0;
 
   @override
-  List<Widget> modSettingsSections(BuildContext context) => const [];
+  List<Widget> modSettingsSections(BuildContext context, {List<String> a = const []}) => const [];
 
   @override
   void openLicenseManagement(BuildContext context) {

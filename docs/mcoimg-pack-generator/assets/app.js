@@ -3,7 +3,6 @@
   const $ = s => document.querySelector(s), form = $('#metadata'), host = $('#stickers');
   const stickers = []; let sequence = 0, pending = 0, busy = false;
   let extraMetadata = {}, packExtras = [];
-  let emojiListCursor = 0;
   const metadataKeys = ['name','id','ver','author','authorUrl','packUrl','maxImageSize','maxChatSize','preferredGalleryView'];
   const LIMIT = 200 * 1024 * 1024;
   const formats = /\.(png|webp|gif|jpe?g|json|lottie)$/i;
@@ -228,7 +227,7 @@
     return value.trim() ? value.split('|').map(item => item.trim()) : [];
   }
   function nextStickerSymbol(first) {
-    if (emojiPolicy() === 'list') return listedEmojis()[emojiListCursor++] ?? '';
+    if (emojiPolicy() === 'list') return listedEmojis()[stickers.length] ?? '';
     if (first) return '😀';
     const choose = emojiPolicy() === 'ordered' ? PackCore.nextEmoji : PackCore.randomEmoji;
     return choose(stickers.map(item => item.symbol.value));
@@ -240,7 +239,6 @@
     // Only the untouched example follows the list; imported/edited text stays.
     if (useList && values.length && seed?.initialExample && seed.autoSymbol) {
       seed.symbol.value = values[0]; seed.preservedTemplateBin = null;
-      emojiListCursor = Math.max(emojiListCursor, 1);
       paint(seed); sync();
     }
   }
@@ -355,7 +353,7 @@
       }
       // Validate and prepare every file before replacing the current editable pack.
       for (const s of stickers) { clearTimeout(s.paintTimer); disposePreview(s); }
-      stickers.length = 0; emojiListCursor = 0; host.replaceChildren();
+      stickers.length = 0; host.replaceChildren();
       extraMetadata = Object.fromEntries(Object.entries(pack.info).filter(([key]) => !metadataKeys.includes(key)));
       packExtras = pack.extras;
       for (const key of metadataKeys) field(key).value = pack.info[key] ?? '';

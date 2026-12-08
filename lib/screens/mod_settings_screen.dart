@@ -266,6 +266,7 @@ class ModSettingsScreen extends StatelessWidget {
                 ),
                 ...context.watch<SettingsSectionsService>().modSettingsSections(
                   context,
+                  a: [context.l10n.common_send, context.l10n.scanner_stop],
                 ),
               ],
             );

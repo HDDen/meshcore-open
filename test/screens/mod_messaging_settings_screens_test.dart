@@ -26,7 +26,7 @@ class _NoDirectory extends PathProviderPlatform {
 }
 class _Sections extends ChangeNotifier implements SettingsSectionsService {
   @override
-  List<Widget> modSettingsSections(BuildContext context) => const [];
+  List<Widget> modSettingsSections(BuildContext context, {List<String> a = const []}) => const [];
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

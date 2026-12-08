@@ -117,9 +117,28 @@
       const transfer=new w.DataTransfer();transfer.items.add(new w.File([blob],name));
       const input=d.querySelector('#pack-file');input.files=transfer.files;input.dispatchEvent(new w.Event('change',{bubbles:true}));
     }
+    const importListPolicy=d.querySelector('input[name="new-emoji-policy"][value="list"]');
+    const importListInput=d.querySelector('#new-emoji-list');
+    importListPolicy.checked=true;importListPolicy.dispatchEvent(new w.Event('change',{bubbles:true}));
+    importListInput.value='Позиция 1|Позиция 2|Позиция 3|Позиция 4|Позиция 5';
+    importListInput.dispatchEvent(new w.Event('input',{bubbles:true}));
     openArchive(archive);
     await until(()=>status().startsWith('Пак открыт:')&&!d.querySelector('#open-pack').disabled,'Пак не открылся');
     let cards=d.querySelectorAll('.sticker');check(cards.length===4,'Не восстановлены все стикеры');
+    const importedSymbols=Array.from(cards,card=>card.querySelector('.symbol').value);
+    d.querySelector('#add-sticker').click();
+    let appended=Array.from(d.querySelectorAll('.sticker')).at(-1);
+    check(appended.querySelector('.symbol').value==='Позиция 5','После импорта четырёх стикеров нужен пятый элемент списка');
+    appended.querySelector('.remove-sticker').click();
+    importListInput.value='Позиция 1|Позиция 2|Позиция 3|Позиция 4';
+    importListInput.dispatchEvent(new w.Event('input',{bubbles:true}));
+    check(Array.from(d.querySelectorAll('.symbol'),input=>input.value).every((v,i)=>v===importedSymbols[i]),'Список изменил импортированные тексты');
+    d.querySelector('#add-sticker').click();
+    appended=Array.from(d.querySelectorAll('.sticker')).at(-1);
+    check(appended.querySelector('.symbol').value==='','После импорта пака длиннее списка новое поле должно быть пустым');
+    appended.querySelector('.remove-sticker').click();
+    const importRandomPolicy=d.querySelector('input[name="new-emoji-policy"][value="random"]');
+    importRandomPolicy.checked=true;importRandomPolicy.dispatchEvent(new w.Event('change',{bubbles:true}));
     for (const card of cards) {
       check(card.querySelector('[data-view="original"]').getAttribute('aria-pressed')==='true' && card.querySelector('canvas').hidden && !card.querySelector('.original-preview').hidden,'Импортированный стикер должен показывать оригинал по умолчанию');
     }
@@ -200,9 +219,10 @@
     const beforeList=Array.from(d.querySelectorAll('.symbol'),input=>input.value);
     listPolicy.checked=true;listPolicy.dispatchEvent(new w.Event('change',{bubbles:true}));
     check(!listSettings.hidden,'Режим списка не показал поле ввода');
-    listInput.value=' Первый | Второй ';listInput.dispatchEvent(new w.Event('input',{bubbles:true}));
+    const positionalList=Array.from({length:beforeList.length+2},(_,i)=>`Список ${i+1}`);
+    listInput.value=positionalList.join('|');listInput.dispatchEvent(new w.Event('input',{bubbles:true}));
     check(Array.from(d.querySelectorAll('.symbol'),input=>input.value).every((value,i)=>value===beforeList[i]),'Список изменил импортированные или существующие карточки');
-    for(const expected of ['Первый','Второй','']) {
+    for(const expected of [...positionalList.slice(beforeList.length),'']) {
       d.querySelector('#add-sticker').click();
       check(Array.from(d.querySelectorAll('.symbol')).at(-1).value===expected,'Список после импорта нарушил порядок или подставил случайный эмодзи');
     }
@@ -223,8 +243,10 @@
     check(Array.from(fresh.querySelectorAll('.symbol')).at(-1).value==='Текст','Вторая карточка не получила второй элемент');
     Array.from(fresh.querySelectorAll('.sticker')).at(-1).querySelector('.remove-sticker').click();
     fresh.querySelector('#add-sticker').click();
+    check(Array.from(fresh.querySelectorAll('.symbol')).at(-1).value==='Текст','После удаления второй карточки новая вторая карточка должна получить второй элемент');
+    fresh.querySelector('#add-sticker').click();
     const thirdSymbol=Array.from(fresh.querySelectorAll('.symbol')).at(-1);
-    check(thirdSymbol.value==='👩‍🚀','Удаление карточки повторно использовало элемент списка или дубликат был пропущен');
+    check(thirdSymbol.value==='👩‍🚀','Третья карточка должна получить третий элемент списка без пропуска дубликатов');
     check(!thirdSymbol.checkValidity(),'Дубликат из списка обошёл проверку уникальности');
     for(let i=0;i<2;i++) {
       fresh.querySelector('#add-sticker').click();

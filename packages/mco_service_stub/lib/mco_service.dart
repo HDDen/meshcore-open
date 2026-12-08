@@ -230,7 +230,7 @@ class SettingsSectionsService extends ChangeNotifier {
   List<LocalizationsDelegate<dynamic>> get localizationsDelegates =>
       const <LocalizationsDelegate<dynamic>>[];
 
-  List<Widget> modSettingsSections(BuildContext context) => const [];
+  List<Widget> modSettingsSections(BuildContext context, {List<String> a = const []}) => const [];
 
   List<Widget> contactActionTiles(
     BuildContext sheetContext, {
