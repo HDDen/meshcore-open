@@ -40,8 +40,19 @@ void main() {
     }
   });
 
+  test('optional reading survives storage without changing polling intervals', () {
+    final header = QuickActionsHeaderSettings.fromJson({
+      'display': 'extraHops', 'intervals_ms': {'noise': 2000},
+    });
+    expect(header.display, QuickActionsHeaderDisplay.extraHops);
+    expect(header.display.hasPolling, isFalse);
+    expect(header.toJson()['display'], 'extraHops');
+    expect(header.copyWith(display: const QuickActionsHeaderSettings.defaults().display)
+        .intervalMsFor(QuickActionsHeaderDisplay.noise), 2000);
+  });
+
   test('unknown/unavailable displays and malformed periods are safe defaults', () {
-    for (final display in [null, 'unknown', 'extraHops', 1]) {
+    for (final display in [null, 'unknown', 1]) {
       expect(QuickActionsHeaderSettings.fromJson({'display': display}).display,
           QuickActionsHeaderDisplay.noise);
     }

@@ -150,10 +150,38 @@ class SettingsSectionsService extends ChangeNotifier {
     ({bool a, Uint8List? b}) Function(Uint8List, List<Uint8List>)? s,
     int Function()? t,
     Widget Function(List<int>, int)? u,
+    List<({List<int> a, String b, int c})> Function()? v,
+    List<({List<int> a, String b, int c})> Function()? w,
   }) {}
 
   ({String a, IconData b, bool c, bool d, Future<void> Function() e,
     Future<void> Function(BuildContext) f})? mcoY0(BuildContext a) => null;
+
+  int? get mcoY5 => null;
+
+  bool get mcoZ0 => false;
+  Future<bool> mcoZ1() async => false;
+  ({Uint8List a, void Function() b})? mcoZ7(Uint8List a, int b, bool c) => null;
+  void mcoZ5() {}
+  ({int a, int b, int c})? mcoZ6(int a, bool b) => null;
+  ({Uint8List a, void Function() b})? mcoZ2(Uint8List a, {
+    required int b, required String c, required int d, required Uint8List e,
+    required String f, required bool g, required bool h, required bool i,
+    required Uint8List Function(Uint8List, Uint8List) j,
+    required int Function(String, int, Uint8List) k,
+  }) => null;
+  ({Uint8List a, Uint8List b, void Function() c, void Function() d})? mcoZ3({
+    required String a, required Uint8List b, required Uint8List c,
+    required Uint8List d, required int e, required int f, required Uint8List g,
+    required String h, required int i, required bool Function() j,
+    required Uint8List Function(Uint8List, Uint8List) k,
+    required int Function(String, int, Uint8List) l, required int? Function(int) m,
+  }) => null;
+  ({Uint8List a, int b, int? c})? mcoZ4(String a, Uint8List b,
+      Uint8List? Function(Uint8List, Uint8List) c) => null;
+
+  ({String a, IconData b, bool c, bool d, Future<void> Function() e,
+    Future<void> Function(BuildContext) f})? mcoY2(BuildContext a) => null;
 
   String mcoQ1(int a) => '';
 

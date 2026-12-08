@@ -9,8 +9,11 @@ The three header switches control where the panel button appears.
 
 In **Widget settings → Header button**, choose **Icon** or **Noise level**.
 **Noise level** is selected by default and shows the current noise floor in dBm instead of the widgets icon;
-pressing it still opens the quick-actions panel. **Extra hops** is reserved and
-cannot yet be selected.
+pressing it still opens the quick-actions panel. An optional **Extra hops**
+reading is shown only when its module grants access. It displays `+Nh`, with
+`+0h` while adding hops is switched off. It updates when the configuration
+changes and does not poll the radio. Losing access hides this option and
+returns the saved header mode to its default, preserving refresh intervals.
 
 Selecting a live display reveals **Refresh interval** below the selector.
 The slider has seven steps: 0.5, 1, 2, 3, 5, 7 and 10 seconds. Ten seconds is the

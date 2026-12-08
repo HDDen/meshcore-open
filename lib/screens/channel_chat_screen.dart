@@ -3682,6 +3682,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
 
     final ImageChunkSet chunkSet;
     try {
+      final q0 = connector.mcoY3(widget.channel.index);
       chunkSet = buildImageChunks(
         payload: result.payload,
         metadata: ImageStreamMetadata(
@@ -3691,7 +3692,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         ),
         senderPrefix: senderPrefix,
         imgId: _imageIds.next(),
-        parity: result.includeParity,
+        parity: result.includeParity && q0 == kImageChunkBlobBytes,
+        maxBlobBytes: q0,
       );
     } on ArgumentError {
       messenger.showSnackBar(

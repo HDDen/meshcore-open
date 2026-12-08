@@ -1,7 +1,12 @@
 part of '../connector/meshcore_connector.dart';
 
+typedef _McoD2 = ({Uint8List a, void Function() b});
+
 class _McoD0 {
   final _a = DirectEchoKeyStore();
+  final _e = DirectEchoKeyStore();
+  TxPowerSession? _f;
+  void Function()? _i;
   TxPowerSession? _b;
   Object? _c;
   final _d = Set<Uint8List>.identity();
@@ -13,12 +18,15 @@ class _McoD0 {
 
   void c() {
     _a.clear();
+    n();
+    _i = null;
     _b = null;
     _d.clear();
   }
 
   void b(MeshCoreConnector p0, SettingsSectionsService? p1) {
     final p2 = _c;
+    _i = p1?.mcoZ5;
     final p3 = p1?.mcoQ1;
     final p4 = p1?.mcoQ2;
     p1?.mcoQ0(
@@ -352,5 +360,131 @@ class _McoD0 {
       }
     }
     return null;
+  }
+
+  void n() {
+    _e.clear();
+    _f = null;
+    _i?.call();
+  }
+
+  FutureOr<_McoD2?> j(MeshCoreConnector p0,
+      SettingsSectionsService? p1, Uint8List q0, Uint8List q1, Channel? q2, bool q3) {
+    // Unrelated frames retain synchronous ACK/work registration.
+    if (p1 == null || q3 || _d.contains(q0) || q1.isEmpty ||
+        !const {cmdSendChannelTxtMsg, cmdSendChannelData, cmdSendRawPacket}.contains(q1[0])) { return null; }
+    if (q2 == null && q0.length >= 3) {
+      if (q0[0] == cmdSendChannelTxtMsg) { q2 = p0._findChannelByIndex(q0[2]); }
+      if (q0[0] == cmdSendChannelData) { q2 = p0._findChannelByIndex(q0[1]); }
+    }
+    if (q2 == null || !p1.mcoZ0) { return null; }
+    final q4 = q2;
+    final q5 = p0.txPowerSession;
+    final q6 = p0.selfPublicKeyHex;
+    bool current() => !p0._disposed && p0.isConnected && p0.txPowerSession == q5 &&
+      p0.selfPublicKeyHex == q6 && identical(p0._settingsSectionsService, p1);
+    _McoD2? prepare() {
+      if (!current()) { throw StateError('S30a'); }
+      final q7 = p1.mcoZ2(q1, b: p0.pathHashByteWidth, c: p0._selfName ?? 'Me',
+        d: q4.index, e: q4.psk, f: p0._outgoingChannelRegion(q4.index), g: true,
+        h: p0.supportsRawPacketSend, i: q0[0] == cmdSendRawPacket,
+        j: ChannelEchoRecovery.encryptedPayloadFor, k: ChannelRawPacket.regionTransportCode);
+      if (q7 == null) { return null; }
+      return (a: q7.a, b: () {
+        if (!current()) { throw StateError('S30a'); }
+        q7.b();
+      });
+    }
+    if (q1[0] != cmdSendRawPacket && p0.channelUsesRadioDefaultScope(q4.index) &&
+        !p0._hasLoadedDefaultRegionScope) {
+      return () async {
+        await p0._refreshDefaultRegionScope();
+        if (!p0._hasLoadedDefaultRegionScope) { throw StateError('S30c'); }
+        return prepare();
+      }();
+    }
+    return prepare();
+  }
+
+  Future<({DateTime? a})?> l(MeshCoreConnector p0, SettingsSectionsService? p1,
+      Contact q0, String q1, int q2, int q3, bool q4,
+      bool Function()? q5, void Function()? q6) async {
+    if (!q4 || p1 == null || !p1.mcoZ0 || (q0.type != advTypeChat && q0.type != advTypeRoom)) { return null; }
+    if (!p0.supportsRawPacketSend) { throw StateError('S30d'); }
+    final q7 = p0.txPowerSession;
+    final q8 = p0.selfPublicKeyHex;
+    bool admission() => !p0._disposed && p0.isConnected && q7 != null &&
+      p0.txPowerSession == q7 && p0.selfPublicKeyHex == q8 &&
+      identical(p0._settingsSectionsService, p1) && p1.mcoZ0;
+    bool current() => admission() && q5?.call() != false;
+    if (q7 == null || !current()) { return (a: null); }
+    if (!await p1.mcoZ1() || !current()) { throw StateError('S30a'); }
+    if (!_e.hasKey || _f != q7) {
+      Uint8List? q9;
+      try {
+        q9 = await p0._exportNodePrivateKey(q7, q0: current);
+        if (q9 == null || !current() || !await MeshCoreExpandedIdentity.mcoD4(q9, q7.nodeKey) || !current()) {
+          throw StateError('S30b');
+        }
+        _e.setPrivateKey(q9);
+        _f = q7;
+        _i = p1.mcoZ5;
+      } finally { q9?.fillRange(0, q9.length, 0); }
+    }
+    var q9 = p0.getContactRegion(q0.publicKeyHex);
+    if (ContactRegionStore.isUnscoped(q9)) {
+      q9 = '';
+    } else if (q9.isEmpty) {
+      if (!p0._hasLoadedDefaultRegionScope) { await p0._refreshDefaultRegionScope(); }
+      if (!p0._hasLoadedDefaultRegionScope) { throw StateError('S30c'); }
+      q9 = p0._defaultRegionScope ?? '';
+    }
+    if (!current()) { return (a: null); }
+    final q10 = _e.secretFor(q0);
+    final q11 = p0._selfPublicKey;
+    if (q10 == null || q11 == null) { throw StateError('S30b'); }
+    final q12 = p1.mcoZ3(a: q8, b: q11, c: q0.publicKey, d: q10,
+      e: q3, f: q2, g: Uint8List.fromList(utf8.encode(q1)), h: q9,
+      i: p0.pathHashByteWidth, j: admission, k: ChannelEchoRecovery.encryptedPayloadFor,
+      l: ChannelRawPacket.regionTransportCode, m: p0._estimateTextPacketAirtime);
+    if (q12 == null) { throw StateError('S30a'); }
+    final q13 = DateTime.now();
+    try {
+      await p0._dispatchFrame(q12.a, waitForGenericAck: true, beforeSend: () {
+        if (!current()) { throw StateError('S30a'); }
+        q12.c();
+        q6?.call();
+        p0._handleMessageSent(q12.b);
+      });
+      return (a: q13);
+    } catch (error) {
+      if (error is! TimeoutException) { q12.d(); }
+      rethrow;
+    }
+  }
+
+  void m(MeshCoreConnector p0, SettingsSectionsService? p1, Uint8List q0) {
+    if (!_e.hasKey || _f != p0.txPowerSession || p1 == null || !p1.mcoZ0) { return; }
+    final q1 = p1.mcoZ4(p0.selfPublicKeyHex, q0, (q2, q3) {
+      for (final q4 in p0.allContactsUnfiltered) {
+        if (listEquals(q4.publicKey, q2)) {
+          final q5 = _e.secretFor(q4);
+          return q5 == null ? null : p0._decryptPayload(q5, q3);
+        }
+      }
+      return null;
+    });
+    if (q1 == null) { return; }
+    p0._lastHeardAck = (ackHash: q1.b, attemptByte: q1.c, atFrame: p0._companionFrameSequence);
+    p0._handleSendConfirmed(q1.a);
+  }
+
+  ({int a, int b, int c})? o(MeshCoreConnector p0, SettingsSectionsService? p1, int q0) {
+    if (p1?.mcoZ0 != true) { return null; }
+    final q1 = p0._findChannelByIndex(q0);
+    if (q1 == null || p0._effectiveChannelRoute(q1) != null) { return null; }
+    final q2 = p0._outgoingChannelRegion(q0).isNotEmpty ||
+      (!p0._hasLoadedDefaultRegionScope && p0.channelUsesRadioDefaultScope(q0));
+    return p1?.mcoZ6(p0.pathHashByteWidth, q2);
   }
 }

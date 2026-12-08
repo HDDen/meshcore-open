@@ -451,8 +451,15 @@ ImageChunkHeader? parseImageChunkHeader(Uint8List blob) {
 /// A zero-length payload still needs one chunk: chunk 0 carries the metadata
 /// byte, and a receiver must be able to observe an empty image rather than
 /// nothing at all.
-int imageDataChunkCount(int payloadBytes) {
+int imageDataChunkCount(int payloadBytes, {int maxBlobBytes = kImageChunkBlobBytes}) {
+  if (maxBlobBytes < kImageChunkHeaderBytes + 3 || maxBlobBytes > kImageChunkBlobBytes) {
+    throw ArgumentError.value(maxBlobBytes, 'maxBlobBytes');
+  }
   final n = math.max(payloadBytes, 0);
+  if (maxBlobBytes != kImageChunkBlobBytes) {
+    final capacity = maxBlobBytes - kImageChunkHeaderBytes - kImageParityLengthBytes;
+    return math.max(1, (n + 1 + capacity - 1) ~/ capacity);
+  }
   if (n <= kImageChunkFirstCapacity) return 1;
   final remaining = n - kImageChunkFirstCapacity;
   return 1 + (remaining / kImageChunkCapacity).ceil();
@@ -461,9 +468,12 @@ int imageDataChunkCount(int payloadBytes) {
 /// Image bytes carried by each data chunk, in send order: filled front to
 /// back with [parity], spread evenly without it — see "Data layout across
 /// chunks" above. Chunk 0 also carries the metadata byte, not counted here.
-List<int> imageChunkDataSizes(int payloadBytes, {required bool parity}) {
+List<int> imageChunkDataSizes(int payloadBytes, {required bool parity, int maxBlobBytes = kImageChunkBlobBytes}) {
+  if (parity && maxBlobBytes != kImageChunkBlobBytes) {
+    throw ArgumentError('Parity requires the standard transport size');
+  }
   final n = math.max(payloadBytes, 0);
-  final total = imageDataChunkCount(n);
+  final total = imageDataChunkCount(n, maxBlobBytes: maxBlobBytes);
   final sizes = <int>[];
   if (parity) {
     var offset = 0;
@@ -529,6 +539,7 @@ ImageChunkSet buildImageChunks({
   required int senderPrefix,
   required int imgId,
   bool parity = true,
+  int maxBlobBytes = kImageChunkBlobBytes,
 }) {
   if (payload.length > kImageMaxPayloadBytes) {
     throw ArgumentError.value(
@@ -537,8 +548,9 @@ ImageChunkSet buildImageChunks({
       'exceeds kImageMaxPayloadBytes ($kImageMaxPayloadBytes)',
     );
   }
-  final sizes = imageChunkDataSizes(payload.length, parity: parity);
+  final sizes = imageChunkDataSizes(payload.length, parity: parity, maxBlobBytes: maxBlobBytes);
   final total = sizes.length;
+  if (total > 15) { throw ArgumentError('Image exceeds the transport chunk count'); }
 
   // Build the bodies first; parity is a pure function of them.
   final bodies = <Uint8List>[];
@@ -1389,6 +1401,7 @@ class ImageChunkTransport {
     required ImageStreamMetadata metadata,
     int channelIndex = 0,
     bool parity = true,
+    int maxBlobBytes = kImageChunkBlobBytes,
     int? imgId,
     void Function(ImageSendProgress progress)? onProgress,
   }) {
@@ -1398,6 +1411,7 @@ class ImageChunkTransport {
       senderPrefix: senderPrefix,
       imgId: imgId ?? _ids.next(),
       parity: parity,
+      maxBlobBytes: maxBlobBytes,
     );
     final completed = _sendQueue.then((_) async {
       for (var i = 0; i < set.blobs.length; i++) {

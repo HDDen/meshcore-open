@@ -24,7 +24,7 @@ extension QuickActionPresentation on QuickAction {
     QuickAction.channelIndices => Icons.tag_outlined,
     QuickAction.radioNoise => Icons.noise_aware,
     QuickAction.radioTxPower => Icons.settings_input_antenna,
-    QuickAction.mco0 => Icons.extension_outlined,
+    QuickAction.mco0 || QuickAction.mco1 => Icons.extension_outlined,
     QuickAction.cliCommand1 || QuickAction.cliCommand2 => Icons.code,
     QuickAction.channelMessage1 || QuickAction.channelMessage2 =>
       Icons.send_outlined,
@@ -53,7 +53,7 @@ extension QuickActionItemPresentation on QuickActionItem {
       QuickAction.channelIndices => l10n.quickActions_channelIndices,
       QuickAction.radioNoise => l10n.quickActions_radioNoise,
       QuickAction.radioTxPower => l10n.quickActions_radioTxPower,
-      QuickAction.mco0 => fallbackLabel ?? '',
+      QuickAction.mco0 || QuickAction.mco1 => fallbackLabel ?? '',
       QuickAction.cliCommand1 => '${l10n.quickActions_cliCommand} 1',
       QuickAction.cliCommand2 => '${l10n.quickActions_cliCommand} 2',
       QuickAction.channelMessage1 => '${l10n.quickActions_sendChannel} 1',

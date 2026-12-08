@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../connector/meshcore_connector.dart';
 import '../helpers/companion_cli_protocol.dart';
 import '../helpers/quick_action_radio_polling.dart';
+import '../helpers/quick_actions_header_access.dart';
 import '../l10n/l10n.dart';
 import '../models/quick_actions_settings.dart';
 import '../models/quick_actions_header_settings.dart';
@@ -98,11 +99,24 @@ class _QuickActionsHeaderIndicatorState extends State<_QuickActionsHeaderIndicat
 
   @override
   Widget build(BuildContext context) {
-    final display = context.select<AppSettingsService, QuickActionsHeaderDisplay>(
-      (service) => service.settings.quickActionsHeader.display,
-    );
-    if (display == QuickActionsHeaderDisplay.icon || !display.selectable) {
+    final settings = context.watch<AppSettingsService>();
+    final reading = context.watch<SettingsSectionsService?>()?.mcoY5;
+    final display = quickActionsHeaderDisplay(context, settings, reading);
+    if (display == QuickActionsHeaderDisplay.icon) {
       return QuickActionsButton(connector: widget.connector);
+    }
+    if (display == QuickActionsHeaderDisplay.extraHops) {
+      return QuickActionsButton(
+        connector: widget.connector,
+        icon: SizedBox(
+          key: const ValueKey('quick-actions-header-extra-hops'),
+          width: 36, height: 40,
+          child: Center(child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('+${reading!}h', style: Theme.of(context).textTheme.labelSmall),
+          )),
+        ),
+      );
     }
     return ValueListenableBuilder(
       valueListenable: widget.connector.radioStatsNotifier,
@@ -247,6 +261,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
           sections?.allowsCompanionProxyBle == true &&
           sections?.companionProxyEnabled == true,
       QuickAction.mco0 => sections?.mcoY0(context)?.c == true,
+      QuickAction.mco1 => sections?.mcoY2(context)?.c == true,
       QuickAction.manageKeys => connector.additionalIdentityInbox != null,
       QuickAction.channelMessage1 || QuickAction.channelMessage2 =>
         _online && connector.isSessionReady,
@@ -261,6 +276,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
     QuickAction.tcpProxy => widget.sections?.companionProxyTcpEnabled == true,
     QuickAction.bleProxy => widget.sections?.companionProxyBleEnabled == true,
     QuickAction.mco0 => widget.sections?.mcoY0(context)?.d == true,
+    QuickAction.mco1 => widget.sections?.mcoY2(context)?.d == true,
     _ => false,
   };
 
@@ -337,6 +353,8 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
           if (_active(action) != enable) throw StateError('Proxy state unchanged');
         case QuickAction.mco0:
           await sections!.mcoY0(context)!.e();
+        case QuickAction.mco1:
+          await sections!.mcoY2(context)!.e();
         case QuickAction.cliCommand1:
         case QuickAction.cliCommand2:
           await connector.companionCli.sendCommand(item.text, reportFailure: true);
@@ -385,6 +403,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
     final sections = widget.sections;
     return switch (action) {
     QuickAction.mco0 => sections?.mcoY0(context)?.f,
+    QuickAction.mco1 => sections?.mcoY2(context)?.f,
     QuickAction.adaptiveTxPower => (context) => Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const AdaptiveTxPowerSettingsScreen()),
     ),
@@ -422,8 +441,10 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       available: available,
       pending: _pending == item.action,
       reading: _reading(item.action),
-      labelOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.a : null,
-      iconOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.b : null,
+      labelOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.a :
+        item.action == QuickAction.mco1 ? widget.sections?.mcoY2(context)?.a : null,
+      iconOverride: item.action == QuickAction.mco0 ? widget.sections?.mcoY0(context)?.b :
+        item.action == QuickAction.mco1 ? widget.sections?.mcoY2(context)?.b : null,
       onTap: _pending == null && available ? () => _activate(item) : null,
       onConfigure: _pending == null && settingsDestination != null
           ? () => _close(settingsDestination) : null,
@@ -444,7 +465,8 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
       final diameter = 42 * scale;
       final labelScale = MediaQuery.textScalerOf(context).scale(1);
       final items = settings.quickActions.items.where((item) => item.visible &&
-          (item.action != QuickAction.mco0 || widget.sections?.mcoY0(context) != null));
+          (item.action != QuickAction.mco0 || widget.sections?.mcoY0(context) != null) &&
+          (item.action != QuickAction.mco1 || widget.sections?.mcoY2(context) != null));
       const inset = EdgeInsets.symmetric(horizontal: 24, vertical: 24);
       const contentPadding = EdgeInsets.fromLTRB(16, 20, 16, 8);
       const gap = 8.0;

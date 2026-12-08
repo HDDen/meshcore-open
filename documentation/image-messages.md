@@ -154,6 +154,12 @@ Tap a reconstructed image to inspect it. Long-press or right-click its chat bubb
 
 [GIFs and URL image previews](additional-features.md#url-image-previews) transmit references and fetch image content over the internet. They do not use this mesh image transport.
 
+When the outgoing frame budget is reduced, new image sends can use smaller,
+nearly equal data chunks. This mode omits XOR parity because the existing
+recovery algorithm requires standard-size bodies. The 15-data-chunk limit
+still applies; oversized streams are rejected before transmission. Previously
+saved chunks retain their original sizes when replayed.
+
 ## Implementation reference
 
 [image_chunk_transport.dart](../lib/services/image_chunk_transport.dart) defines the wire layout, capacities, metadata, and recovery algorithm. The current transport uses command 62, response 27, and data type `0xAE1C`. See the [protocol reference](ble-protocol.md#regions-and-image-data) and [fixture regeneration guide](../tools/aeic/README.md).

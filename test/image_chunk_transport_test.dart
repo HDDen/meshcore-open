@@ -108,6 +108,37 @@ void main() {
     });
   });
 
+  group('bounded transport chunking', () {
+    for (final budget in [93, 125, 141, 157]) {
+      for (final length in [1, 150, 300, 900]) {
+        test('balanced chunks fit $budget bytes and old receiver reconstructs $length bytes', () {
+          final payload = payloadOf(length);
+          final chunks = buildImageChunks(payload: payload, metadata: stdMeta,
+            senderPrefix: senderA, imgId: 7, parity: false, maxBlobBytes: budget);
+          expect(chunks.hasParity, isFalse);
+          expect(chunks.blobs.every((blob) => blob.length <= budget), isTrue);
+          final sizes = imageChunkDataSizes(length, parity: false, maxBlobBytes: budget);
+          expect(sizes.reduce((a, b) => a > b ? a : b) - sizes.reduce((a, b) => a < b ? a : b), lessThanOrEqualTo(1));
+          expect(feed(ImageReassembler(), chunks.blobs.reversed.toList())!.data, payload);
+        });
+      }
+    }
+    test('default budget remains byte-identical and parity cannot silently become incompatible', () {
+      final payload = payloadOf(300);
+      final original = buildImageChunks(payload: payload, metadata: stdMeta, senderPrefix: senderA, imgId: 7);
+      final explicit = buildImageChunks(payload: payload, metadata: stdMeta, senderPrefix: senderA,
+        imgId: 7, maxBlobBytes: kImageChunkBlobBytes);
+      expect(explicit.blobs.length, original.blobs.length);
+      for (var i = 0; i < original.blobs.length; i++) {
+        expect(explicit.blobs[i], orderedEquals(original.blobs[i]), reason: 'chunk $i');
+      }
+      expect(() => buildImageChunks(payload: payload, metadata: stdMeta, senderPrefix: senderA,
+        imgId: 7, maxBlobBytes: 141), throwsArgumentError);
+      expect(() => buildImageChunks(payload: payloadOf(2000), metadata: stdMeta, senderPrefix: senderA,
+        imgId: 7, parity: false, maxBlobBytes: 93), throwsArgumentError);
+    });
+  });
+
   group('chunking', () {
     test('one, two and three chunk payloads produce the right blob shapes', () {
       final cases = <int, int>{

@@ -3,7 +3,6 @@ enum QuickActionsHeaderDisplay {
   noise,
   extraHops;
 
-  bool get selectable => this != extraHops;
   bool get hasPolling => this == noise;
 }
 
@@ -14,9 +13,9 @@ class QuickActionsHeaderSettings {
       : display = QuickActionsHeaderDisplay.noise, _intervals = null;
 
   QuickActionsHeaderSettings({
-    QuickActionsHeaderDisplay display = QuickActionsHeaderDisplay.noise,
+    this.display = QuickActionsHeaderDisplay.noise,
     Map<QuickActionsHeaderDisplay, int> intervalsMs = const {},
-  }) : display = display.selectable ? display : QuickActionsHeaderDisplay.noise,
+  }) :
        _intervals = Map.unmodifiable({
          for (final entry in intervalsMs.entries)
            if (entry.key.hasPolling && allowedIntervalsMs.contains(entry.value))
@@ -55,7 +54,7 @@ class QuickActionsHeaderSettings {
     if (raw is! Map) return const QuickActionsHeaderSettings.defaults();
     var display = QuickActionsHeaderDisplay.noise;
     for (final mode in QuickActionsHeaderDisplay.values) {
-      if (mode.selectable && mode.name == raw['display']) {
+      if (mode.name == raw['display']) {
         display = mode;
         break;
       }

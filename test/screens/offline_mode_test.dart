@@ -51,6 +51,10 @@ import 'package:meshcore_open/helpers/legacy_offline_access.dart';
 
 // No private runtime or network is needed to build the contact header menu.
 class _ContactMenuSections extends ChangeNotifier implements SettingsSectionsService {
+  // This fixture has no optional header entitlement.
+  @override
+  int? get mcoY5 => null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #contactHeaderActionItems) {

@@ -3639,6 +3639,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// to fit the companion frame with its own header: 160 bytes of plaintext
   /// where the node's command takes 165, so the channel's own name costs
   /// five bytes of text on top of its length.
+  int mcoY3(int a) => _mcoD0.o(this, _settingsSectionsService, a)?.b ?? 163;
+
   int maxChannelTextBytes(int channelIndex) {
     final name = channelSendName(channelIndex);
     var limit = maxChannelMessageBytes(name);
@@ -3653,6 +3655,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         return 0;
       }
     }
+    try {
+      final q0 = _mcoD0.o(this, _settingsSectionsService, channelIndex);
+      if (q0 != null) { limit = math.min(limit, math.max(0, q0.a - channelSenderPrefixBytes(name))); }
+    } catch (_) { return 0; }
     if (channelSenderNameInEffect(channelIndex) == null) return limit;
     return math.max(
       0,
@@ -5139,6 +5145,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   );
 
   void _handleSettingsSectionsChanged() {
+    if (_settingsSectionsService?.mcoZ0 != true) { _mcoD0.n(); }
     final fragmentedFramesEnabled = _southFrameFragmentsEnabled;
     if (fragmentedFramesEnabled != _lastSouthNodeEnableFragmentedFrames) {
       _lastSouthNodeEnableFragmentedFrames = fragmentedFramesEnabled;
@@ -5655,6 +5662,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         final onSending = boosted && onSendingBoosted != null
             ? () => onSendingBoosted(_adaptiveLna.enabledByApp)
             : null;
+        final q0 = await _mcoD0.l(this, _settingsSectionsService, contact,
+          outboundText, attempt, timestampSeconds, useFlood, canSend, onSending);
+        if (q0 != null) { return q0.a; }
         final region = useFlood ? getContactRegion(contact.publicKeyHex) : '';
         if (region.isNotEmpty) {
           return await _sendScopedContactFrame(
@@ -6766,8 +6776,20 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Только внешний перехватчик; initialize и коммерческие службы не запускаются.
   @visibleForTesting
-  void setFrameInterceptorForTest(SettingsSectionsService? service) {
+  Future<({DateTime? a})?> mcoY4(Contact a, String b, int c, int d, bool e) =>
+      _mcoD0.l(this, _settingsSectionsService, a, b, c, d, e, null, null);
+
+  void Function()? _frameInterceptorDetachForTest;
+
+  @visibleForTesting
+  void setFrameInterceptorForTest(SettingsSectionsService? service, {bool observeChanges = false}) {
+    _frameInterceptorDetachForTest?.call();
+    _frameInterceptorDetachForTest = null;
     _settingsSectionsService = service;
+    if (observeChanges && service != null) {
+      service.addListener(_handleSettingsSectionsChanged);
+      _frameInterceptorDetachForTest = () => service.removeListener(_handleSettingsSectionsChanged);
+    }
   }
 
   /// Синтетическое состояние; привязка истории включается отдельно для тестовой БД.
@@ -8713,6 +8735,15 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       supportsRawPackets: supportsRawPacketSend,
     );
     data = prepared.bytes;
+    final q1 = _mcoD0.j(this, _settingsSectionsService, originalData,
+      data, prepared.channel, prepared.route != null);
+    final _McoD2? q0;
+    if (q1 is Future<_McoD2?>) {
+      q0 = await q1;
+    } else {
+      q0 = q1;
+    }
+    data = q0?.a ?? data;
 
     // Register the expected reply before writing. Some transports can deliver
     // the response quickly enough that waiting until after write races with
@@ -8731,6 +8762,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           await _writeFrameToActiveTransport(data, beforeSend: () {
             beforeSend?.call();
             prepared.checkCurrent();
+            q0?.b();
             _channelDirectDelivery.register(prepared,
               messages: _channelMessages[prepared.channel?.index] ?? const [],
               dataHash: _computeChannelDataHash,
@@ -9735,7 +9767,13 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         );
       } else {
         final outboundText = prepareContactOutboundText(contact, text);
-        await sendFrame(buildSendTextMsgFrame(contact.publicKey, outboundText));
+        if (_settingsSectionsService?.mcoZ0 == true) {
+          await _sendMessageDirect(contact, outboundText, 0,
+            messageTimestamp.millisecondsSinceEpoch ~/ 1000,
+            useFlood: resolvePathSelection(contact).useFlood);
+        } else {
+          await sendFrame(buildSendTextMsgFrame(contact.publicKey, outboundText));
+        }
       }
       return;
     }
@@ -9812,7 +9850,13 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           sentByRadioWaitSeconds: [waitSeconds < 0 ? 0 : waitSeconds],
         ),
       );
-      await sendFrame(buildSendTextMsgFrame(contact.publicKey, outboundText));
+      if (_settingsSectionsService?.mcoZ0 == true) {
+        await _sendMessageDirect(contact, outboundText, 0,
+          messageTimestamp.millisecondsSinceEpoch ~/ 1000,
+          useFlood: resolvePathSelection(contact).useFlood);
+      } else {
+        await sendFrame(buildSendTextMsgFrame(contact.publicKey, outboundText));
+      }
     }
   });
 
@@ -20435,7 +20479,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         isCurrent: isCurrent,
         write: (frame, canSend) {
           if (!canSend()) throw StateError('Radio session or identity changed');
-          return sendFrame(frame, waitForGenericAck: true);
+          final q0 = _settingsSectionsService?.mcoZ7(frame, pathHashByteWidth, supportsRawPacketSend);
+          if (q0 == null) { return sendFrame(frame, waitForGenericAck: true); }
+          return _dispatchFrame(q0.a, waitForGenericAck: true, beforeSend: () {
+            if (!canSend()) { throw StateError('S30a'); }
+            q0.b();
+          });
         },
       );
     });
@@ -20855,6 +20904,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
       final raw = reader.readRemainingBytes();
       final packet = _parseRawPacket(raw);
+      if (packet != null) { _mcoD0.m(this, _settingsSectionsService, raw); }
       if (packet?.payloadType == payloadTypeACK) {
         _noteHeardAck(packet!);
         if (packet.payloadVer == 0 && packet.payload.length >= 4) {
@@ -23674,6 +23724,8 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _frameInterceptorDetachForTest?.call();
+    _frameInterceptorDetachForTest = null;
     additionalIdentityInbox?.removeListener(_onAdditionalIdentityInboxChanged);
     additionalIdentityInbox?.dispose();
     _companionCli?.dispose();

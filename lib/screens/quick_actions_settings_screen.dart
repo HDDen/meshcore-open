@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import '../helpers/companion_cli_protocol.dart';
+import '../helpers/quick_actions_header_access.dart';
 import '../l10n/l10n.dart';
 import '../models/quick_actions_settings.dart';
 import '../models/quick_actions_header_settings.dart';
@@ -44,11 +45,14 @@ class QuickActionsSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = context.watch<AppSettingsService>();
     final extension = context.watch<SettingsSectionsService?>()?.mcoY0(context);
+    final extension1 = context.watch<SettingsSectionsService?>()?.mcoY2(context);
     final items = service.settings.quickActions.items.where((item) =>
-      item.action != QuickAction.mco0 || extension != null).toList(growable: false);
+      (item.action != QuickAction.mco0 || extension != null) &&
+      (item.action != QuickAction.mco1 || extension1 != null)).toList(growable: false);
     final l10n = context.l10n;
     final header = service.settings.quickActionsHeader;
-    final display = header.display;
+    final reading = context.watch<SettingsSectionsService?>()?.mcoY5;
+    final display = quickActionsHeaderDisplay(context, service, reading);
     final intervals = QuickActionsHeaderSettings.allowedIntervalsMs;
     final intervalIndex = intervals.indexOf(header.intervalMsFor(display));
     String intervalText(int milliseconds) => l10n.quickActions_intervalSeconds(
@@ -94,14 +98,17 @@ class QuickActionsSettingsScreen extends StatelessWidget {
                   value: display,
                   isExpanded: true,
                   items: [
-                    for (final mode in QuickActionsHeaderDisplay.values)
+                    for (final mode in QuickActionsHeaderDisplay.values.where(
+                      (mode) => mode != QuickActionsHeaderDisplay.extraHops || reading != null))
                       DropdownMenuItem(
-                        value: mode, enabled: mode.selectable,
+                        value: mode,
                         child: Text(mode.label(l10n)),
                       ),
                   ],
                   onChanged: (mode) {
-                    if (mode == null || !mode.selectable) return;
+                    if (mode == null) return;
+                    if (mode == QuickActionsHeaderDisplay.extraHops &&
+                        context.read<SettingsSectionsService?>()?.mcoY5 == null) { return; }
                     final settings = service.settings;
                     service.updateSettings(settings.copyWith(
                       quickActionsHeader: settings.quickActionsHeader.copyWith(display: mode),
@@ -148,7 +155,8 @@ class QuickActionsSettingsScreen extends StatelessWidget {
           itemBuilder: (_, index) {
             final item = items[index];
             final label = item.label(l10n,
-              fallbackLabel: item.action == QuickAction.mco0 ? extension?.a : null);
+              fallbackLabel: item.action == QuickAction.mco0 ? extension?.a :
+                item.action == QuickAction.mco1 ? extension1?.a : null);
             return MeshCard(
               key: ValueKey(item.action),
               padding: EdgeInsets.zero,
@@ -159,7 +167,8 @@ class QuickActionsSettingsScreen extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
                 child: Row(
                   children: [
-                    Icon(item.action == QuickAction.mco0 ? extension?.b : item.action.icon),
+                    Icon(item.action == QuickAction.mco0 ? extension?.b :
+                      item.action == QuickAction.mco1 ? extension1?.b : item.action.icon),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

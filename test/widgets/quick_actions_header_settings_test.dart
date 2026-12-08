@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     final dropdown = tester.widget<DropdownButton<QuickActionsHeaderDisplay>>(selector);
     expect(dropdown.items!.firstWhere((item) => item.value == QuickActionsHeaderDisplay.noise).enabled, isTrue);
-    expect(dropdown.items!.firstWhere((item) => item.value == QuickActionsHeaderDisplay.extraHops).enabled, isFalse);
+    expect(dropdown.items!.where((item) => item.value == QuickActionsHeaderDisplay.extraHops), isEmpty);
     expect(dropdown.value, QuickActionsHeaderDisplay.noise);
     final defaultInterval = find.byKey(const ValueKey('quick-actions-header-interval'));
     expect(tester.widget<Slider>(find.descendant(

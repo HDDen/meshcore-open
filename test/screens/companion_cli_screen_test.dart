@@ -53,6 +53,10 @@ class _NoPreferenceDirectory extends PathProviderPlatform {
 }
 
 class _ContactMenuSections extends ChangeNotifier implements SettingsSectionsService {
+  // This fixture has no optional header entitlement.
+  @override
+  int? get mcoY5 => null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #contactActionTiles) return <Widget>[];
