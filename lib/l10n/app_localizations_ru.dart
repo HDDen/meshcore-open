@@ -7325,6 +7325,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chat_additionalActions => 'Меню действий';
 
   @override
+  String get mcogallery_buildStickerPack => 'Собери свой стикерпак';
+
+  @override
   String get mcogallery_common => 'Общее';
 
   @override

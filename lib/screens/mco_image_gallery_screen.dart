@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart' as file_selector;
 import 'package:flutter/material.dart';
 
 import '../helpers/mco_image_file_saver.dart';
+import '../helpers/link_handler.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/l10n.dart';
 import '../models/mco_image_gallery_item.dart';
@@ -380,7 +381,7 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
     final groups = _buildGroups(context);
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(
         children: [
           Row(
@@ -421,9 +422,49 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _buildGroupedGallery(groups),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _buildGroupedGallery(groups),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    key: const ValueKey('mco-gallery-footer'),
+                    color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.35),
+                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 2),
+                    child: Center(
+                      child: TextButton(
+                        onPressed: () => unawaited(LinkHandler.handleLinkTap(
+                          context,
+                          'https://hdden.ru/MCOimg-pack-generator/',
+                        )),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          overlayColor: Colors.transparent,
+                          foregroundColor: Theme.of(context).colorScheme.primary,
+                          textStyle: TextStyle(
+                            fontSize: 12,
+                            decoration: TextDecoration.underline,
+                            decorationStyle: TextDecorationStyle.dashed,
+                            decorationColor: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                        child: Opacity(
+                          opacity: 0.75,
+                          child: Text(context.l10n.mcogallery_buildStickerPack),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -541,6 +582,9 @@ class _MCOImageGalleryScreenState extends State<MCOImageGalleryScreen> {
               ),
             ),
         ],
+        SliverToBoxAdapter(
+          child: SizedBox(height: MediaQuery.textScalerOf(context).scale(12) * 1.5 + 8),
+        ),
       ],
     );
   }

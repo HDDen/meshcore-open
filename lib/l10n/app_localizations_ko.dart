@@ -7018,6 +7018,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chat_additionalActions => '작업 메뉴';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => '일반';
 
   @override

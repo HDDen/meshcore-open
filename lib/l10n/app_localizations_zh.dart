@@ -6886,6 +6886,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chat_additionalActions => '操作菜单';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => '通用';
 
   @override

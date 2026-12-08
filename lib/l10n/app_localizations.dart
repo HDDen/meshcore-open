@@ -12272,6 +12272,12 @@ abstract class AppLocalizations {
   /// **'Chat actions menu'**
   String get chat_additionalActions;
 
+  /// No description provided for @mcogallery_buildStickerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own sticker pack'**
+  String get mcogallery_buildStickerPack;
+
   /// No description provided for @mcogallery_common.
   ///
   /// In en, this message translates to:

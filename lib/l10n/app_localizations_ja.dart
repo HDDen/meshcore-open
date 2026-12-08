@@ -7012,6 +7012,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chat_additionalActions => 'アクションメニュー';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => '共通';
 
   @override

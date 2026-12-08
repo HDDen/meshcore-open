@@ -7328,6 +7328,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chat_additionalActions => 'Menú de acciones';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => 'General';
 
   @override

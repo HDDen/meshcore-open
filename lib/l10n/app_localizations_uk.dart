@@ -7334,6 +7334,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get chat_additionalActions => 'Меню дій';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => 'Загальне';
 
   @override

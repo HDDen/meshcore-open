@@ -7300,6 +7300,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chat_additionalActions => 'Ponuka akcií';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => 'Všeobecné';
 
   @override

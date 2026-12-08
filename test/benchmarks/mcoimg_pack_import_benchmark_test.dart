@@ -49,5 +49,7 @@ void main() {
       // The target is the exact directory returned by createTemp above.
       await temporary.delete(recursive: true);
     }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 5)),
+    skip: (Platform.environment['MCOIMG_BENCH_PACK'] ?? '').isEmpty
+        ? 'Set MCOIMG_BENCH_PACK to run this diagnostic explicitly' : false);
 }

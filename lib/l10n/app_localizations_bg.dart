@@ -7336,6 +7336,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get chat_additionalActions => 'Меню с действия';
 
   @override
+  String get mcogallery_buildStickerPack => 'Build your own sticker pack';
+
+  @override
   String get mcogallery_common => 'Общи';
 
   @override

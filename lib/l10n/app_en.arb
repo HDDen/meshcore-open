@@ -3861,6 +3861,7 @@
   "settings_modSettingsMonochromeSenderNames": "Monochrome sender names",
   "chat_MCOimgOpenGallery": "Open MCOimg gallery",
   "chat_additionalActions": "Chat actions menu",
+  "mcogallery_buildStickerPack": "Build your own sticker pack",
   "mcogallery_common": "Common",
   "mcogallery_addPack": "Add package",
   "mcogallery_removePack": "Remove package",

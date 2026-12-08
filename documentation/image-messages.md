@@ -19,6 +19,9 @@ set's original order. **Remove from favorites** removes the star and restores
 the sticker's usual position. Favorites are saved locally across gallery and
 application restarts, for both LoRa and original previews; pack files are unchanged.
 
+The gallery footer offers **Build your own sticker pack**, which opens the
+standard link confirmation dialog for https://hdden.ru/MCOimg-pack-generator/.
+
 ## Pack import I/O
 
 Import writes at most four stickers concurrently, awaits all writes before
@@ -34,9 +37,10 @@ For an owner-run measurement from the repository root:
 
 ```powershell
 $env:MCOIMG_BENCH_PACK = 'C:\path\example.mcoimg.pack'
-flutter test tool/benchmark_mcoimg_pack_import_test.dart --reporter expanded
+flutter test test/benchmarks/mcoimg_pack_import_benchmark_test.dart --reporter expanded
 ```
 
+Without MCOIMG_BENCH_PACK the diagnostic is skipped during normal test runs.
 The diagnostic uses a temporary gallery and reports import and subsequent gallery
 reload separately over three rounds. It does not open or modify the real gallery.
 For a before/after comparison run the same diagnostic with the same pack and
