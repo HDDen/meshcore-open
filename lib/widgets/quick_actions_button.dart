@@ -354,7 +354,7 @@ class _QuickActionsDialogState extends State<_QuickActionsDialog> {
         case QuickAction.mco0:
           await sections!.mcoY0(context)!.e();
         case QuickAction.mco1:
-          await sections!.mcoY2(context)!.e();
+          await sections?.mcoY2(context)?.e();
         case QuickAction.cliCommand1:
         case QuickAction.cliCommand2:
           await connector.companionCli.sendCommand(item.text, reportFailure: true);
