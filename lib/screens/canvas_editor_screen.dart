@@ -16,6 +16,7 @@ import '../helpers/channel_app_data_helper.dart';
 import '../helpers/mco_image_file_saver.dart';
 import '../helpers/mcoimg_codec.dart';
 import '../helpers/mco_image_raster_rects.dart';
+import '../helpers/mco_image_raster_paint.dart';
 import '../helpers/mcoimg_palette.dart';
 import '../helpers/mcoimg_v3_codec.dart';
 import '../helpers/mcoimg_v4_codec.dart';
@@ -10607,7 +10608,7 @@ class _PixelCanvasPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cellWidth = canvasSize.width / width;
     final cellHeight = canvasSize.height / height;
-    final paint = Paint()..isAntiAlias = false;
+
     final canvasRect = Rect.fromLTWH(
       canvasOffset.dx,
       canvasOffset.dy,
@@ -10622,36 +10623,31 @@ class _PixelCanvasPainter extends CustomPainter {
       _paintRulerLabels(canvas, cellWidth, cellHeight);
     }
 
-    for (final rect in mcoImageRasterRects(
-      pixels, width, height, transparentColor: transparentColor,
-    )) {
-      final colorValue = rect.color;
-      if (profile.isDynamic) {
-        final safeColorValue =
-            colorValue >= 0 &&
-                colorValue < MCOImageDynamicPalette.global512.length &&
-                MCOImageDynamicPalette.profileColorIdForGlobalIndex(
-                      profile,
-                      colorValue,
-                    ) !=
-                    null
-            ? colorValue
-            : MCOImagePalette.whiteIndexFor(profile);
-        paint.color = MCOImageDynamicPalette.global512[safeColorValue];
-      } else {
-        final colorIndex = colorValue.clamp(0, palette.length - 1).toInt();
-        paint.color = palette[colorIndex];
-      }
-      canvas.drawRect(
-        Rect.fromLTWH(
-          canvasOffset.dx + rect.x * cellWidth,
-          canvasOffset.dy + rect.y * cellHeight,
-          rect.width * cellWidth,
-          rect.height * cellHeight,
-        ),
-        paint,
-      );
-    }
+    paintMcoRasterRects(
+      canvas,
+      mcoImageRasterRects(pixels, width, height, transparentColor: transparentColor),
+      colorForValue: (colorValue) {
+        if (profile.isDynamic) {
+          final safeColorValue =
+              colorValue >= 0 &&
+                  colorValue < MCOImageDynamicPalette.global512.length &&
+                  MCOImageDynamicPalette.profileColorIdForGlobalIndex(
+                        profile,
+                        colorValue,
+                      ) !=
+                      null
+              ? colorValue
+              : MCOImagePalette.whiteIndexFor(profile);
+          return MCOImageDynamicPalette.global512[safeColorValue];
+        } else {
+          final colorIndex = colorValue.clamp(0, palette.length - 1).toInt();
+          return palette[colorIndex];
+        }
+      },
+      cellWidth: cellWidth,
+      cellHeight: cellHeight,
+      offset: canvasOffset,
+    );
 
     if (showGrid) {
       final gridPaint = Paint()

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../helpers/channel_binary_data_helper.dart';
 import '../helpers/mcoimg_codec.dart';
 import '../helpers/mco_image_raster_rects.dart';
+import '../helpers/mco_image_raster_paint.dart';
 import '../helpers/mcoimg_palette.dart';
 import '../helpers/mcoimg_v3_codec.dart';
 import '../helpers/mcoimg_v4_codec.dart';
@@ -257,19 +258,14 @@ class MCOImageMessage extends StatelessWidget {
     final palette = MCOImagePalette.colorsFor(image.paletteProfile);
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    final paint = ui.Paint()..isAntiAlias = false;
-
-    for (final rect in mcoImageRasterRects(
-      image.pixels, image.width, image.height,
-      transparentColor: image.transparentColor,
-    )) {
-      paint.color = _colorForPixelValue(image.paletteProfile, rect.color, palette);
-      canvas.drawRect(
-        ui.Rect.fromLTWH((rect.x * cellSize).toDouble(), (rect.y * cellSize).toDouble(),
-            (rect.width * cellSize).toDouble(), (rect.height * cellSize).toDouble()),
-        paint,
-      );
-    }
+    paintMcoRasterRects(
+      canvas,
+      mcoImageRasterRects(image.pixels, image.width, image.height,
+          transparentColor: image.transparentColor),
+      colorForValue: (value) => _colorForPixelValue(image.paletteProfile, value, palette),
+      cellWidth: cellSize.toDouble(),
+      cellHeight: cellSize.toDouble(),
+    );
 
     final picture = recorder.endRecording();
     final rendered = await picture.toImage(
@@ -338,21 +334,16 @@ class _MCOImagePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cellWidth = size.width / image.width;
     final cellHeight = size.height / image.height;
-    final paint = Paint()..isAntiAlias = false;
-    final transparentColor = image.transparentColor;
-
-    for (final rect in mcoImageRasterRects(
-      image.pixels, image.width, image.height, transparentColor: transparentColor,
-    )) {
-      paint.color = MCOImageMessage._colorForPixelValue(
-        image.paletteProfile, rect.color, palette,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(rect.x * cellWidth, rect.y * cellHeight,
-            rect.width * cellWidth, rect.height * cellHeight),
-        paint,
-      );
-    }
+    paintMcoRasterRects(
+      canvas,
+      mcoImageRasterRects(image.pixels, image.width, image.height,
+          transparentColor: image.transparentColor),
+      colorForValue: (value) => MCOImageMessage._colorForPixelValue(
+        image.paletteProfile, value, palette,
+      ),
+      cellWidth: cellWidth,
+      cellHeight: cellHeight,
+    );
   }
 
   @override
