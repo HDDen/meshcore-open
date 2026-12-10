@@ -4586,6 +4586,9 @@
   "channels_gameNoticesDefault": "Secondo l'impostazione dell'app",
   "chess_moveConfirmTitle": "Giocare questa mossa?",
   "chess_moveConfirmBody": "Vuoi davvero giocare {move}?",
-  "chess_moveConfirmPlay": "Gioca la mossa"
-
+  "chess_moveConfirmPlay": "Gioca la mossa",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

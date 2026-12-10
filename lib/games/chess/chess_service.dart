@@ -129,7 +129,7 @@ class ChessService extends ChangeNotifier {
       game.status != ChessGameStatus.invite ||
       game.iAmInviter ||
       game.targetName == null ||
-      _isMe(game.targetName);
+      _isMe(game.targetName, game.channelId);
 
   ChessGame? game(String channelId, int gameId) =>
       _games[ChessGame.gameKey(channelId, gameId)];
@@ -139,6 +139,14 @@ class ChessService extends ChangeNotifier {
   bool get canSend => link.canSend;
 
   String get selfName => link.selfName;
+
+  String selfNameFor(String channelId) {
+    final source = link;
+    if (source case ChessChannelIdentity identity) {
+      return identity.nameForChannel(channelId);
+    }
+    return source.selfName;
+  }
 
   /// When the side to move runs out of time, or null without a deadline.
   DateTime? deadlineAt(ChessGame game) {
@@ -176,7 +184,7 @@ class ChessService extends ChangeNotifier {
       deadline: deadline,
       colour: colour,
       commitment: chain.commitment,
-      inviterName: link.selfName,
+      inviterName: selfNameFor(channelId),
       targetName: targetName,
     );
     final game = ChessGame(
@@ -186,7 +194,7 @@ class ChessService extends ChangeNotifier {
       deadline: deadline,
       colourPreference: colour,
       inviter: ChessPlayer.inviter(
-        name: link.selfName,
+        name: selfNameFor(channelId),
         commitment: chain.commitment,
       ),
       targetName: targetName,
@@ -218,7 +226,8 @@ class ChessService extends ChangeNotifier {
       ChessAcceptPacket(
         gameId: game.gameId,
         commitment: game.myChain!.commitment,
-        accepterName: link.selfName,
+        accepterName: game.mySide == null ? selfNameFor(game.channelId)
+            : game.nameOf(game.mySide!) ?? selfNameFor(game.channelId),
       ),
     );
     if (!ok && game.status == ChessGameStatus.starting) {
@@ -243,7 +252,8 @@ class ChessService extends ChangeNotifier {
       ChessAcceptPacket(
         gameId: game.gameId,
         commitment: chain.commitment,
-        accepterName: link.selfName,
+        accepterName: game.mySide == null ? selfNameFor(game.channelId)
+            : game.nameOf(game.mySide!) ?? selfNameFor(game.channelId),
       ),
     );
   }
@@ -252,7 +262,7 @@ class ChessService extends ChangeNotifier {
     if (game.status != ChessGameStatus.invite || game.iAmInviter) return false;
     final ok = await _send(
       game,
-      ChessDeclinePacket(gameId: game.gameId, declinerName: link.selfName),
+      ChessDeclinePacket(gameId: game.gameId, declinerName: selfNameFor(game.channelId)),
     );
     if (ok) {
       game.finish(ChessEndReason.declined);
@@ -523,7 +533,7 @@ class ChessService extends ChangeNotifier {
       createdAtMs: _now,
     );
     _games[game.key] = game;
-    if (_isMe(p.targetName)) {
+    if (_isMe(p.targetName, channelId)) {
       _notify(game, link.l10n.chess_notifyChallenge(p.inviterName));
     }
     return true;
@@ -1046,11 +1056,14 @@ class ChessService extends ChangeNotifier {
     }
   }
 
-  /// Whether [name] is our advert name (case and spacing aside).
-  bool isSelf(String name) =>
-      link.selfName.isNotEmpty && _sameName(name, link.selfName);
+  /// Matches the effective name in the relevant conversation.
+  bool isSelf(String name, {String? channelId}) {
+    final ownName = channelId == null ? selfName : selfNameFor(channelId);
+    return ownName.isNotEmpty && _sameName(name, ownName);
+  }
 
-  bool _isMe(String? name) => name != null && isSelf(name);
+  bool _isMe(String? name, String channelId) =>
+      name != null && isSelf(name, channelId: channelId);
 
   static bool _sameName(String a, String b) =>
       a.trim().toLowerCase() == b.trim().toLowerCase();

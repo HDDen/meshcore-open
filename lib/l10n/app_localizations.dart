@@ -19570,6 +19570,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play move'**
   String get chess_moveConfirmPlay;
+
+  /// No description provided for @chatCompression_menuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compression'**
+  String get chatCompression_menuTitle;
+
+  /// No description provided for @chatCompression_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get chatCompression_off;
+
+  /// No description provided for @chess_noticeInviteReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} offers a game of chess'**
+  String chess_noticeInviteReceived(String name);
+
+  /// No description provided for @chess_noticeInviteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent a request to play chess'**
+  String get chess_noticeInviteSent;
 }
 
 class _AppLocalizationsDelegate

@@ -4621,6 +4621,9 @@
   "channels_gameNoticesDefault": "使用应用默认设置",
   "chess_moveConfirmTitle": "走这一步？",
   "chess_moveConfirmBody": "确定要走 {move} 吗？",
-  "chess_moveConfirmPlay": "走棋"
-
+  "chess_moveConfirmPlay": "走棋",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

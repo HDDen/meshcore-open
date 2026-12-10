@@ -110,3 +110,18 @@ inbox has uniquely decrypted and persisted a packet for that identity. Locking o
 removing the key disables further moves and game responses; unlocking the same
 key restores access to its games. The selected service is also carried into the
 board screen, so moves cannot silently fall back to the primary identity.
+
+### Invitation notices
+
+When game notices are enabled for a channel, pending invitations also appear
+as compact rows in its timeline. Incoming rows name the inviter; your own
+invitation has a separate sent-request label. Once play begins, the existing
+start row and live card replace the invitation row. Hiding game notices hides
+these rows too, without stopping the game.
+
+### Channel sender names
+
+Chess invitations and accepts use the effective sender name displayed in the
+channel header, including an active per-channel override. Direct games keep
+the sending identity name. Changing the override applies to new invitations;
+player names already recorded in a started game remain unchanged.

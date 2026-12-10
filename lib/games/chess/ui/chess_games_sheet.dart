@@ -328,7 +328,7 @@ class _GameCard extends StatelessWidget {
     }
     final inviter = game.inviter?.name ?? l10n.chess_unknownPlayer;
     if (target == null) return l10n.chess_rowOpenInvite(inviter);
-    return service.isSelf(target)
+    return service.isSelf(target, channelId: game.channelId)
         ? l10n.chess_rowChallengedYou(inviter)
         : l10n.chess_rowChallenge(inviter, target);
   }

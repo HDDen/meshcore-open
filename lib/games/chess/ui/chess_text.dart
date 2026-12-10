@@ -94,6 +94,13 @@ extension ChessText on AppLocalizations {
 
   /// The sentence on a channel chess card.
   String chessNoticeSentence(ChessGame game, ChessChannelNoticeKind kind) {
+    if (kind == ChessChannelNoticeKind.invite) {
+      final name = game.inviter?.name.trim();
+      return game.iAmInviter
+          ? chess_noticeInviteSent
+          : chess_noticeInviteReceived(
+              name == null || name.isEmpty ? chess_unknownPlayer : name);
+    }
     if (kind == ChessChannelNoticeKind.started) {
       final names = chessNoticeNames(game);
       return chess_noticeStarted(names.$1, names.$2);

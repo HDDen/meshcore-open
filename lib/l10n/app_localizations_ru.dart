@@ -11739,4 +11739,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chess_moveConfirmPlay => 'Сделать ход';
+
+  @override
+  String get chatCompression_menuTitle => 'Сжатие';
+
+  @override
+  String get chatCompression_off => 'Выключено';
+
+  @override
+  String chess_noticeInviteReceived(String name) {
+    return '$name предлагает партию в шахматы';
+  }
+
+  @override
+  String get chess_noticeInviteSent => 'Вы отправили запрос игры в шахматы';
 }

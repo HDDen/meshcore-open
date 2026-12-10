@@ -130,6 +130,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
 
   Future<void> _showActions(BuildContext context) async {
     final navigator = Navigator.of(context);
+    final hostRoute = ModalRoute.of(context);
     final route = ModalBottomSheetRoute<String>(
       capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -187,8 +188,15 @@ class ChatAdditionalActionsButton extends StatelessWidget {
     // iOS cannot reliably present its media picker while this bottom sheet is
     // still being dismissed. Wait for the route to finish closing first.
     await route.completed;
+    // The composer may replace this button while the menu is closing. Chess
+    // belongs to the chat route, so its callback uses that route's context.
+    if (action == 'chess') {
+      if (navigator.mounted && hostRoute?.isCurrent != false) {
+        onOpenChess?.call();
+      }
+      return;
+    }
     if (!context.mounted) return;
-    if (action == 'chess') onOpenChess?.call();
     if (action == 'aeic') onSendImage?.call();
     if (action == 'ipfs') onSendIpfs?.call();
   }

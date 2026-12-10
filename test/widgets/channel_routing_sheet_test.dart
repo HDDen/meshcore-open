@@ -88,6 +88,33 @@ void main() {
     });
   }
 
+  testWidgets('save and cancel stay visible while route history scrolls', (tester) async {
+    final history = ChannelRouteHistoryStore();
+    for (var i = 1; i <= 12; i++) {
+      await history.remember(channel.storageId!,
+          ChannelSendRoute.direct(hashWidth: 2, bytes: [i, i + 1]));
+    }
+    await pump(tester, 'en');
+    tester.view.physicalSize = const Size(400, 600);
+    await tester.pumpAndSettle();
+    final saveButton = find.byKey(const ValueKey('channel-route-save'));
+    final cancelButton = find.widgetWithText(TextButton, 'Cancel');
+    expect(saveButton.hitTestable(), findsOneWidget);
+    expect(cancelButton.hitTestable(), findsOneWidget);
+    final before = tester.getRect(saveButton);
+    final list = find.descendant(of: find.byType(ChannelRoutingSheet),
+        matching: find.byType(ListView));
+    await tester.drag(list, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(saveButton), before);
+    expect(saveButton.hitTestable(), findsOneWidget);
+    expect(cancelButton.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(cancelButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChannelRoutingSheet), findsNothing);
+  });
+
   testWidgets('history selects a confirmed route and survives Flood and deletion', (tester) async {
     final route = ChannelSendRoute.direct(hashWidth: 3, bytes: [1, 2, 3, 4, 5, 6]);
     final history = ChannelRouteHistoryStore();

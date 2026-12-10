@@ -35,6 +35,9 @@ class ChessChannelNoticeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sentence = l10n.chessNoticeSentence(game, kind);
+    if (kind == ChessChannelNoticeKind.invite) {
+      return _StartRow(sentence: sentence, onOpen: null);
+    }
     if (kind == ChessChannelNoticeKind.started) {
       return _StartRow(sentence: sentence, onOpen: () => _open(context));
     }
@@ -53,7 +56,7 @@ class ChessChannelNoticeTile extends StatelessWidget {
 
 class _StartRow extends StatelessWidget {
   final String sentence;
-  final VoidCallback onOpen;
+  final VoidCallback? onOpen;
 
   const _StartRow({required this.sentence, required this.onOpen});
 

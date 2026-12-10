@@ -6,6 +6,9 @@ import 'chess_game.dart';
 
 /// What a channel chat shows for one chess game.
 enum ChessChannelNoticeKind {
+  /// An invitation, before the game starts.
+  invite,
+
   /// "Alice started a chess game with Bob", kept where the game began.
   started,
 
@@ -35,12 +38,22 @@ class ChessChannelNotice {
   });
 }
 
-/// Notices for [games]: a start row and one live card per game that has
-/// actually begun. Invites, declines and cancellations stay in the games
-/// sheet.
+/// Invitations have one row until play begins. Played games have a start row
+/// and one live card. Declines and cancellations stay in the games sheet.
 List<ChessChannelNotice> chessChannelNotices(Iterable<ChessGame> games) {
   final out = <ChessChannelNotice>[];
   for (final game in games) {
+    if (game.status == ChessGameStatus.invite ||
+        game.status == ChessGameStatus.starting) {
+      out.add(ChessChannelNotice(
+        id: 'chess-invite:${game.key}',
+        channelId: game.channelId,
+        gameId: game.gameId,
+        kind: ChessChannelNoticeKind.invite,
+        at: DateTime.fromMillisecondsSinceEpoch(game.createdAtMs),
+      ));
+      continue;
+    }
     if (!chessGameShowsNotice(game)) continue;
     final rawStartedMs = game.startedAtMs ?? game.createdAtMs;
     final liveMs = game.lastActivityMs;

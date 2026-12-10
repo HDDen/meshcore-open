@@ -4751,6 +4751,9 @@
   "channels_gameNoticesDefault": "Entspricht der App-Einstellung",
   "chess_moveConfirmTitle": "Diesen Zug spielen?",
   "chess_moveConfirmBody": "Möchten Sie {move} wirklich spielen?",
-  "chess_moveConfirmPlay": "Zug spielen"
-
+  "chess_moveConfirmPlay": "Zug spielen",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

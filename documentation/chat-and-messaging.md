@@ -213,3 +213,11 @@ empty results and error/retry content can scroll in a short window.
 Choosing a GIF still inserts it into the composer for review before sending.
 Typing in GIF search does not make requests until submitting the search.
 Closing either picker makes no selection and sends no message.
+
+## Quick compression selection
+
+The chat header menu shows the selected compression mode. In channels it appears
+before Edit channel; in contact and room-server chats it appears before Settings.
+Choose Off, MCMP, SMAZ, Cyr2Lat or MCOtxt. This changes the same local per-chat
+preferences as the existing settings; version, signature and profile options
+remain available there.

@@ -5993,6 +5993,10 @@
   "chess_moveConfirmPlay": "Play move",
   "@chess_moveConfirmPlay": {
     "description": "Confirms and sends the chosen chess move"
-  }
-
+  },
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess",
+  "@chess_noticeInviteReceived": {"placeholders": {"name": {"type": "String"}}}
 }

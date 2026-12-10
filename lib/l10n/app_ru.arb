@@ -4430,6 +4430,9 @@
   "channels_gameNoticesDefault": "Как в настройках приложения",
   "chess_moveConfirmTitle": "Сделать этот ход?",
   "chess_moveConfirmBody": "Вы уверены, что хотите сыграть {move}?",
-  "chess_moveConfirmPlay": "Сделать ход"
-
+  "chess_moveConfirmPlay": "Сделать ход",
+  "chatCompression_menuTitle": "Сжатие",
+  "chatCompression_off": "Выключено",
+  "chess_noticeInviteReceived": "{name} предлагает партию в шахматы",
+  "chess_noticeInviteSent": "Вы отправили запрос игры в шахматы"
 }

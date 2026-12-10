@@ -4620,6 +4620,9 @@
   "channels_gameNoticesDefault": "Az alkalmazás alapértelmezése",
   "chess_moveConfirmTitle": "Meglépi ezt a lépést?",
   "chess_moveConfirmBody": "Biztosan ezt szeretnéd lépni: {move}?",
-  "chess_moveConfirmPlay": "Lépés"
-
+  "chess_moveConfirmPlay": "Lépés",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

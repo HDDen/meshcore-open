@@ -54,7 +54,11 @@ abstract class ChessLink implements Listenable {
 /// for GRP_DATA with [meshcoreOpenDataType] and sends with
 /// [MeshCoreConnector.sendChannelData]; nothing else in the connector is
 /// involved.
-class ConnectorChessLink extends ChangeNotifier implements ChessLink {
+abstract interface class ChessChannelIdentity {
+  String nameForChannel(String channelId);
+}
+
+class ConnectorChessLink extends ChangeNotifier implements ChessLink, ChessChannelIdentity {
   static const int _maxBuffered = 64;
 
   final MeshCoreConnector connector;
@@ -235,6 +239,14 @@ class ConnectorChessLink extends ChangeNotifier implements ChessLink {
     } catch (_) {
       return false;
     }
+  }
+
+  @override
+  String nameForChannel(String channelId) {
+    if (identityKey != null || channelId.startsWith('contact:')) return selfName;
+    final channel = connector.channels.where((c) => c.storageId == channelId).firstOrNull;
+    return channel == null ? selfName
+        : connector.channelSenderNameInEffect(channel.index) ?? selfName;
   }
 
   @override

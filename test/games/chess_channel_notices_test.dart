@@ -70,6 +70,42 @@ void main() {
     await PrefsManager.initialize();
   });
 
+  test('pending invitations have one notice with incoming and own text', () {
+    final ru = lookupAppLocalizations(const Locale('ru'));
+    final game = _game(status: ChessGameStatus.invite);
+    final notice = chessChannelNotices([game]).single;
+    expect(notice.kind, ChessChannelNoticeKind.invite);
+    expect(notice.at.millisecondsSinceEpoch, game.createdAtMs);
+    expect(chessNoticeAction(game, notice.kind), isNull);
+    expect(ru.chessNoticeSentence(game, notice.kind),
+        'Alice предлагает партию в шахматы');
+    game.iAmInviter = true;
+    expect(ru.chessNoticeSentence(game, notice.kind),
+        'Вы отправили запрос игры в шахматы');
+  });
+
+  test('invitation notice tolerates missing or blank inviter', () {
+    final ru = lookupAppLocalizations(const Locale('ru'));
+    final game = _game(status: ChessGameStatus.invite);
+    game.inviter = null;
+    expect(ru.chessNoticeSentence(game, ChessChannelNoticeKind.invite),
+        ru.chess_noticeInviteReceived(ru.chess_unknownPlayer));
+    game.inviter = ChessPlayer.inviter(name: '   ', commitment: Uint8List(16));
+    expect(ru.chessNoticeSentence(game, ChessChannelNoticeKind.invite),
+        ru.chess_noticeInviteReceived(ru.chess_unknownPlayer));
+  });
+
+  test('starting invitations remain visible until replaced by played-game rows', () {
+    final game = _game(status: ChessGameStatus.starting);
+    expect(chessChannelNotices([game]).single.kind, ChessChannelNoticeKind.invite);
+    game.status = ChessGameStatus.active;
+    expect(chessChannelNotices([game]).map((notice) => notice.kind),
+        [ChessChannelNoticeKind.started, ChessChannelNoticeKind.live]);
+    final cancelled = _game(status: ChessGameStatus.finished,
+        endReason: ChessEndReason.cancelled);
+    expect(chessChannelNotices([cancelled]), isEmpty);
+  });
+
   test('a played game has one start row and one live card', () {
     final game = _game(
       mySide: ChessSide.white,

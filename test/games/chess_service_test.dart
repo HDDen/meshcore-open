@@ -32,7 +32,7 @@ class _Mesh {
   }
 }
 
-class _FakeLink extends ChangeNotifier implements ChessLink {
+class _FakeLink extends ChangeNotifier implements ChessLink, ChessChannelIdentity {
   final _Mesh mesh;
   @override
   final String selfName;
@@ -44,6 +44,10 @@ class _FakeLink extends ChangeNotifier implements ChessLink {
   final List<Uint8List> sent = [];
   final List<String> notifications = [];
   bool connected = true;
+  String? channelAlias;
+  @override
+  String nameForChannel(String channelId) =>
+      channelId == _channel ? channelAlias ?? selfName : selfName;
 
   /// The radio does not confirm the next send; [deliverFailed] says whether
   /// the packet went out anyway.
@@ -94,6 +98,23 @@ class _Player {
 }
 
 void main() {
+  test('channel alias is used in invites and matching without renaming existing games', () async {
+    final link = _FakeLink(_Mesh(), 'Radio', 'alias-test')..channelAlias = 'Alias';
+    final service = ChessService(link: link, startHousekeeping: false);
+    addTearDown(link.dispose);
+    addTearDown(service.dispose);
+    final game = await service.createInvite(channelId: _channel);
+    expect(game, isNotNull);
+    expect(game!.inviter!.name, 'Alias');
+    expect((ChessPacket.decode(link.sent.last) as ChessInvitePacket).inviterName, 'Alias');
+    expect(service.isSelf('Alias', channelId: _channel), isTrue);
+    expect(service.isSelf('Radio', channelId: 'contact:peer'), isTrue);
+    link.channelAlias = 'New alias';
+    expect(game.inviter!.name, 'Alias');
+    final next = await service.createInvite(channelId: _channel);
+    expect(next!.inviter!.name, 'New alias');
+  });
+
   late _Mesh mesh;
   late DateTime now;
   final created = <_Player>[];

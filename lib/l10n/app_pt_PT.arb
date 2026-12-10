@@ -2181,6 +2181,9 @@
   "channels_gameNoticesDefault": "Conforme a definição da aplicação",
   "chess_moveConfirmTitle": "Jogar este lance?",
   "chess_moveConfirmBody": "Tem a certeza de que quer jogar {move}?",
-  "chess_moveConfirmPlay": "Jogar"
-
+  "chess_moveConfirmPlay": "Jogar",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

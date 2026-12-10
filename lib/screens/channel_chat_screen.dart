@@ -71,6 +71,7 @@ import '../models/channel.dart';
 import '../models/channel_message.dart';
 import '../models/message_filter.dart';
 import '../models/message_compression.dart';
+import '../widgets/chat_compression_menu.dart';
 import '../models/mco_image_gallery_item.dart';
 import '../models/contact.dart';
 import '../models/image_codec_support.dart' show aeicRatePointForUi;
@@ -1276,6 +1277,8 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     ));
                   case 'channelRoute':
                     unawaited(_editChannelRoute());
+                  case 'compression':
+                    unawaited(ChatCompressionMenu.channel(context.read<MeshCoreConnector>(), widget.channel.index).open(context));
                   case 'editChannel':
                     final connector = context.read<MeshCoreConnector>();
                     showChannelEditSheet(context, connector, widget.channel);
@@ -1317,12 +1320,6 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                 }
               },
               itemBuilder: (context) => [
-                if (widget.channel.storageId != null)
-                  PopupMenuItem(value: 'gameNotices', child: PopupMenuRow(
-                    icon: context.read<AppSettingsService>().gameNoticesVisible(widget.channel.storageId)
-                        ? Icons.check_box : Icons.check_box_outline_blank,
-                    text: context.l10n.channels_gameNotices,
-                  )),
                 PopupMenuItem(
                   value: 'regionFilter',
                   child: PopupMenuRow(
@@ -1341,6 +1338,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     text: context.l10n.chat_searchMessages,
                   ),
                 ),
+                PopupMenuItem(
+                  value: 'compression',
+                  child: PopupMenuRow(icon: Icons.compress,
+                    text: ChatCompressionMenu.channel(context.read<MeshCoreConnector>(), widget.channel.index).label(context)),
+                ),
                 if (!context.read<MeshCoreConnector>().isOfflineMode)
                   PopupMenuItem(
                     value: 'editChannel',
@@ -1358,6 +1360,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                   icon: Icons.sports_esports_outlined,
                   text: chessMenuLabel(context, widget.channel),
                 )),
+                if (widget.channel.storageId != null)
+                  PopupMenuItem(value: 'gameNotices', child: PopupMenuRow(
+                    icon: context.read<AppSettingsService>().gameNoticesVisible(widget.channel.storageId)
+                        ? Icons.check_box : Icons.check_box_outline_blank,
+                    text: context.l10n.channels_gameNotices,
+                  )),
                 if (ChatBackgroundService.channelKey(widget.channel).isNotEmpty &&
                     context.read<ChatBackgroundService?>() != null)
                   PopupMenuItem(

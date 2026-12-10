@@ -4596,6 +4596,9 @@
   "channels_gameNoticesDefault": "Як у налаштуваннях застосунку",
   "chess_moveConfirmTitle": "Зіграти цей хід?",
   "chess_moveConfirmBody": "Ви впевнені, що хочете зіграти {move}?",
-  "chess_moveConfirmPlay": "Зіграти хід"
-
+  "chess_moveConfirmPlay": "Зіграти хід",
+  "chatCompression_menuTitle": "Compression",
+  "chatCompression_off": "Off",
+  "chess_noticeInviteReceived": "{name} offers a game of chess",
+  "chess_noticeInviteSent": "You sent a request to play chess"
 }

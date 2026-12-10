@@ -95,6 +95,9 @@ class _ContactComposerActionsState extends State<ContactComposerActions> {
   Widget build(BuildContext context) {
     final settings = context.watch<AppSettingsService>().settings;
     final connector = widget.connector;
+    final chatContext = ModalRoute.of(context)?.subtreeContext ?? context;
+    final chessContact = widget.contact;
+    final chessIdentity = widget.identityKey;
     return ChatAdditionalActionsButton(
       canvasActive: settings.canvasActive,
       offlineMode: connector.isOfflineMode,
@@ -111,7 +114,11 @@ class _ContactComposerActionsState extends State<ContactComposerActions> {
         send: (text) => widget.onSend(quickAnswerText: text),
       )),
       onOpenChess: widget.contact.type == advTypeChat
-          ? () => unawaited(showChessGamesSheet(context, null, contact: widget.contact, identityKey: widget.identityKey))
+          ? () {
+              if (chatContext.mounted) {
+                unawaited(showChessGamesSheet(chatContext, null, contact: chessContact, identityKey: chessIdentity));
+              }
+            }
           : null,
       onSendGif: _showGifPicker,
       onSendIpfs: settings.uploadIpfsEndpoint.trim().isNotEmpty && !_ipfsUploading

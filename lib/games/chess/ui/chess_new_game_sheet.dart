@@ -20,7 +20,8 @@ List<String> recentChannelSenders(
   Channel channel, {
   int limit = 30,
 }) {
-  final self = (connector.selfName ?? '').trim().toLowerCase();
+  final self = (connector.channelSenderNameInEffect(channel.index) ??
+      connector.selfName ?? '').trim().toLowerCase();
   final seen = <String>{};
   final out = <String>[];
   final messages = connector.getChannelMessages(channel);

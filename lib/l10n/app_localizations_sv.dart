@@ -11692,4 +11692,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get chess_moveConfirmPlay => 'Spela draget';
+
+  @override
+  String get chatCompression_menuTitle => 'Compression';
+
+  @override
+  String get chatCompression_off => 'Off';
+
+  @override
+  String chess_noticeInviteReceived(String name) {
+    return '$name offers a game of chess';
+  }
+
+  @override
+  String get chess_noticeInviteSent => 'You sent a request to play chess';
 }

@@ -108,7 +108,8 @@ class _ChannelRoutingSheetState extends State<ChannelRoutingSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final route = _route;
-    return ListView(controller: widget.scrollController,
+    return Column(children: [
+      Expanded(child: ListView(controller: widget.scrollController,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
         Text(l10n.routing_title, style: theme.textTheme.headlineSmall),
         Text(widget.channel.name.isEmpty
@@ -159,15 +160,20 @@ class _ChannelRoutingSheetState extends State<ChannelRoutingSheet> {
         ChannelRouteHistoryList(channelId: widget.channel.storageId!,
           contacts: widget.contacts, selected: _route, enabled: !_saving,
           onSelect: (route) => setState(() { _route = route; _invalid = false; })),
-        const SizedBox(height: 12),
-        Row(children: [
+      ])),
+      SafeArea(top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(children: [
           Expanded(child: TextButton(onPressed: _saving ? null
               : () => Navigator.pop(context), child: Text(l10n.common_cancel))),
           const SizedBox(width: 12),
           Expanded(child: FilledButton(key: const ValueKey('channel-route-save'),
               onPressed: _saving || _invalid ? null : _save,
               child: Text(l10n.common_save))),
-        ]),
-      ]);
+          ]),
+        ),
+      ),
+    ]);
   }
 }

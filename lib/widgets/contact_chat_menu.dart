@@ -11,6 +11,7 @@ import '../screens/telemetry_screen.dart';
 import '../services/chat_background_service.dart';
 import 'chat_background.dart';
 import 'contact_settings_dialog.dart';
+import 'chat_compression_menu.dart';
 import 'popup_menu_row.dart';
 
 /// The same header actions for radio-key and additional-key conversations.
@@ -46,6 +47,8 @@ class ContactChatMenu extends StatelessWidget {
           onSearch();
         case 'info':
           _showContactInfo(context);
+        case 'compression':
+          unawaited(ChatCompressionMenu.contact(connector, contact.publicKeyHex).open(context));
         case 'settings':
           unawaited(showContactSettingsDialog(
             context,
@@ -85,6 +88,11 @@ class ContactChatMenu extends StatelessWidget {
         PopupMenuItem(
           value: 'telemetry',
           child: PopupMenuRow(icon: Icons.bar_chart, text: context.l10n.contact_telemetry),
+        ),
+        PopupMenuItem(
+          value: 'compression',
+          child: PopupMenuRow(icon: Icons.compress,
+            text: ChatCompressionMenu.contact(connector, contact.publicKeyHex).label(context)),
         ),
         PopupMenuItem(
           value: 'settings',
