@@ -164,6 +164,13 @@ class PortableAppSettings {
       for (final key in _keysFor(item))
         if (json.containsKey(key)) key: json[key],
     };
+    if (item == extension && json.containsKey('mcoa')) {
+      final extra = json['mcoa'];
+      if (extra is! Map || extra.keys.any((key) => key is! String)) {
+        throw const FormatException('Invalid extension settings');
+      }
+      values['mcoa'] = Map<String, Object?>.from(extra);
+    }
     try {
       AppSettings.fromJson(values);
     } on Object {
@@ -172,13 +179,16 @@ class PortableAppSettings {
     return PortableAppSettings._(Map.unmodifiable(values));
   }
 
-  factory PortableAppSettings.capture(String item, AppSettings settings) =>
+  factory PortableAppSettings.capture(String item, AppSettings settings, {
+    Map<String, Object?> a = const {},
+  }) =>
       PortableAppSettings.read(item, {
         'active_theme_id': null,
         'custom_themes': const [],
         'holiday_auto_switch': false,
         'holiday_animations_enabled': false,
         ...settings.toJson(),
+        if (item == extension && a.isNotEmpty) 'mcoa': a,
       });
 
   bool get isEmpty => values.isEmpty;

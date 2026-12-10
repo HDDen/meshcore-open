@@ -2,6 +2,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:mco_service/mco_service.dart';
 
 import '../connector/meshcore_connector.dart';
 import '../helpers/backup_additional_identities.dart';
@@ -235,7 +236,10 @@ class _BackupScreenState extends State<BackupScreen> {
           PortableAppSettings.extension,
           ...PortableAppSettings.secretKeys.keys,
         ])
-          if (items.contains(item)) item: PortableAppSettings.capture(item, app),
+          if (items.contains(item)) item: PortableAppSettings.capture(item, app,
+            a: !official && item == PortableAppSettings.extension
+                ? context.read<SettingsSectionsService?>()?.mcoB0() ?? const {}
+                : const {}),
       };
       final display = items.contains(PortableAppSettings.shared)
           ? AppSettingsBackup.capture(app)
@@ -464,7 +468,14 @@ class _BackupScreenState extends State<BackupScreen> {
           }
         case BackupRestoreSection.portableSettings:
           final service = context.read<AppSettingsService>();
-          final next = plan.portableSettings[settingsItem]!.mergeInto(service.settings);
+          final selected = plan.portableSettings[settingsItem]!;
+          if (settingsItem == PortableAppSettings.extension) {
+            final extra = selected.values['mcoa'];
+            if (extra is Map<String, Object?>) {
+              await context.read<SettingsSectionsService?>()?.mcoB1(extra);
+            }
+          }
+          final next = selected.mergeInto(service.settings);
           await service.updateSettings(next);
         case BackupRestoreSection.regions:
           final regions = {
