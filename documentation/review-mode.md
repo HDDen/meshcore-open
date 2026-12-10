@@ -4,15 +4,19 @@ Review mode is a hidden mode for Google Play and App Store reviewers who have no
 
 ## Entering and Exiting
 
-1. Open the **Connect** (scanner) screen.
-2. **Long-press the "MeshCore Open" title.**
+1. Open the **Connect a radio** screen.
+2. **Long-press the "Connect a radio" title.**
 3. Tap **Enter** in the dialog. The app connects to the simulated radio and opens the channel list.
 
 While review mode is active, a banner at the top of the channel and contact lists shows **Send test message** and **Exit**. Tap **Exit**, or disconnect as usual, to leave review mode. The simulator is shut down, its data is deleted, and the app returns to the Connect screen.
 
+Entering and leaving review mode both close all of the app's notifications, as connecting a different radio does, so a notification from one cannot open, mark read or mute a chat of the other. If the app is killed or quit while in review mode, its notifications stay until a real radio connects.
+
+On Android, swiping the app away from recent apps does not end review mode: the background service keeps running and simulated messages keep arriving. Use **Exit** or disconnect to end it.
+
 ## What the Simulated Radio Provides
 
-- 6 contacts (4 people, the **Hilltop Repeater** and the **Trailhead Room**), the **Public** channel and 2 more channels (**Hiking Group** and **Local Net**), with seeded message history.
+- 8 contacts (Maya, Jordan, Sam, Ranger Pat, Big Brother, the **Hilltop Repeater**, **z-repeater**, and the **Trailhead Room**), the **Public** channel and 2 more channels (**Hiking Group** and **Local Net**), with seeded message history.
 - The room accepts any password. Repeater login always fails, because repeater administration needs real hardware.
 - A new incoming message about every 45 seconds, alternating between direct and channel messages.
 - Automatic replies to messages you send to a person or the room: the ACK arrives after about 1.5 seconds and the reply about 4 seconds later. Channel messages get a reply from a channel member about 4 seconds after sending.
@@ -28,7 +32,7 @@ Channel mutes are app-wide and stored by channel name, so muting the simulated *
 
 Review mode works on Android, iOS, desktop, and web; it is not platform-gated.
 
-- Web has no system notifications.
+- On web, the browser must allow notifications first: tap **Turn on** in the card on the Contacts or Channels list, or turn on **Enable Notifications** in App Settings. See [Notifications on web](notifications.md#web).
 - On iOS, the simulator's timers run only while the app is in the foreground, so scheduled messages stop in the background. Use **Send test message** in the foreground.
 - iOS notifications have no reply actions.
 
@@ -36,7 +40,7 @@ Review mode works on Android, iOS, desktop, and web; it is not platform-gated.
 
 Simulated messages go through the normal notification pipeline. A notification is shown when all of these hold:
 
-- Notifications are allowed by the OS (Android 13+ requires granting the permission) and **Enable Notifications** is on in App Settings.
+- Notifications are allowed by the OS or the browser (Android 13+ and web require granting the permission) and **Enable Notifications** is on in App Settings.
 - **Message Notifications** (direct) or **Channel Message Notifications** (channel) is on.
 - The channel is not muted (there is no per-contact muting).
 - The message is incoming and the sender is a known chat or room contact (direct messages from other contact types are not notified).

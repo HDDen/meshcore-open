@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -108,6 +110,16 @@ Future<OutgoingTranslation?> translateOutgoingText(
   return OutgoingTranslation(text);
 }
 
+/// Starts [send] without waiting for it and logs any error. A failed channel
+/// message is already marked failed on its bubble.
+void dispatchChatSend(Future<void> send, {String logTag = 'Chat'}) {
+  unawaited(
+    send.catchError((Object e) {
+      appLogger.warn('Send failed: $e', tag: logTag);
+    }),
+  );
+}
+
 /// Shares the radio's own position as a map marker through [send]. Uses the
 /// same [guard] as typed messages so it can't race or flood alongside them.
 Future<void> shareMyLocationMarker({
@@ -216,6 +228,45 @@ Future<bool> confirmClearChat(
         ),
       ],
     ),
+  );
+  return confirmed == true;
+}
+
+/// Asks before removing [count] bookmarked messages.
+Future<bool> confirmRemoveBookmarks(
+  BuildContext context, {
+  int count = 1,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      final l10n = dialogContext.l10n;
+      return AlertDialog(
+        title: Text(
+          count == 1
+              ? l10n.bookmarks_removeConfirmTitle
+              : l10n.bookmarks_removeSelectedConfirmTitle,
+        ),
+        content: Text(
+          count == 1
+              ? l10n.bookmarks_removeConfirmMessage
+              : l10n.bookmarks_removeSelectedConfirmMessage(count),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.common_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
+            child: Text(l10n.common_remove),
+          ),
+        ],
+      );
+    },
   );
   return confirmed == true;
 }

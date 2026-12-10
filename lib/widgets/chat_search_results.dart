@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../helpers/message_search.dart';
+import '../utils/fuzzy_search.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/l10n.dart';
 import 'chat_day_separator.dart';
 import 'empty_state.dart';
+import 'sync_progress_overlay.dart';
 
 /// Results list for "search in this chat". Loads the full history through
 /// [loadEntries] (once, cached) and re-filters on each debounced [query].
@@ -86,10 +88,7 @@ class _ChatSearchResultsState extends State<ChatSearchResults> {
     final showEmpty = !_loading && _results.isEmpty;
     return Column(
       children: [
-        SizedBox(
-          height: 3,
-          child: _loading ? const LinearProgressIndicator() : null,
-        ),
+        MeshProgressBar(active: _loading),
         if (!_loading && _results.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
@@ -155,8 +154,11 @@ class _ResultRow extends StatelessWidget {
     final body = translated != null && translated.isNotEmpty
         ? translated
         : entry.text;
-    // Show whichever text actually contains the query.
-    final shown = body.toLowerCase().contains(needle) ? body : entry.text;
+    // Show whichever text actually contains the query, including a match
+    // that ignores separators (`zrepeater` in `z-repeater`).
+    final shown = fuzzyCoveredRanges(body, needle).isNotEmpty
+        ? body
+        : entry.text;
     return InkWell(
       onTap: onTap,
       onLongPress: () async {
@@ -217,19 +219,18 @@ class _ResultRow extends StatelessWidget {
     ColorScheme scheme,
   ) {
     if (needle.isEmpty) return Text(text, style: style);
-    final lower = text.toLowerCase();
-    // Case folding can change length for exotic characters; skip highlighting
-    // rather than risk misaligned ranges.
-    if (lower.length != text.length) return Text(text, style: style);
+    final ranges = fuzzyCoveredRanges(text, needle);
+    if (ranges.isEmpty) return Text(text, style: style);
     final spans = <TextSpan>[];
     var start = 0;
-    while (true) {
-      final at = lower.indexOf(needle, start);
-      if (at < 0) break;
-      if (at > start) spans.add(TextSpan(text: text.substring(start, at)));
+    for (final range in ranges) {
+      if (range.start < start || range.end > text.length) continue;
+      if (range.start > start) {
+        spans.add(TextSpan(text: text.substring(start, range.start)));
+      }
       spans.add(
         TextSpan(
-          text: text.substring(at, at + needle.length),
+          text: text.substring(range.start, range.end),
           style: TextStyle(
             fontWeight: FontWeight.w800,
             backgroundColor: scheme.primaryContainer,
@@ -237,8 +238,9 @@ class _ResultRow extends StatelessWidget {
           ),
         ),
       );
-      start = at + needle.length;
+      start = range.end;
     }
+    if (spans.isEmpty) return Text(text, style: style);
     if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
     return Text.rich(TextSpan(style: style, children: spans));
   }

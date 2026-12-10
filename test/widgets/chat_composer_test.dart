@@ -16,7 +16,9 @@ import 'package:meshcore_open/storage/prefs_manager.dart';
 import 'package:meshcore_open/theme/mesh_theme.dart';
 import 'package:meshcore_open/widgets/byte_count_input.dart';
 import 'package:meshcore_open/widgets/chat_background.dart';
+import 'package:meshcore_open/helpers/mention_autocomplete.dart';
 import 'package:meshcore_open/widgets/chat_composer.dart';
+import 'package:meshcore_open/widgets/mention_suggestions.dart';
 import 'package:meshcore_open/widgets/connect_sheet.dart';
 import 'package:meshcore_open/widgets/gif_message.dart';
 import 'package:meshcore_open/widgets/message_translation_button.dart';
@@ -25,9 +27,13 @@ final _l10n = lookupAppLocalizations(const Locale('en'));
 
 class _Connector extends MeshCoreConnector {
   bool connected = true;
+  bool reconnecting = false;
 
   @override
   bool get isConnected => connected;
+
+  @override
+  bool get isAutoReconnectScheduled => reconnecting;
 }
 
 class _Harness {
@@ -65,6 +71,8 @@ Widget _app(
   Widget? replyPreview,
   bool disableAnimations = false,
   Brightness brightness = Brightness.light,
+  List<ChatComposerAction>? actions,
+  List<MentionCandidate> Function()? mentionCandidates,
 }) {
   final composer = ChatComposer(
     controller: h.controller,
@@ -72,13 +80,16 @@ Widget _app(
     maxBytes: maxBytes,
     onSend: () => h.sends++,
     sendTooltip: _l10n.chat_sendMessage,
-    actionsBuilder: () => [
-      ChatComposerAction(
-        id: 'gif',
-        icon: Icons.gif_box,
-        label: _l10n.chat_sendGif,
-      ),
-    ],
+    mentionCandidates: mentionCandidates,
+    actionsBuilder: () =>
+        actions ??
+        [
+          ChatComposerAction(
+            id: 'gif',
+            icon: Icons.gif_box,
+            label: _l10n.chat_sendGif,
+          ),
+        ],
     onAction: h.actions.add,
     replyPreview: replyPreview,
   );
@@ -117,8 +128,16 @@ Widget _app(
   );
 }
 
+List<MentionCandidate> _nicknames() => const [
+  MentionCandidate(name: 'Big Brother', priority: 0, subtitle: 'Recent'),
+  MentionCandidate(name: 'z-repeater'),
+  MentionCandidate(name: 'Maya'),
+  MentionCandidate(name: 'Ranger 🌲 Pat'),
+];
+
 Finder get _plus => find.byTooltip(_l10n.chat_selectSendAction);
 Finder get _send => find.byTooltip(_l10n.chat_sendMessage);
+Finder get _menu => find.byKey(ChatComposer.actionMenuKey);
 Finder get _bubble => find.byKey(ChatComposer.bubbleKey);
 
 Future<void> _type(WidgetTester tester, String text) async {
@@ -360,6 +379,58 @@ void main() {
     expect(_plus, findsOneWidget);
   });
 
+  testWidgets(
+    'Shift+Enter adds a new line at the cursor or over a selection, Enter sends',
+    (tester) async {
+      final h = await _harness(tester);
+      await tester.pumpWidget(_app(h));
+      await _type(tester, 'ab');
+      h.controller.selection = const TextSelection.collapsed(offset: 1);
+
+      // Hardware Enter reaches the field as the send action, with or without
+      // Shift (web, desktop apps, iOS).
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      expect(h.sends, 0);
+      expect(h.controller.text, 'a\nb');
+      expect(h.controller.selection, const TextSelection.collapsed(offset: 2));
+      expect(h.focusNode.hasFocus, isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump();
+      expect(h.sends, 1);
+
+      await _type(tester, 'abcd');
+      h.controller.selection = const TextSelection(
+        baseOffset: 3,
+        extentOffset: 1,
+      );
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      expect(h.controller.text, 'a\nd');
+      expect(h.controller.selection, const TextSelection.collapsed(offset: 2));
+    },
+  );
+
+  testWidgets('Shift+Enter adds no new line past the byte limit', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, maxBytes: 3));
+    await _type(tester, 'abc');
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(h.sends, 0);
+    expect(h.controller.text, 'abc');
+  });
+
   testWidgets('translate button sits inside the bubble when enabled', (
     tester,
   ) async {
@@ -378,6 +449,180 @@ void main() {
       find.descendant(of: translate, matching: find.byType(Tooltip)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('+ menu opens above the button and grows upward from it', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h));
+    await tester.pumpAndSettle();
+    final plusTop = tester.getTopLeft(_plus).dy;
+    final plusRight = tester.getTopRight(_plus).dx;
+
+    await tester.tap(_plus);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final early = tester.getRect(_menu);
+    await tester.pump(const Duration(milliseconds: 50));
+    final later = tester.getRect(_menu);
+    expect(later.top, lessThan(early.top));
+    expect(later.bottom, closeTo(early.bottom, 0.01));
+    expect(later.height, greaterThan(early.height));
+
+    await tester.pumpAndSettle();
+    final open = tester.getRect(_menu);
+    expect(open.bottom, closeTo(early.bottom, 0.01));
+    expect(open.bottom, lessThanOrEqualTo(plusTop));
+    // Trailing edges line up (the tap target is a little wider than the
+    // visible button).
+    expect(open.right, closeTo(plusRight, 3));
+    expect(open.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+    // The card hugs a short label instead of filling the width cap.
+    expect(open.width, lessThan(280));
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    final closing = tester.getRect(_menu);
+    expect(closing.bottom, closeTo(open.bottom, 0.01));
+    expect(closing.height, lessThan(open.height));
+    await tester.pumpAndSettle();
+    expect(_menu, findsNothing);
+  });
+
+  testWidgets('+ menu opens at once with animations disabled', (tester) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, disableAnimations: true));
+    await tester.pumpAndSettle();
+    await tester.tap(_plus);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(_l10n.chat_sendGif), findsOneWidget);
+    expect(
+      tester.getRect(_menu).height,
+      greaterThanOrEqualTo(kMinInteractiveDimension),
+    );
+    expect(
+      tester.getRect(_menu).bottom,
+      lessThanOrEqualTo(tester.getTopLeft(_plus).dy),
+    );
+  });
+
+  testWidgets('+ menu keeps focus on the text field', (tester) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h));
+    await tester.pumpAndSettle();
+    h.focusNode.requestFocus();
+    await tester.pumpAndSettle();
+    expect(h.focusNode.hasFocus, isTrue);
+
+    await tester.tap(_plus);
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.chat_sendGif), findsOneWidget);
+    expect(h.focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('tapping outside the + menu closes it without an action', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h));
+    await tester.pumpAndSettle();
+    await tester.tap(_plus);
+    await tester.pumpAndSettle();
+    expect(_menu, findsOneWidget);
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(_menu, findsNothing);
+    expect(h.actions, isEmpty);
+  });
+
+  for (final scale in [1.3, 2.0]) {
+    testWidgets('+ menu stays above the button at 320dp, ${scale}x text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final h = await _harness(tester);
+      await tester.pumpWidget(
+        _app(
+          h,
+          actions: [
+            for (var i = 0; i < 4; i++)
+              ChatComposerAction(
+                id: 'a$i',
+                icon: Icons.gif_box,
+                label: 'A rather long action label number $i for the menu',
+              ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_plus);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final menu = tester.getRect(_menu);
+      expect(menu.bottom, lessThanOrEqualTo(tester.getTopLeft(_plus).dy));
+      expect(menu.left, greaterThanOrEqualTo(0));
+      expect(menu.right, lessThanOrEqualTo(320));
+      expect(menu.top, greaterThanOrEqualTo(0));
+
+      await tester.tap(find.textContaining('number 3'));
+      await tester.pumpAndSettle();
+      expect(h.actions, ['a3']);
+    });
+  }
+
+  testWidgets('+ menu re-clamps into the viewport when it shrinks while open', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final h = await _harness(tester);
+    await tester.pumpWidget(
+      _app(
+        h,
+        actions: [
+          for (var i = 0; i < 6; i++)
+            ChatComposerAction(
+              id: 'a$i',
+              icon: Icons.gif_box,
+              label: 'A rather long action label number $i for the menu',
+            ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(_plus);
+    await tester.pumpAndSettle();
+    final before = tester.getRect(_menu);
+    expect(find.textContaining('number 5'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(240, 320);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final after = tester.getRect(_menu);
+    expect(after.width, lessThan(before.width));
+    expect(after.height, lessThan(before.height));
+    expect(after.left, greaterThanOrEqualTo(0));
+    expect(after.right, lessThanOrEqualTo(240));
+    expect(after.top, greaterThanOrEqualTo(0));
+    expect(after.bottom, lessThanOrEqualTo(tester.getTopLeft(_plus).dy));
+
+    await tester.drag(
+      find.descendant(of: _menu, matching: find.byType(Scrollable)),
+      const Offset(0, -1000),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('number 5'));
+    await tester.pumpAndSettle();
+    expect(h.actions, ['a5']);
   });
 
   testWidgets('panel is solid without a chat background and transparent '
@@ -411,6 +656,23 @@ void main() {
     expect(panelFill, findsNothing);
     // Incoming-bubble colour keeps the text readable over the background.
     expect(bubbleColor(), scheme.surfaceContainerLow);
+  });
+
+  testWidgets('offline bar says when the app is reconnecting', (tester) async {
+    final h = await _harness(tester);
+    h.connector.connected = false;
+    await tester.pumpWidget(_app(h));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.common_connect), findsOneWidget);
+    expect(find.text(_l10n.appBar_reconnecting), findsNothing);
+
+    h.connector.reconnecting = true;
+    h.connector.notifyListeners();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text(_l10n.chat_composerOffline), findsOneWidget);
+    expect(find.text(_l10n.appBar_reconnecting), findsOneWidget);
+    expect(find.text(_l10n.common_connect), findsNothing);
   });
 
   testWidgets('offline bar uses the same bubble and height as the composer', (
@@ -506,7 +768,117 @@ void main() {
         h.connector.notifyListeners();
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+
+        h.connector.reconnecting = true;
+        h.connector.notifyListeners();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
       });
     }
   }
+
+  testWidgets('@ offers nicknames and inserts @[Name]', (tester) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, mentionCandidates: _nicknames));
+    await tester.pumpAndSettle();
+
+    await _type(tester, '@');
+    expect(find.byKey(MentionSuggestionList.listKey), findsOneWidget);
+    expect(find.text('Big Brother'), findsOneWidget);
+    expect(find.text('Recent'), findsOneWidget);
+    expect(find.text('z-repeater'), findsOneWidget);
+
+    await _type(tester, '@bigbro');
+    expect(find.text('Big Brother'), findsOneWidget);
+    expect(find.text('Maya'), findsNothing);
+    await tester.tap(find.text('Big Brother'));
+    await tester.pumpAndSettle();
+    expect(h.controller.text, '@[Big Brother] ');
+    expect(h.controller.selection.extentOffset, h.controller.text.length);
+    expect(find.byKey(MentionSuggestionList.listKey), findsNothing);
+  });
+
+  testWidgets('@ query is fuzzy, including emoji names', (tester) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, mentionCandidates: _nicknames));
+    await tester.pumpAndSettle();
+
+    await _type(tester, '@zrepeater');
+    expect(find.text('z-repeater'), findsOneWidget);
+    expect(find.text('Big Brother'), findsNothing);
+
+    await _type(tester, '@ranger');
+    expect(find.text('Ranger 🌲 Pat'), findsOneWidget);
+    await tester.tap(find.text('Ranger 🌲 Pat'));
+    await tester.pumpAndSettle();
+    expect(h.controller.text, '@[Ranger 🌲 Pat] ');
+  });
+
+  testWidgets('@ only starts at a word boundary and space dismisses it', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, mentionCandidates: _nicknames));
+    await tester.pumpAndSettle();
+
+    await _type(tester, 'mail@maya');
+    expect(find.byKey(MentionSuggestionList.listKey), findsNothing);
+
+    await _type(tester, 'hello @ma');
+    expect(find.text('Maya'), findsOneWidget);
+    expect(find.text('Big Brother'), findsNothing);
+
+    await _type(tester, 'hello @ma ');
+    expect(find.byKey(MentionSuggestionList.listKey), findsNothing);
+  });
+
+  testWidgets('arrows and Enter insert the highlighted nickname', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, mentionCandidates: _nicknames));
+    await tester.pumpAndSettle();
+
+    await _type(tester, '@');
+    expect(find.text('Big Brother'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(h.controller.text, '@[z-repeater] ');
+    expect(h.sends, 0);
+  });
+
+  testWidgets('a mention past the byte limit is not inserted', (tester) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(
+      _app(h, maxBytes: 6, mentionCandidates: _nicknames),
+    );
+    await tester.pumpAndSettle();
+
+    await _type(tester, '@ma');
+    expect(find.text('Maya'), findsOneWidget);
+    await tester.tap(find.text('Maya'));
+    await tester.pumpAndSettle();
+    expect(h.controller.text, '@ma');
+    expect(h.sends, 0);
+  });
+
+  testWidgets('Escape hides suggestions and Send still sends the draft', (
+    tester,
+  ) async {
+    final h = await _harness(tester);
+    await tester.pumpWidget(_app(h, mentionCandidates: _nicknames));
+    await tester.pumpAndSettle();
+
+    await _type(tester, '@big');
+    expect(find.text('Big Brother'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byKey(MentionSuggestionList.listKey), findsNothing);
+
+    await tester.tap(_send);
+    expect(h.sends, 1);
+    expect(h.controller.text, '@big');
+  });
 }

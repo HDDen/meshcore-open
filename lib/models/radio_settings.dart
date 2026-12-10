@@ -152,6 +152,16 @@ class RadioSettings {
       ),
     ),
     (
+      'India',
+      RadioSettings(
+        frequencyMHz: 867.200,
+        bandwidth: LoRaBandwidth.bw62_5,
+        spreadingFactor: LoRaSpreadingFactor.sf7,
+        codingRate: LoRaCodingRate.cr4_5,
+        txPowerDbm: 22,
+      ),
+    ),
+    (
       'New Zealand',
       RadioSettings(
         frequencyMHz: 917.375,
@@ -462,6 +472,16 @@ class RadioSettings {
       ),
     ),
     (
+      'Slovakia',
+      RadioSettings(
+        frequencyMHz: 869.618,
+        bandwidth: LoRaBandwidth.bw62_5,
+        spreadingFactor: LoRaSpreadingFactor.sf7,
+        codingRate: LoRaCodingRate.cr4_5,
+        txPowerDbm: 14,
+      ),
+    ),
+    (
       'Switzerland',
       RadioSettings(
         frequencyMHz: 869.618,
@@ -487,6 +507,26 @@ class RadioSettings {
         frequencyMHz: 902.250,
         bandwidth: LoRaBandwidth.bw500,
         spreadingFactor: LoRaSpreadingFactor.sf11,
+        codingRate: LoRaCodingRate.cr4_5,
+        txPowerDbm: 22,
+      ),
+    ),
+    (
+      'USA Sacramento-Foothills',
+      RadioSettings(
+        frequencyMHz: 909.875,
+        bandwidth: LoRaBandwidth.bw62_5,
+        spreadingFactor: LoRaSpreadingFactor.sf9,
+        codingRate: LoRaCodingRate.cr4_5,
+        txPowerDbm: 22,
+      ),
+    ),
+    (
+      'USA Southern California',
+      RadioSettings(
+        frequencyMHz: 927.875,
+        bandwidth: LoRaBandwidth.bw62_5,
+        spreadingFactor: LoRaSpreadingFactor.sf7,
         codingRate: LoRaCodingRate.cr4_5,
         txPowerDbm: 22,
       ),

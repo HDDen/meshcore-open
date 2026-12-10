@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    show WebNotificationPermission;
 import 'package:provider/provider.dart';
 
 import '../connector/meshcore_connector.dart';
@@ -13,6 +15,7 @@ import '../services/notification_service.dart';
 import '../utils/platform_info.dart';
 import '../widgets/adaptive_app_bar_title.dart';
 import '../widgets/image_codec_models_section.dart';
+import '../widgets/confirm_clear_dialog.dart';
 import '../widgets/cyr2lat_profile_dialog.dart';
 import '../widgets/language_picker_sheet.dart';
 import '../widgets/mesh_nav_tile.dart';
@@ -61,12 +64,14 @@ class AppSettingsScreen extends StatelessWidget {
                 child: _settingsCard(_buildAppearanceContent),
               ),
 
-              // NOTIFICATIONS
-              SectionHeader(context.l10n.appSettings_notifications),
-              MeshCard(
-                padding: EdgeInsets.zero,
-                child: _settingsCard(_buildNotificationsContent),
-              ),
+              // NOTIFICATIONS: hidden in a browser that cannot show them.
+              if (NotificationService().isSupported) ...[
+                SectionHeader(context.l10n.appSettings_notifications),
+                const MeshCard(
+                  padding: EdgeInsets.zero,
+                  child: NotificationsSettingsSection(),
+                ),
+              ],
 
               // MESSAGING
               SectionHeader(context.l10n.appSettings_messaging),
@@ -266,156 +271,6 @@ class AppSettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildNotificationsContent(
-    BuildContext context,
-    AppSettingsService settingsService,
-  ) {
-    final notifEnabled = settingsService.settings.notificationsEnabled;
-    return Column(
-      children: [
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 4,
-          ),
-          secondary: const Icon(Icons.notifications_outlined, size: 24),
-          title: Text(context.l10n.appSettings_enableNotifications),
-          subtitle: Text(context.l10n.appSettings_enableNotificationsSubtitle),
-          value: settingsService.settings.notificationsEnabled,
-          onChanged: (value) async {
-            if (value) {
-              final granted = await NotificationService().requestPermissions();
-              if (!granted) {
-                if (context.mounted) {
-                  showDismissibleSnackBar(
-                    context,
-                    content: Text(
-                      context.l10n.appSettings_notificationPermissionDenied,
-                    ),
-                    duration: const Duration(seconds: 2),
-                  );
-                }
-                return;
-              }
-            }
-            await settingsService.setNotificationsEnabled(value);
-            if (context.mounted) {
-              showDismissibleSnackBar(
-                context,
-                content: Text(
-                  value
-                      ? context.l10n.appSettings_notificationsEnabled
-                      : context.l10n.appSettings_notificationsDisabled,
-                ),
-                duration: const Duration(seconds: 2),
-              );
-            }
-          },
-        ),
-        const Divider(height: 1, indent: 16),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 4,
-          ),
-          secondary: Icon(
-            Icons.message_outlined,
-            size: 24,
-            color: notifEnabled ? null : Theme.of(context).disabledColor,
-          ),
-          title: Text(
-            context.l10n.appSettings_messageNotifications,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          subtitle: Text(
-            context.l10n.appSettings_messageNotificationsSubtitle,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          value: settingsService.settings.notifyOnNewMessage,
-          onChanged: notifEnabled
-              ? (value) => settingsService.setNotifyOnNewMessage(value)
-              : null,
-        ),
-        if (PlatformInfo.isAndroid) ...[
-          const Divider(height: 1, indent: 16),
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 4,
-            ),
-            leading: const Icon(Icons.battery_saver_outlined, size: 24),
-            title: Text(context.l10n.appSettings_batteryOptimization),
-            subtitle: Text(
-              context.l10n.appSettings_batteryOptimizationSubtitle,
-            ),
-            trailing: const Icon(Icons.open_in_new, size: 24),
-            onTap: BackgroundService.openBatteryOptimizationSettings,
-          ),
-        ],
-        const Divider(height: 1, indent: 16),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 4,
-          ),
-          secondary: Icon(
-            Icons.forum_outlined,
-            size: 24,
-            color: notifEnabled ? null : Theme.of(context).disabledColor,
-          ),
-          title: Text(
-            context.l10n.appSettings_channelMessageNotifications,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          subtitle: Text(
-            context.l10n.appSettings_channelMessageNotificationsSubtitle,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          value: settingsService.settings.notifyOnNewChannelMessage,
-          onChanged: notifEnabled
-              ? (value) => settingsService.setNotifyOnNewChannelMessage(value)
-              : null,
-        ),
-        const Divider(height: 1, indent: 16),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 4,
-          ),
-          secondary: Icon(
-            Icons.cell_tower,
-            size: 24,
-            color: notifEnabled ? null : Theme.of(context).disabledColor,
-          ),
-          title: Text(
-            context.l10n.appSettings_advertisementNotifications,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          subtitle: Text(
-            context.l10n.appSettings_advertisementNotificationsSubtitle,
-            style: TextStyle(
-              color: notifEnabled ? null : Theme.of(context).disabledColor,
-            ),
-          ),
-          value: settingsService.settings.notifyOnNewAdvert,
-          onChanged: notifEnabled
-              ? (value) => settingsService.setNotifyOnNewAdvert(value)
-              : null,
-        ),
-      ],
-    );
-  }
-
   Widget _buildMessagingContent(
     BuildContext context,
     AppSettingsService settingsService,
@@ -472,6 +327,18 @@ class AppSettingsScreen extends StatelessWidget {
           ),
           value: settingsService.settings.showCompressionIndicator,
           onChanged: settingsService.setShowCompressionIndicator,
+        ),
+        const Divider(height: 1, indent: 16),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          secondary: const Icon(Icons.extension_outlined, size: 24),
+          title: Text(context.l10n.appSettings_gameNotices),
+          subtitle: Text(context.l10n.appSettings_gameNoticesSubtitle),
+          value: settingsService.settings.showChannelGameNotices,
+          onChanged: settingsService.setShowChannelGameNotices,
         ),
       ],
     );
@@ -745,49 +612,53 @@ class AppSettingsScreen extends StatelessWidget {
           subtitle: context.l10n.appSettings_ipfsImageLinksSubtitle,
           onTap: () => _showIpfsImageLinksDialog(context, settingsService),
         ),
-        const Divider(height: 1, indent: 16),
-        _ScrollIntoViewOnce(
-          enabled: focusImageMessages,
-          child: SwitchListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 4,
-            ),
-            secondary: const Icon(Icons.image_outlined, size: 24),
-            title: Text(context.l10n.imageMessages_enableTitle),
-            subtitle: Text(context.l10n.imageMessages_enableSubtitle),
-            value: settingsService.settings.imageMessagesEnabled,
-            onChanged: (value) async {
-              // ImageCodecService.availability requires BOTH the app-level
-              // toggle and its own `enabled` preference; one switch drives both
-              // so the user is never left with a silently half-on feature.
-              final codec = _imageCodecService(context);
-              await settingsService.setImageMessagesEnabled(value);
-              await codec?.setEnabled(value);
-            },
-          ),
-        ),
-        SettingsReveal(
-          visible: settingsService.settings.imageMessagesEnabled,
-          children: [
-            SwitchListTile(
+        // Web: the image model is too big for a browser (image-messages.md).
+        if (!PlatformInfo.isWeb) ...[
+          const Divider(height: 1, indent: 16),
+          _ScrollIntoViewOnce(
+            enabled: focusImageMessages,
+            child: SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 4,
               ),
-              secondary: const Icon(Icons.auto_awesome_outlined, size: 24),
-              title: Text(context.l10n.imageMessages_autoProcessTitle),
-              subtitle: Text(context.l10n.imageMessages_autoProcessSubtitle),
-              value: settingsService.settings.imageProcessAutomatically,
-              onChanged: (value) =>
-                  settingsService.setImageProcessAutomatically(value),
+              secondary: const Icon(Icons.image_outlined, size: 24),
+              title: Text(context.l10n.imageMessages_enableTitle),
+              subtitle: Text(context.l10n.imageMessages_enableSubtitle),
+              value: settingsService.settings.imageMessagesEnabled,
+              onChanged: (value) async {
+                // ImageCodecService.availability requires BOTH the app-level
+                // toggle and its own `enabled` preference; one switch drives
+                // both so the user is never left with a silently half-on
+                // feature.
+                final codec = _imageCodecService(context);
+                await settingsService.setImageMessagesEnabled(value);
+                await codec?.setEnabled(value);
+              },
             ),
-            if (_imageCodecService(context) != null) ...[
-              const Divider(height: 1, indent: 16),
-              const ImageCodecModelsSection(),
+          ),
+          SettingsReveal(
+            visible: settingsService.settings.imageMessagesEnabled,
+            children: [
+              SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                secondary: const Icon(Icons.auto_awesome_outlined, size: 24),
+                title: Text(context.l10n.imageMessages_autoProcessTitle),
+                subtitle: Text(context.l10n.imageMessages_autoProcessSubtitle),
+                value: settingsService.settings.imageProcessAutomatically,
+                onChanged: (value) =>
+                    settingsService.setImageProcessAutomatically(value),
+              ),
+              if (_imageCodecService(context) != null) ...[
+                const Divider(height: 1, indent: 16),
+                const ImageCodecModelsSection(),
+              ],
             ],
-          ],
-        ),
+          ),
+        ],
       ],
     );
   }
@@ -816,9 +687,14 @@ class AppSettingsScreen extends StatelessWidget {
     AppSettingsService settingsService,
   ) {
     // Only the three connector fields this card shows trigger a rebuild.
-    final (deviceId, connected, deviceName) = context
-        .select<MeshCoreConnector, (String?, bool, String)>(
-          (c) => (c.batteryDeviceKey, c.isConnected, c.deviceDisplayName),
+    final (deviceId, connected, deviceName, batteryMv) = context
+        .select<MeshCoreConnector, (String?, bool, String, int?)>(
+          (c) => (
+            c.batteryDeviceKey,
+            c.isConnected,
+            c.deviceDisplayName,
+            c.batteryMillivolts,
+          ),
         );
     final isConnected = connected && deviceId != null;
     final selection = isConnected
@@ -904,9 +780,87 @@ class AppSettingsScreen extends StatelessWidget {
               value: 'lipo_hv',
               child: Text(context.l10n.appSettings_batteryLipoHv),
             ),
+            DropdownMenuItem(
+              value: 'lipo_curve',
+              child: Text(context.l10n.appSettings_batteryLipoCurve),
+            ),
           ],
         ),
+        if (isConnected)
+          _buildBatteryFullReference(
+            context,
+            settingsService,
+            deviceId,
+            batteryMv,
+          ),
       ],
+    );
+  }
+
+  Widget _buildBatteryFullReference(
+    BuildContext context,
+    AppSettingsService settingsService,
+    String deviceId,
+    int? batteryMv,
+  ) {
+    final fullMv = settingsService.batteryFullMvForDevice(deviceId);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.appSettings_batteryFullReference,
+            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            fullMv == null
+                ? context.l10n.appSettings_batteryFullReferenceUnset
+                : context.l10n.appSettings_batteryFullReferenceValue(fullMv),
+            style: textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton(
+                onPressed: batteryMv == null
+                    ? null
+                    : () => settingsService.setBatteryFullMvForDevice(
+                        deviceId,
+                        batteryMv,
+                      ),
+                child: Text(context.l10n.appSettings_batteryFullReferenceSet),
+              ),
+              if (fullMv != null)
+                TextButton(
+                  onPressed: () async {
+                    final confirmed = await showConfirmClearDialog(
+                      context,
+                      title: context
+                          .l10n
+                          .appSettings_batteryFullReferenceClearTitle,
+                      message: context
+                          .l10n
+                          .appSettings_batteryFullReferenceClearConfirm,
+                    );
+                    if (confirmed) {
+                      await settingsService.setBatteryFullMvForDevice(
+                        deviceId,
+                        null,
+                      );
+                    }
+                  },
+                  child: Text(context.l10n.common_clear),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -952,6 +906,16 @@ class AppSettingsScreen extends StatelessWidget {
           subtitle: Text(context.l10n.appSettings_showOnlineLinksSubtitle),
           value: settings.mapShowOnlineLinks,
           onChanged: (value) => settingsService.setMapShowOnlineLinks(value),
+        ),
+        const Divider(height: 1, indent: 16),
+        SwitchListTile(
+          contentPadding: tilePadding,
+          secondary: const Icon(Icons.route_outlined, size: 24),
+          title: Text(context.l10n.appSettings_useOnlineMapForPaths),
+          subtitle: Text(context.l10n.appSettings_useOnlineMapForPathsSubtitle),
+          value: settings.mapUseOnlineMapForPaths,
+          onChanged: (value) =>
+              settingsService.setMapUseOnlineMapForPaths(value),
         ),
         const Divider(height: 1, indent: 16),
         MeshNavTile(
@@ -1869,4 +1833,235 @@ class _ScrollIntoViewOnceState extends State<_ScrollIntoViewOnce> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+class NotificationsSettingsSection extends StatefulWidget {
+  final Future<bool> Function()? hasPermission;
+  final Future<bool> Function()? requestPermission;
+
+  const NotificationsSettingsSection({
+    super.key,
+    this.hasPermission,
+    this.requestPermission,
+  });
+
+  @override
+  State<NotificationsSettingsSection> createState() =>
+      _NotificationsSettingsSectionState();
+}
+
+class _NotificationsSettingsSectionState
+    extends State<NotificationsSettingsSection>
+    with WidgetsBindingObserver {
+  bool _hasNotificationPermission = false;
+  bool _permissionCheckComplete = false;
+  WebNotificationPermission? _webPermission;
+  int _permissionCheckGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refreshNotificationPermission(inInit: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant NotificationsSettingsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.hasPermission != oldWidget.hasPermission) {
+      _refreshNotificationPermission();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshNotificationPermission();
+    }
+  }
+
+  Future<bool> _checkPermission() {
+    final checker = widget.hasPermission;
+    if (checker != null) return checker();
+    return NotificationService().hasNotificationPermission();
+  }
+
+  Future<bool> _requestPermission() {
+    final requester = widget.requestPermission;
+    if (requester != null) return requester();
+    return NotificationService().requestPermissions();
+  }
+
+  void _refreshNotificationPermission({bool inInit = false}) {
+    final generation = ++_permissionCheckGeneration;
+    var completedSynchronously = false;
+    var syncResult = false;
+    var isSyncWindow = true;
+    _checkPermission().then((granted) {
+      if (generation != _permissionCheckGeneration) return;
+      if (isSyncWindow && inInit) {
+        completedSynchronously = true;
+        syncResult = granted;
+        return;
+      }
+      if (!mounted) return;
+      final webPermission = NotificationService().webPermission;
+      if (_permissionCheckComplete &&
+          _hasNotificationPermission == granted &&
+          _webPermission == webPermission) {
+        return;
+      }
+      setState(() {
+        _hasNotificationPermission = granted;
+        _permissionCheckComplete = true;
+        _webPermission = webPermission;
+      });
+    });
+    isSyncWindow = false;
+    if (completedSynchronously) {
+      _hasNotificationPermission = syncResult;
+      _permissionCheckComplete = true;
+      _webPermission = NotificationService().webPermission;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settingsService = context.watch<AppSettingsService>();
+    final settings = settingsService.settings;
+    final l10n = context.l10n;
+    final effectiveEnabled =
+        settings.notificationsEnabled && _hasNotificationPermission;
+    final permissionDenied =
+        _permissionCheckComplete && !_hasNotificationPermission;
+    // Web: a browser that was never asked is not denied, and a blocked site
+    // cannot ask again, so the subtitle says where to allow it.
+    final webBlocked = _webPermission == WebNotificationPermission.denied;
+    final subtitle = webBlocked
+        ? l10n.appSettings_notificationsBlockedBrowser
+        : permissionDenied && _webPermission == null
+        ? l10n.appSettings_notificationPermissionDenied
+        : l10n.appSettings_enableNotificationsSubtitle;
+    const tilePadding = EdgeInsets.symmetric(horizontal: 16, vertical: 4);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          contentPadding: tilePadding,
+          secondary: const Icon(Icons.notifications_outlined, size: 24),
+          title: Text(l10n.appSettings_enableNotifications),
+          subtitle: Text(subtitle),
+          value: effectiveEnabled,
+          onChanged: (value) async {
+            if (value && webBlocked) {
+              showDismissibleSnackBar(
+                context,
+                content: Text(l10n.appSettings_notificationsBlockedBrowser),
+              );
+              return;
+            }
+            _permissionCheckGeneration++;
+            if (value) {
+              final granted = await _requestPermission();
+              if (!granted) {
+                if (!context.mounted) return;
+                final webPermission = NotificationService().webPermission;
+                setState(() {
+                  _hasNotificationPermission = false;
+                  _permissionCheckComplete = true;
+                  _webPermission = webPermission;
+                });
+                // Web: a dismissed prompt leaves the browser unasked, which
+                // is not a denial; a blocked site says where to allow it.
+                if (webPermission ==
+                    WebNotificationPermission.defaultPermissions) {
+                  return;
+                }
+                showDismissibleSnackBar(
+                  context,
+                  content: Text(
+                    webPermission == WebNotificationPermission.denied
+                        ? l10n.appSettings_notificationsBlockedBrowser
+                        : l10n.appSettings_notificationPermissionDenied,
+                  ),
+                  duration: const Duration(seconds: 2),
+                );
+                return;
+              }
+              if (context.mounted) {
+                setState(() {
+                  _hasNotificationPermission = true;
+                  _permissionCheckComplete = true;
+                });
+              }
+            }
+            await settingsService.setNotificationsEnabled(value);
+            if (!context.mounted) return;
+            showDismissibleSnackBar(
+              context,
+              content: Text(
+                value
+                    ? l10n.appSettings_notificationsEnabled
+                    : l10n.appSettings_notificationsDisabled,
+              ),
+              duration: const Duration(seconds: 2),
+            );
+          },
+        ),
+        SettingsReveal(
+          visible: effectiveEnabled,
+          children: [
+            SwitchListTile(
+              contentPadding: tilePadding,
+              secondary: const Icon(Icons.message_outlined, size: 24),
+              title: Text(l10n.appSettings_messageNotifications),
+              subtitle: Text(l10n.appSettings_messageNotificationsSubtitle),
+              value: settings.notifyOnNewMessage,
+              onChanged: settingsService.setNotifyOnNewMessage,
+            ),
+            const Divider(height: 1, indent: 16),
+            SwitchListTile(
+              contentPadding: tilePadding,
+              secondary: const Icon(Icons.forum_outlined, size: 24),
+              title: Text(l10n.appSettings_channelMessageNotifications),
+              subtitle: Text(
+                l10n.appSettings_channelMessageNotificationsSubtitle,
+              ),
+              value: settings.notifyOnNewChannelMessage,
+              onChanged: settingsService.setNotifyOnNewChannelMessage,
+            ),
+            const Divider(height: 1, indent: 16),
+            SwitchListTile(
+              contentPadding: tilePadding,
+              secondary: const Icon(Icons.cell_tower, size: 24),
+              title: Text(l10n.appSettings_advertisementNotifications),
+              subtitle: Text(
+                l10n.appSettings_advertisementNotificationsSubtitle,
+              ),
+              value: settings.notifyOnNewAdvert,
+              onChanged: settingsService.setNotifyOnNewAdvert,
+            ),
+            if (PlatformInfo.isAndroid) ...[
+              const Divider(height: 1, indent: 16),
+              ListTile(
+                contentPadding: tilePadding,
+                leading: const Icon(Icons.battery_saver_outlined, size: 24),
+                title: Text(l10n.appSettings_batteryOptimization),
+                subtitle: Text(l10n.appSettings_batteryOptimizationSubtitle),
+                trailing: const Icon(Icons.open_in_new, size: 24),
+                onTap: BackgroundService.openBatteryOptimizationSettings,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
 }

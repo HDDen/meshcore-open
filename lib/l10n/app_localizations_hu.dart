@@ -164,11 +164,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_notAvailable => '—';
 
   @override
-  String common_voltageValue(String volts) {
-    return '$volts V';
-  }
-
-  @override
   String common_percentValue(int percent) {
     return '$percent%';
   }
@@ -180,9 +175,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_interval => 'Intervallum';
 
   @override
-  String get scanner_title => 'MeshCore Open';
-
-  @override
   String get connectionChoiceUsbLabel => 'USB';
 
   @override
@@ -190,9 +182,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connectionChoiceTcpLabel => 'TCP';
-
-  @override
-  String get tcpScreenTitle => 'Csatlakozzon TCP-n keresztül';
 
   @override
   String get tcpHostLabel => 'Végpont';
@@ -205,14 +194,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tcpPortHint => '5000';
-
-  @override
-  String get tcpStatus_notConnected => 'Adja meg a végpontot, és csatlakozzon';
-
-  @override
-  String tcpStatus_connectingTo(String endpoint) {
-    return 'Csatlakozás a következőhöz: $endpoint...';
-  }
 
   @override
   String get tcpErrorHostRequired => 'Házigazda szükséges.';
@@ -233,9 +214,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get usbScreenTitle => 'Csatlakoztassa USB-n keresztül';
-
-  @override
   String get usbScreenSubtitle =>
       'Válasszon egy észlelt soros eszközt, és csatlakozzon közvetlenül a MeshCore csomóponthoz.';
 
@@ -249,6 +227,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get usbScreenEmptyState =>
       'Nem található USB-eszköz. Csatlakoztasson egyet, és frissítse.';
+
+  @override
+  String get usbScreenEmptyStateAuto =>
+      'Nem található USB-eszköz. Csatlakoztasson egyet, és megjelenik itt.';
 
   @override
   String get usbErrorPermissionDenied => 'Az USB-engedély megtagadva.';
@@ -294,12 +276,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get usbFallbackDeviceName => 'Web soros eszköz';
-
-  @override
-  String get usbStatus_notConnected => 'Válasszon ki egy USB-eszközt';
-
-  @override
-  String get usbStatus_connecting => 'Csatlakozás USB-eszközhöz...';
 
   @override
   String get usbStatus_searching => 'USB-eszközök keresése...';
@@ -352,11 +328,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Kérjük, kapcsolja be a Bluetooth-t az eszközök kereséséhez';
 
   @override
-  String get scanner_chromeRequired => 'Chrome böngésző szükséges';
+  String get scanner_browserCannotConnect =>
+      'Ez a böngésző nem tud rádióhoz csatlakozni';
 
   @override
-  String get scanner_chromeRequiredMessage =>
-      'Ehhez a webes alkalmazáshoz Google Chrome vagy Chromium-alapú böngésző szükséges a Bluetooth támogatásához.';
+  String get scanner_browserCannotConnectMessage =>
+      'Nyissa meg ezt az oldalt HTTPS-en keresztül Chrome vagy Edge böngészőben számítógépen, vagy Chrome böngészőben Androidon. Vagy használja a MeshCore Open alkalmazást.';
 
   @override
   String get scanner_enableBluetooth => 'Bluetooth engedélyezése';
@@ -377,7 +354,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get scanner_bluetoothWebUnsupported =>
-      'A Bluetooth nem érhető el a böngészőben. Inkább csatlakoztasson USB-n keresztül.';
+      'A Bluetooth nem érhető el ebben a böngészőben vagy ezen az eszközön. Csatlakozzon inkább USB-n keresztül.';
+
+  @override
+  String get scanner_webNoAnswer =>
+      'Nincs válasz a rádiótól. Ellenőrizze, hogy be van-e kapcsolva, hatótávolságon belül van-e, és nincs-e más eszközhöz csatlakoztatva. Ha korábban párosítva volt ezzel az eszközzel, távolítsa el a rendszer Bluetooth-beállításaiból, majd próbálja újra.';
+
+  @override
+  String get scanner_webPairingFailed =>
+      'A párosítás nem fejeződött be. Próbálja újra, és adja meg a rádió PIN-kódját, amikor a rendszer kéri.';
+
+  @override
+  String get scanner_webPickAgain =>
+      'A böngésző már nem találja a rádiót. Koppintson a Keresés elemre, és válassza ki újra.';
 
   @override
   String get device_quickSwitch => 'Gyors váltás';
@@ -399,45 +388,53 @@ class AppLocalizationsHu extends AppLocalizations {
       'Értesítések, üzenetküldés és térképbeállítások';
 
   @override
-  String get settings_export => 'Exportálás';
+  String get settings_exportData => 'Adatok exportálása';
 
   @override
-  String get settings_exportSubtitle =>
-      'Névjegyek és átjátszók exportálása GPX-ként';
+  String get settings_exportSubtitle => 'Könyvjelzők és kapcsolatok helyadatai';
 
   @override
   String get backupRestore_title => 'Mentés és visszaállítás';
 
   @override
-  String get backupRestore_subtitle =>
-      'Alkalmazásadatok és rádióbeállítások mentése vagy visszaállítása';
+  String get backupRestore_backupSubtitle =>
+      'Alkalmazásadatok és rádióbeállítások mentése fájlba';
 
   @override
-  String get backupRestore_import => 'Importálás';
+  String get backupRestore_restoreTitle => 'Mentés visszaállítása';
 
   @override
-  String get backupRestore_selectImportFile => 'Fájl importálása';
+  String get backupRestore_restoreSubtitle =>
+      'Alkalmazásadatok és rádióbeállítások betöltése fájlból';
 
   @override
-  String get backupRestore_password => 'Jelszó (opcionális)';
+  String get backupRestore_backupWarning =>
+      'A mentések tartalmazhatják a rádió privát kulcsát, a csatornakulcsokat, az üzenetelőzményeket, a mentett jelszavakat és az API-kulcsokat. Tárolja a fájlt biztonságos helyen.';
 
   @override
-  String get backupRestore_passwordHelp =>
-      'A jelszó titkosítja a fájlt. Üresen titkosítatlan szöveg mentődik, amely privát/csatornakulcsokat, előzményeket és hitelesítő adatokat tartalmazhat.';
+  String get backupRestore_passwordOptional =>
+      'Opcionális: a jelszó titkosítja a fájlt. Jelszó nélkül a fájl titkosítatlanul lesz mentve.';
 
   @override
   String get backupRestore_importUnavailable =>
       'Ellenőrizze a jelszót, vagy válasszon támogatott mentési fájlt.';
 
   @override
-  String get backupRestore_items => 'Mentési és visszaállítási elemek';
+  String get backupRestore_unsupportedFile => 'A fájl nem támogatott mentés.';
 
   @override
-  String get backupRestore_nodeSettings => 'Csomópont beállításai';
+  String get backupRestore_restoreInfo =>
+      'A visszaállított elemek lecserélik az alkalmazásban és a rádión lévő adatokat. A legtöbb elemhez csatlakoztatott rádió szükséges.';
 
   @override
-  String get backupRestore_nodeSettingsDescription =>
-      'Eszköznév, privát és nyilvános kulcs, rádióbeállítások és régiók';
+  String get backupRestore_fileHeader => 'Mentési fájl';
+
+  @override
+  String get backupRestore_chooseFile => 'Fájl kiválasztása';
+
+  @override
+  String get backupRestore_chooseFileHint =>
+      'Koppintson egy mentési fájl megnyitásához';
 
   @override
   String get backupRestore_deviceName => 'Eszköznév';
@@ -467,7 +464,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backupRestore_contactsData => 'Névjegyek';
 
   @override
-  String get backupRestore_perContactSettings => 'Névjegybeállítások és szűrők';
+  String get backupRestore_perContactSettings => 'Névjegyenkénti beállítások';
 
   @override
   String get backupRestore_contactGroups => 'Névjegycsoportok';
@@ -491,18 +488,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backupRestore_channelHistory => 'Csatornaelőzmények';
 
   @override
-  String get backupRestore_locationSettings => 'Helybeállítások';
-
-  @override
-  String get backupRestore_locationSettingsDescription =>
-      'Hely, névjegy- és adatvédelmi beállítások';
-
-  @override
   String get backupRestore_appSettings => 'Alkalmazásbeállítások';
-
-  @override
-  String get backupRestore_appSettingsDescription =>
-      'Alkalmazás-előbeállítások és megjelenés';
 
   @override
   String get backupRestore_ipfsKey => 'IPFS API-kulcs (érzékeny)';
@@ -514,25 +500,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backupRestore_contacts => 'Névjegyek';
 
   @override
-  String get backupRestore_contactsDescription =>
-      'Névjegyek, névjegyenkénti szűrők és beállítások, csoportok és üzenetelőzmények';
-
-  @override
   String get backupRestore_discoveredContacts => 'Felfedezett névjegyek';
 
   @override
-  String get backupRestore_discoveredContactsDescription =>
-      'Felfedezett névjegyek és mentett adataik';
+  String get backupRestore_bookmarks => 'Könyvjelzők';
 
   @override
-  String get backupRestore_bookmarks => 'Bookmarks';
+  String get backupRestore_messages => 'Üzenetek';
+
+  @override
+  String get backupRestore_itemsHeader => 'Elemek';
+
+  @override
+  String get backupRestore_selectAll => 'Összes kijelölése';
 
   @override
   String get backupRestore_channels => 'Csatornák';
-
-  @override
-  String get backupRestore_channelsDescription =>
-      'Csatornák, csatornaszűrők, közösségek és üzenetelőzmények';
 
   @override
   String get backupRestore_backup => 'Mentés létrehozása';
@@ -574,16 +557,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'A mentési fájl nagyobb a 100 MB-os korlátnál.';
 
   @override
-  String get backupRestore_selectAtLeastOne =>
-      'Válasszon ki legalább egy elemet.';
-
-  @override
   String get backupRestore_replaceIdentityTitle =>
       'Lecseréli a rádió azonosítóját?';
 
   @override
   String get backupRestore_replaceIdentityMessage =>
-      'A csomópont-beállítások visszaállítása lecseréli a csatlakoztatott rádió privát kulcsát és megváltoztatja az azonosítóját. Csak szándékosan folytassa.';
+      'Ez lecseréli a csatlakoztatott rádió privát kulcsát és megváltoztatja az azonosítóját. Csak szándékosan folytassa.';
+
+  @override
+  String get backupRestore_confirmRestoreTitle =>
+      'Visszaállítja a kijelölt elemeket?';
+
+  @override
+  String get backupRestore_confirmRestoreMessage =>
+      'A kijelölt elemek lecserélik a jelenlegieket az alkalmazásban és a rádión. Ezt nem lehet visszavonni.';
 
   @override
   String get settings_nodeSettings => 'Csomópont beállításai';
@@ -598,6 +585,47 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_nodeNameHint => 'Írja be a csomópont nevét';
 
   @override
+  String get nodeName_info =>
+      'A neve minden bájtjával egy bájttal kevesebb marad a csatornaüzeneteknek. Az ékezetes betűk, a speciális karakterek és az emojik egynél több bájtot foglalhatnak.';
+
+  @override
+  String get nodeName_messageLength => 'Üzenethossz';
+
+  @override
+  String get nodeName_channelMessages => 'Csatornaüzenetek';
+
+  @override
+  String get nodeName_channelMessagesSubtitle => 'A neve csökkenti';
+
+  @override
+  String get nodeName_directMessages => 'Közvetlen üzenetek';
+
+  @override
+  String get nodeName_directMessagesSubtitle => 'A neve nem befolyásolja';
+
+  @override
+  String nodeName_bytesAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bájt elérhető',
+      one: '1 bájt elérhető',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nodeName_bytesOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bájttal túllépi a korlátot',
+      one: '1 bájttal túllépi a korlátot',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_nodeNameUpdated => 'Név frissítve';
 
   @override
@@ -606,6 +634,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_radioSettingsSubtitle =>
       'Frekvencia, teljesítmény, szórási tényező';
+
+  @override
+  String get settings_unsavedChangesMessage =>
+      'Vannak módosítások, amelyek nincsenek elmentve a rádióra.';
 
   @override
   String get settings_radioSettingsUpdated => 'A rádió beállításai frissítve';
@@ -705,6 +737,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_locationSubtitle => 'GPS koordináták';
 
   @override
+  String get location_coordinates => 'Koordináták';
+
+  @override
+  String get location_coordinatesDescription =>
+      'A csomópont pozíciója. Megjelenik a térképen, ezt használja a helymegosztás, és a hirdetésekben is szerepel, ha be van kapcsolva a „Hirdetés helye” (Adatvédelmi beállítások).';
+
+  @override
+  String get location_pickOnMap => 'Kiválasztás a térképen';
+
+  @override
+  String get locationPicker_hint =>
+      'Húzza a térképet, vagy koppintson a jelölő elhelyezéséhez.';
+
+  @override
+  String get locationPicker_useLocation => 'A kijelölt hely használata';
+
+  @override
   String get settings_locationUpdated => 'A hely- és GPS-beállítások frissítve';
 
   @override
@@ -720,10 +769,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_locationGPSEnableSubtitle =>
-      'Lehetővé teszi a GPS számára a hely automatikus frissítését.';
+      'Folyamatosan frissíti a helyet a rádió GPS-e alapján.';
 
   @override
-  String get settings_locationIntervalSec => 'GPS intervallum (másodperc)';
+  String get settings_locationIntervalSec =>
+      'Frissítési intervallum (másodperc)';
+
+  @override
+  String get settings_locationIntervalHelper => '60-tól 86399 másodpercig';
 
   @override
   String get settings_locationIntervalInvalid =>
@@ -740,7 +793,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_contactSettingsSubtitle =>
-      'A névjegyek hozzáadásának beállításai.';
+      'A névjegyek hozzáadásának beállításai';
 
   @override
   String get settings_privacyMode => 'Adatvédelmi mód';
@@ -764,7 +817,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_privacySubtitle =>
-      'Szabályozza, hogy milyen információkat osztanak meg.';
+      'Szabályozza, hogy milyen információkat osztanak meg';
 
   @override
   String get settings_privacySettingsDescription =>
@@ -791,7 +844,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_telemetryPerContactHint =>
-      'Ha engedélyezni szeretné a kapcsolatot, nyissa meg a csevegését, és válassza a menüben a Kapcsolati beállítások lehetőséget.';
+      'Ha engedélyezni szeretne egy adott kapcsolatot, nyissa meg a csevegését, és válassza a menüben a Kapcsolati beállítások lehetőséget.';
 
   @override
   String get settings_advertLocation => 'Hirdetés helye';
@@ -813,7 +866,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_multiAckSubtitle =>
-      'További ACK-kat küld a jobb kézbesítés érdekében; több műsoridőt igényel';
+      '2 nyugtát (ACK) küld 1 helyett, ha a nyugta közvetlen úton megy vissza. Megbízhatóbb, de több adásidőt használ.';
 
   @override
   String get settings_telemetryModeUpdated => 'Telemetriai mód frissítve';
@@ -826,7 +879,44 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_deleteAllPathsSubtitle =>
-      'Törölje az összes elérési utat a névjegyekből.';
+      'Az alkalmazás elérési út előzményeinek törlése minden kapcsolatnál';
+
+  @override
+  String get settings_allPathsDeleted => 'Elérési utak törölve';
+
+  @override
+  String get settings_deleteAllContacts => 'Az összes névjegy törlése';
+
+  @override
+  String get settings_deleteAllContactsSubtitle =>
+      'A rádión tárolt összes névjegy eltávolítása';
+
+  @override
+  String get settings_deleteAllContactsConfirm =>
+      'Minden névjegy törlődik a rádióról, a csevegési előzmények törlődnek, és ezt nem lehet visszavonni.';
+
+  @override
+  String settings_deleteAllContactsProgress(int done, int total) {
+    return 'Törlés: $done / $total';
+  }
+
+  @override
+  String settings_allContactsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count névjegy törölve',
+      one: '1 névjegy törölve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_contactsRefreshed => 'Névjegyek frissítve';
+
+  @override
+  String get settings_rebootSent =>
+      'Újraindítás elküldve. A rádió bontja a kapcsolatot.';
 
   @override
   String get settings_sendAdvertisement => 'Hirdetés küldése';
@@ -846,7 +936,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az eszköz órájának beállítása a telefon idejére';
 
   @override
-  String get settings_timeSynchronized => 'Idő szinkronizálva';
+  String get settings_timeSent => 'Idő elküldve a rádiónak';
+
+  @override
+  String get settings_radioNoReply => 'Nincs válasz a rádiótól';
 
   @override
   String get settings_refreshContacts => 'Névjegyek frissítése';
@@ -882,15 +975,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_appDebugLogSubtitle => 'Alkalmazás hibakeresési üzenetei';
 
   @override
-  String get settings_about => 'Körülbelül';
+  String get settings_about => 'Névjegy';
 
   @override
-  String settings_aboutVersion(String version) {
-    return 'MeshCore Open v$version';
+  String get settings_aboutTheApp => 'Az alkalmazásról';
+
+  @override
+  String settings_aboutLegalese(String year) {
+    return '$year MeshCore nyílt forráskódú projekt';
   }
-
-  @override
-  String get settings_aboutLegalese => '2026 MeshCore nyílt forráskódú projekt';
 
   @override
   String get settings_aboutDescription =>
@@ -901,10 +994,25 @@ class AppLocalizationsHu extends AppLocalizations {
       'LOS magassági adatok: Open-Meteo (CC BY 4.0)';
 
   @override
-  String get settings_infoName => 'Név';
+  String get about_project => 'Projekt';
 
   @override
-  String get settings_infoId => 'ID';
+  String get about_sourceCode => 'Forráskód';
+
+  @override
+  String get about_license => 'Licenc';
+
+  @override
+  String get about_openSourceLicenses => 'Nyílt forráskódú licencek';
+
+  @override
+  String get about_credits => 'Köszönetnyilvánítás';
+
+  @override
+  String get about_contributors => 'Közreműködők';
+
+  @override
+  String get settings_infoName => 'Név';
 
   @override
   String get settings_infoStatus => 'Állapot';
@@ -919,36 +1027,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_publicKeyCopied => 'Nyilvános kulcs másolva';
 
   @override
-  String get settings_infoContactsCount => 'Névjegyek száma';
-
-  @override
-  String get settings_infoChannelCount => 'Csatornaszám';
-
-  @override
-  String get settings_infoHardware => 'Hardverő';
-
-  @override
   String get settings_infoFirmware => 'Firmver';
 
   @override
   String get settings_presets => 'Előbeállítások';
 
   @override
-  String get settings_presetCustom => 'Egyéni';
+  String get settings_radioParameters => 'Paraméterek';
 
   @override
-  String get settings_radioMatchWarning =>
-      'Az összes csomóponttal, amelyhez kapcsolódik, azonos frekvenciát, sávszélességet és SF-et kell használni. A kódolási arány (CR) eltérhet.';
+  String get settings_presetCustom => 'Egyéni';
 
   @override
   String get settings_frequency => 'Frekvencia (MHz)';
 
   @override
-  String get settings_frequencyHelper => '300,0 - 2500,0';
+  String get settings_frequencyHelper => '150,0 - 2500,0 MHz';
 
   @override
   String get settings_frequencyInvalid =>
-      'Érvénytelen frekvencia (300-2500 MHz)';
+      'Érvénytelen frekvencia (150-2500 MHz)';
 
   @override
   String get settings_bandwidth => 'Sávszélesség';
@@ -972,16 +1070,23 @@ class AppLocalizationsHu extends AppLocalizations {
       'Érvénytelen TX teljesítmény (0-22 dBm)';
 
   @override
-  String get settings_clientRepeat => 'Hálózaton kívüli ismétlés';
+  String get settings_clientRepeat => 'Hálózaton kívüli ismétlési mód';
+
+  @override
+  String get settings_clientRepeatDescription =>
+      'Lehetővé teszi, hogy ez az eszköz továbbítsa a csomagokat. Olyan helyeken való használatra készült, ahol nincs átjátszó-lefedettség.\n\nEz a mód korlátozott frekvenciakészletet használ. Ha BEKAPCSOLJA, valószínűleg elveszíti a kapcsolatot a tágabb mesh hálózattal. Minden csomópontnak, amellyel kommunikál, ugyanazt a frekvenciát, sávszélességet és szórási tényezőt (SF) kell használnia. Csak a kódolási sebesség (CR) térhet el.';
+
+  @override
+  String get settings_clientRepeatSwitch => 'Ismétlési mód';
+
+  @override
+  String get settings_clientRepeatNote =>
+      'Megjegyzés: Ha KIKAPCSOLJA, visszaáll az előző frekvencia. Ha ezután nem tud csatlakozni a mesh hálózathoz, ellenőrizze az előbeállításokat/paramétereket.';
 
   @override
   String settings_clientRepeatFrequencyNote(String freq) {
     return '$freq MHz frekvencia beállítva a hálózaton kívüli ismétléshez';
   }
-
-  @override
-  String get settings_clientRepeatSubtitle =>
-      'Engedélyezze az eszköznek, hogy megismételje a mesh-csomagokat mások számára';
 
   @override
   String get settings_clientRepeatFreqWarning =>
@@ -1314,7 +1419,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_pathHashModeHelper =>
-      'Az elküldött flood csomagok útvonalában rögzített csomópontazonosító mérete: 1 bájt (256 azonosító, legfeljebb 64 ugrás), 2 bájt (65 ezer, legfeljebb 32 ugrás), 3 bájt (16 millió, legfeljebb 21 ugrás). A nagyobb azonosítók csökkentik az ütközéseket, de az v1.14-nél régebbi firmware-t futtató átjátszók eldobják a 2 vagy 3 bájtos azonosítókat tartalmazó csomagokat.';
+      'Az egyes csomópontok azonosítójának mérete az ezen rádió által küldött flood csomagok útvonalában:\n\n- 1 bájt: 256 egyedi azonosító, legfeljebb 64 ugrás. \"ab\".\n- 2 bájt: 65 ezer egyedi azonosító, legfeljebb 32 ugrás. \"ab12\".\n- 3 bájt: 16 millió egyedi azonosító, legfeljebb 21 ugrás. \"ab12cd\".\n\nA nagyobb azonosítók csökkentik az ütközéseket, de a v1.14-nél régebbi firmware-t futtató átjátszók eldobják a 2 és 3 bájtos azonosítót használó csomagokat.';
 
   @override
   String settings_requiresFirmware(String version) {
@@ -1376,11 +1481,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A csatornaüzenet régiója az ugrásszámmal azonos sorban jelenik meg, nem alatta.';
 
   @override
-  String get appSettings_showCompressionIndicator => 'Compression indicator';
+  String get appSettings_showCompressionIndicator => 'Tömörítésjelző';
 
   @override
   String get appSettings_showCompressionIndicatorSubtitle =>
-      'Show an icon on messages compressed with SMAZ.';
+      'Ikon megjelenítése a SMAZ-szal tömörített üzeneteken.';
 
   @override
   String get appSettings_notifications => 'Értesítések';
@@ -1395,6 +1500,20 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get appSettings_notificationPermissionDenied =>
       'Értesítési engedély megtagadva';
+
+  @override
+  String get appSettings_notificationsBlockedBrowser =>
+      'Letiltva ebben a böngészőben. Engedélyezze az értesítéseket ehhez a webhelyhez a böngésző beállításaiban';
+
+  @override
+  String get notificationHint_title => 'Kapjon értesítést az új üzenetekről';
+
+  @override
+  String get notificationHint_body =>
+      'A böngésző engedélyt kér az értesítésekhez';
+
+  @override
+  String get notificationHint_turnOn => 'Bekapcsolás';
 
   @override
   String get appSettings_notificationsEnabled => 'Értesítések engedélyezve';
@@ -1613,6 +1732,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String get appSettings_batteryLipoHv => 'LiPo HV (3,0-4,35 V)';
 
   @override
+  String get appSettings_batteryLipoCurve => 'LiPo (kisütési görbe)';
+
+  @override
+  String get appSettings_batteryFullReference =>
+      'Teljes töltés referenciaértéke';
+
+  @override
+  String get appSettings_batteryFullReferenceUnset =>
+      'Nincs beállítva, a mért értékek változatlanul kerülnek felhasználásra';
+
+  @override
+  String appSettings_batteryFullReferenceValue(int millivolts) {
+    return '$millivolts mV számít 100%-nak';
+  }
+
+  @override
+  String get appSettings_batteryFullReferenceSet =>
+      'Jelenlegi érték használata';
+
+  @override
+  String get appSettings_batteryFullReferenceClearTitle =>
+      'Teljes töltés referenciaértékének törlése';
+
+  @override
+  String get appSettings_batteryFullReferenceClearConfirm =>
+      'Törli a referenciaértéket? Újat csak közvetlenül teljes feltöltés után lehet felvenni.';
+
+  @override
   String get appSettings_mapDisplay => 'Térkép megjelenítése';
 
   @override
@@ -1643,6 +1790,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get appSettings_showOnlineLinksSubtitle =>
       'A csomópontok közötti kapcsolatvonalak megjelenítése az online térképről';
+
+  @override
+  String get appSettings_useOnlineMapForPaths =>
+      'Online térkép használata az útvonalakhoz';
+
+  @override
+  String get appSettings_useOnlineMapForPathsSubtitle =>
+      'Az üzenetek útvonalának összeállításakor az online térképen szereplő ismétlők helyét használja';
 
   @override
   String get appSettings_timeFilter => 'Időszűrő';
@@ -1890,27 +2045,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String contacts_groupCurrentMembers(int count) {
-    return 'Current members ($count)';
+    return 'Jelenlegi tagok ($count)';
   }
 
   @override
-  String get contacts_groupAddContacts => 'Add contacts';
+  String get contacts_groupAddContacts => 'Kapcsolatok hozzáadása';
 
   @override
   String contacts_groupRemoveMember(String name) {
-    return 'Remove $name from group';
+    return '$name eltávolítása a csoportból';
   }
 
   @override
   String contacts_groupAddMember(String name) {
-    return 'Add $name to group';
+    return '$name hozzáadása a csoporthoz';
   }
 
   @override
   String get contacts_lastSeenNow => 'nemrég';
 
   @override
-  String get contacts_lastSeenNever => 'not heard yet';
+  String get contacts_lastSeenNever => 'még nem hallották';
 
   @override
   String contacts_lastSeenMinsAgo(int minutes) {
@@ -2038,6 +2193,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get channels_unmuteChannel => 'Csatorna némításának feloldása';
+
+  @override
+  String get channels_markRead => 'Megjelölés olvasottként';
+
+  @override
+  String get channels_markedRead => 'A csatorna olvasottként megjelölve';
+
+  @override
+  String get channels_markAllRead => 'Összes megjelölése olvasottként';
+
+  @override
+  String get channels_markAllReadConfirm =>
+      'Megjelöli az összes csatornát olvasottként? Ezt nem lehet visszavonni.';
 
   @override
   String get channels_deleteChannel => 'Csatorna törlése';
@@ -2217,6 +2385,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem MeshCore csatorna vagy közösség QR-kódja';
 
   @override
+  String get channels_qrAddFailed =>
+      'Nem sikerült hozzáadni a csatornát vagy csatlakozni a közösséghez';
+
+  @override
   String get channels_joinChannelTitle => 'Csatlakozás csatornához';
 
   @override
@@ -2350,28 +2522,43 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chat_messageDeleted => 'Üzenet törölve';
 
   @override
-  String get chat_bookmark => 'Bookmark';
+  String get chat_bookmark => 'Könyvjelző';
 
   @override
-  String get chat_removeBookmark => 'Remove bookmark';
+  String get chat_removeBookmark => 'Könyvjelző eltávolítása';
 
   @override
-  String get chat_showBookmarks => 'Show bookmarks';
+  String get chat_showBookmarks => 'Könyvjelzők megjelenítése';
 
   @override
-  String get bookmarks_title => 'Bookmarks';
+  String get bookmarks_title => 'Könyvjelzők';
 
   @override
-  String get bookmarks_empty => 'No bookmarked messages';
+  String get bookmarks_empty => 'Nincs könyvjelzős üzenet';
 
   @override
-  String get bookmarks_channel => 'Channel';
+  String get bookmarks_channel => 'Csatorna';
 
   @override
-  String get bookmarks_contact => 'Contact';
+  String get bookmarks_contact => 'Kapcsolat';
 
   @override
-  String get bookmarks_remove => 'Remove bookmark';
+  String get bookmarks_remove => 'Könyvjelző eltávolítása';
+
+  @override
+  String get bookmarks_removeConfirmTitle => 'Könyvjelző eltávolítása';
+
+  @override
+  String get bookmarks_removeConfirmMessage =>
+      'Eltávolítja ezt az üzenetet a könyvjelzők közül?';
+
+  @override
+  String get bookmarks_removeSelectedConfirmTitle => 'Könyvjelzők eltávolítása';
+
+  @override
+  String bookmarks_removeSelectedConfirmMessage(int count) {
+    return 'Eltávolít $count üzenetet a könyvjelzők közül?';
+  }
 
   @override
   String get chat_selectMessages => 'Üzenetek kijelölése';
@@ -2510,6 +2697,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get chat_reply => 'Válasz';
+
+  @override
+  String get chat_resend => 'Újraküldés';
+
+  @override
+  String get chat_resendSelectedTitle => 'Újraküldi az üzeneteket?';
+
+  @override
+  String chat_resendSelectedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Újraküldi a kijelölt $count kimenő üzenetet ennek a névjegynek?',
+      one: 'Újraküldi a kijelölt 1 kimenő üzenetet ennek a névjegynek?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chat_addReaction => 'Reakció hozzáadása';
@@ -2957,6 +3161,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get map_details => 'Részletek';
 
   @override
+  String map_contactRemoved(String name) {
+    return '$name eltávolítva a névjegyek közül';
+  }
+
+  @override
   String get map_noGps => 'Nincs GPS';
 
   @override
@@ -3323,39 +3532,40 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get mapCache_cachedTilesLabel => 'Cached tiles';
+  String get mapCache_cachedTilesLabel => 'Gyorsítótárazott csempék';
 
   @override
-  String get mapCache_cachedTileSummaryLabel => 'Cached tile summary';
+  String get mapCache_cachedTileSummaryLabel =>
+      'Gyorsítótárazott csempék összegzése';
 
   @override
   String mapCache_bulkDownloadDisabledForSource(String source) {
-    return 'Offline bulk downloads are disabled for $source.';
+    return 'Az offline tömeges letöltés le van tiltva ehhez: $source.';
   }
 
   @override
   String mapCache_bulkDownloadDisabledInConfig(String source) {
-    return 'Offline bulk downloads are disabled for $source in this app configuration.';
+    return 'Az offline tömeges letöltés le van tiltva ehhez: $source az alkalmazás ezen konfigurációjában.';
   }
 
   @override
   String mapCache_summarySource(String source) {
-    return 'Source: $source';
+    return 'Forrás: $source';
   }
 
   @override
   String mapCache_summaryCachedTilesForSource(int count) {
-    return 'Cached tiles for source: $count';
+    return 'Gyorsítótárazott csempék a forráshoz: $count';
   }
 
   @override
   String mapCache_summaryCachedInSelection(int count) {
-    return 'Cached in selected area/zoom: $count';
+    return 'Gyorsítótárazva a kijelölt területen/nagyításnál: $count';
   }
 
   @override
   String mapCache_summaryApproxCacheSize(String size) {
-    return 'Approx cache size: $size';
+    return 'Becsült gyorsítótár-méret: $size';
   }
 
   @override
@@ -3446,7 +3656,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get login_savePasswordSubtitle =>
-      'A jelszó biztonságosan lesz tárolva ezen az eszközön';
+      'A jelszó el lesz mentve ezen az eszközön';
 
   @override
   String get login_repeaterDescription =>
@@ -3497,6 +3707,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get common_clear => 'Világos';
+
+  @override
+  String get common_reset => 'Visszaállítás';
 
   @override
   String get common_clearSearch => 'Keresés törlése';
@@ -3921,8 +4134,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Finomhangolási beállítások tapasztalt üzemeltetőknek';
 
   @override
-  String get repeater_pathHashMode =>
-      'Csomópont-azonosító mérete az útvonalakban';
+  String get repeater_pathHashMode => 'Azonosító-hash mérete';
 
   @override
   String get repeater_pathHashModeHelper =>
@@ -4944,6 +5156,56 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get neighbors_tabList => 'Lista';
+
+  @override
+  String get neighbors_tabMap => 'Térkép';
+
+  @override
+  String get neighbors_discoverTooltip => 'Felderítési kérés küldése';
+
+  @override
+  String get neighbors_discoverySent =>
+      'A felderítési kérés elküldve az ismétlőnek.';
+
+  @override
+  String neighbors_discoveryFailed(String error) {
+    return 'A felderítés sikertelen: $error';
+  }
+
+  @override
+  String get neighbors_eraseTooltip => 'Összes szomszéd törlése';
+
+  @override
+  String get neighbors_eraseConfirm =>
+      'Ez minden szomszédot eltávolít az ismétlőről. Újra megjelennek, amint hallhatóvá válnak a hirdetéseik.';
+
+  @override
+  String get neighbors_erased => 'Minden szomszéd törölve.';
+
+  @override
+  String neighbors_eraseFailed(String error) {
+    return 'A szomszédok törlése sikertelen: $error';
+  }
+
+  @override
+  String neighbors_fetchedOfTotal(int fetched, int total) {
+    return '$fetched / $total letöltve';
+  }
+
+  @override
+  String get neighbors_retryRemaining => 'A maradék újrapróbálása';
+
+  @override
+  String get neighbors_mapNoNeighborLocations =>
+      'Egyik szomszédnak sincs a térképen megjeleníthető helye.';
+
+  @override
+  String neighbors_mapHiddenWithoutLocation(int count) {
+    return '$count hely nélküli szomszéd rejtve.';
+  }
+
+  @override
   String get channelPath_title => 'Csomag elérési útja';
 
   @override
@@ -4958,6 +5220,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get channelPath_noHopDetails =>
       'Ennél a csomagnál az ugrásrészletek nincsenek megadva.';
+
+  @override
+  String get channelPath_loadingOnlineMap =>
+      'Ismétlők helyének betöltése az online térképről...';
 
   @override
   String get channelPath_messageDetails => 'Üzenet részletei';
@@ -5481,6 +5747,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contacts_clipboardEmpty => 'A vágólap üres.';
 
   @override
+  String get contacts_clipboardReadFailed =>
+      'Nem sikerült beolvasni a vágólapot. Engedélyezze a vágólap elérését a böngészőben, és próbálja újra.';
+
+  @override
   String get contacts_invalidAdvertFormat =>
       'Érvénytelen kapcsolattartási adatok';
 
@@ -5700,39 +5970,37 @@ class AppLocalizationsHu extends AppLocalizations {
       'A MeshCore Open nem fut. Nyissa meg, és küldje el a választ újra.';
 
   @override
-  String get settings_exportBookmarks => 'Export bookmarks to Markdown';
+  String get export_messagesTitle => 'Üzenetek';
 
   @override
-  String get settings_exportBookmarksSubtitle =>
-      'Share or save bookmarked messages as a Markdown file.';
+  String get export_messagesDescription =>
+      'Könyvjelzővel ellátott üzenetek, Markdown-fájlként mentve.';
 
   @override
-  String get settings_exportBookmarksSuccess => 'Bookmarks exported.';
+  String get export_locationsTitle => 'Kapcsolatok helyadatai';
 
   @override
-  String get settings_exportBookmarksNoBookmarks => 'No bookmarks to export.';
+  String get export_locationsDescription =>
+      'Ismert helyű kapcsolatok, GPX-fájlként mentve térképalkalmazásokhoz.';
 
   @override
-  String get settings_gpxExportRepeaters =>
-      'Ismétlők / szobaszerver exportálása GPX-be';
+  String get settings_exportBookmarks => 'Könyvjelzők';
 
   @override
-  String get settings_gpxExportRepeatersSubtitle =>
-      'Exportálja az átjátszókat / szobaszervereket a hellyel GPX-fájlba.';
+  String get settings_exportBookmarksSuccess => 'Könyvjelzők exportálva.';
 
   @override
-  String get settings_gpxExportContacts => 'Exportáljon társokat a GPX-be';
+  String get settings_exportBookmarksNoBookmarks =>
+      'Nincs exportálható könyvjelző.';
 
   @override
-  String get settings_gpxExportContactsSubtitle =>
-      'A hellyel rendelkező kísérőket GPX-fájlba exportálja.';
+  String get settings_gpxExportRepeaters => 'Átjátszók és szobák';
 
   @override
-  String get settings_gpxExportAll => 'Az összes névjegy exportálása a GPX-be';
+  String get settings_gpxExportContacts => 'Felhasználók / Kísérők';
 
   @override
-  String get settings_gpxExportAllSubtitle =>
-      'A hellyel rendelkező összes névjegyet GPX-fájlba exportálja.';
+  String get settings_gpxExportAll => 'Összes kapcsolat';
 
   @override
   String get settings_gpxExportSuccess => 'A GPX fájl sikeresen exportálva.';
@@ -5740,9 +6008,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_gpxExportNoContacts =>
       'Nincsenek exportálandó névjegyek.';
-
-  @override
-  String get settings_gpxExportNotAvailable => 'Az Ön eszköze/OS nem támogatja';
 
   @override
   String get settings_gpxExportError => 'Hiba történt az exportálás során.';
@@ -5786,58 +6051,61 @@ class AppLocalizationsHu extends AppLocalizations {
   String get contactsSettings_title => 'Névjegyek beállításai';
 
   @override
-  String get contactsSettings_autoAddTitle => 'Automatikus felfedezés';
+  String get contactsSettings_autoAddTitle =>
+      'Kapcsolatok automatikus hozzáadása';
 
   @override
-  String get contactsSettings_otherTitle =>
-      'Egyéb kapcsolattartási beállítások';
+  String get contactsSettings_autoAddDescription =>
+      'Az ilyen típusú, újonnan hallott csomópontok bekerülnek a rádió kapcsolatai közé. A többit később a „Felfedezett kapcsolatok” képernyőn adhatja hozzá.';
 
   @override
-  String get contactsSettings_autoAddUsersTitle =>
-      'Felhasználók automatikus hozzáadása';
+  String get contactsSettings_otherTitle => 'Kapcsolatlista korlátai';
 
   @override
-  String get contactsSettings_autoAddUsersSubtitle =>
-      'Engedélyezze a társ számára, hogy automatikusan hozzáadja a felfedezett felhasználókat.';
+  String get contactsSettings_autoAddUsersTitle => 'Felhasználók';
 
   @override
-  String get contactsSettings_autoAddRepeatersTitle =>
-      'Ismétlők automatikus hozzáadása';
+  String get contactsSettings_autoAddRepeatersTitle => 'Átjátszók';
 
   @override
-  String get contactsSettings_autoAddRepeatersSubtitle =>
-      'Engedélyezze a társnak, hogy automatikusan hozzáadja a felfedezett átjátszókat.';
+  String get contactsSettings_autoAddRoomServersTitle => 'Szobaszerverek';
 
   @override
-  String get contactsSettings_autoAddRoomServersTitle =>
-      'Szobaszerverek automatikus hozzáadása';
-
-  @override
-  String get contactsSettings_autoAddRoomServersSubtitle =>
-      'Engedélyezze a társ számára, hogy automatikusan hozzáadja a felfedezett szobaszervereket.';
-
-  @override
-  String get contactsSettings_autoAddSensorsTitle =>
-      'Érzékelők automatikus hozzáadása';
-
-  @override
-  String get contactsSettings_autoAddSensorsSubtitle =>
-      'Engedélyezze a társ számára a felfedezett érzékelők automatikus hozzáadását.';
+  String get contactsSettings_autoAddSensorsTitle => 'Érzékelők';
 
   @override
   String get contactsSettings_overwriteOldestTitle => 'A legrégebbi felülírása';
 
   @override
   String get contactsSettings_overwriteOldestSubtitle =>
-      'Amikor a névjegylista megtelik, a legrégebbi, nem kedvenc névjegy lecserélődik.';
+      'Ha a rádió kapcsolatlistája megtelt, a legrégebbi, nem kedvenc kapcsolat lecserélődik.';
+
+  @override
+  String get contactsSettings_hopLimit => 'Ugráskorlát';
+
+  @override
+  String contactsSettings_hopLimitOption(int hops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hops,
+      locale: localeName,
+      other: '$hops',
+      one: '1 (csak közvetlen)',
+      zero: 'Nincs korlát',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contactsSettings_hopLimitSubtitle =>
+      'A rádió csak az ennél kevesebb ugrásra lévő kapcsolatokat adja hozzá automatikusan. A „Felfedezett kapcsolatok” lista továbbra is mindet elmenti.';
 
   @override
   String get contactsSettings_evictDiscoveredContactsTitle =>
-      'Felfedezett kapcsolatok eltávolítása';
+      'Felfedezett kapcsolatok korlátozása';
 
   @override
   String contactsSettings_evictDiscoveredContactsSubtitle(int limit) {
-    return 'Ha engedélyezve van, az alkalmazás eltávolítja a legrégebbi felfedezett kapcsolatokat, amint a felfedezési lista eléri a(z) $limit bejegyzéses korlátot.';
+    return 'Az alkalmazás a „Felfedezett kapcsolatok” listát $limit bejegyzésre korlátozza. A korlát elérésekor a régebbi kapcsolatok törlődnek. Kikapcsolva nincs korlát.';
   }
 
   @override
@@ -6173,7 +6441,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get background_serviceTitle => 'MeshCore fut';
 
   @override
-  String get background_serviceText => 'A BLE-kapcsolat fenntartása';
+  String get background_serviceText => 'A rádiókapcsolat fenntartása';
 
   @override
   String appSettings_translationModelDeleted(String name) {
@@ -6213,10 +6481,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get map_centerMap => 'Középső térkép';
-
-  @override
-  String get chrome_bluetoothRequiresChromium =>
-      'A Web Bluetooth használatához Chromium böngésző szükséges';
 
   @override
   String channels_communityShortId(String id) {
@@ -6370,11 +6634,11 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'repeated $count times',
-      one: 'repeated once',
-      zero: 'no repeater heard',
+      other: '$count-szor ismételték',
+      one: 'egyszer ismételték',
+      zero: 'egy átjátszó sem hallotta',
     );
-    return 'Packet $number: $_temp0';
+    return '$number. csomag: $_temp0';
   }
 
   @override
@@ -6382,26 +6646,26 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'repeated $count times',
-      one: 'repeated once',
-      zero: 'no repeater heard',
+      other: '$count-szor ismételték',
+      one: 'egyszer ismételték',
+      zero: 'egy átjátszó sem hallotta',
     );
-    return 'Recovery packet: $_temp0';
+    return 'Helyreállító csomag: $_temp0';
   }
 
   @override
-  String get imageSend_preparingPreview => 'Preparing preview…';
+  String get imageSend_preparingPreview => 'Előnézet előkészítése…';
 
   @override
-  String get imageSend_tryAnother => 'Try another version';
+  String get imageSend_tryAnother => 'Másik változat kipróbálása';
 
   @override
   String get imageSend_versionsHint =>
-      'Each version is reconstructed a little differently. Pick the one that looks most like your photo.';
+      'Minden változat kissé másként van rekonstruálva. Válassza azt, amelyik leginkább hasonlít a fényképére.';
 
   @override
   String imageSend_versionLabel(int number) {
-    return 'Version $number';
+    return '$number. változat';
   }
 
   @override
@@ -6409,8 +6673,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count packets',
-      one: '1 packet',
+      other: '$count csomag',
+      one: '1 csomag',
     );
     return '$_temp0';
   }
@@ -6815,9 +7079,22 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kamera nem támogatott ezen az eszközön.';
 
   @override
+  String get qr_cameraUnavailableTitle => 'A kamera nem érhető el';
+
+  @override
+  String get qr_cameraUnavailableDesktop =>
+      'Az alkalmazás Windows és Linux rendszeren nem tudja használni a kamerát. Olvasson be helyette egy QR-kódot egy képről.';
+
+  @override
   String qr_cameraStartFailed(String details) {
     return 'A kamera indítása sikertelen.\n$details';
   }
+
+  @override
+  String get qr_flash => 'Vaku';
+
+  @override
+  String get qr_switchCamera => 'Kamera váltása';
 
   @override
   String imageMessages_downloadFailedWithError(String error) {
@@ -7070,13 +7347,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_contactSettingsSaved => 'Kapcsolatbeállítások mentve';
 
   @override
-  String get settings_batteryToggleHint =>
-      'Koppintson a százalék és a feszültség közötti váltáshoz';
-
-  @override
-  String get settings_publicKeyCopyHint => 'Nyilvános kulcs másolása';
-
-  @override
   String get settings_locationClearHelper =>
       'A helyzet törléséhez hagyja üresen mindkét mezőt.';
 
@@ -7226,9 +7496,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get tcpSectionTitle => 'TCP / IP';
-
-  @override
   String get tcpConnectedToHeader => 'Csatlakozva:';
 
   @override
@@ -7247,6 +7514,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String neighbors_durationHours(int hours, int minutes) {
     return '$hours ó $minutes p';
+  }
+
+  @override
+  String neighbors_durationDays(int days, int hours) {
+    return '$days n $hours ó';
   }
 
   @override
@@ -7409,27 +7681,47 @@ class AppLocalizationsHu extends AppLocalizations {
   String get messageFilter_enabled => 'Üzenetek szűrése';
 
   @override
-  String get messageFilter_enabledSubtitle => 'A csatornaüzenetekre vonatkozik';
+  String get messageFilter_filteringSection => 'Szűrés';
+
+  @override
+  String get messageFilter_enabledSubtitle =>
+      'Minden csatornára vonatkozik, hacsak nincs kikapcsolva a csatorna menüjében';
+
+  @override
+  String get messageFilter_info =>
+      'Elrejti a spamet és az ismétlődő üzeneteket a csatornákon. Csak az alkalmazásban működik, és nem érinti a companion rádióját.';
 
   @override
   String get messageFilter_displayTitle => 'Szűrt üzenetek';
 
   @override
-  String get messageFilter_displayPlaceholder => 'Kis helyőrző megjelenítése';
-
-  @override
   String get messageFilter_displayHide => 'Teljes elrejtés';
 
   @override
-  String get messageFilter_displayHideHelp =>
-      'Az elrejtett üzenetek a Szűrt üzenetek listában megmaradnak.';
+  String get messageFilter_displayHideSubtitle =>
+      'A szűrt üzenetek elrejtése helyőrző megjelenítése helyett';
 
   @override
   String get messageFilter_rulesSection => 'Az Ön szabályai';
 
   @override
+  String messageFilter_rulesCount(int count) {
+    return 'Szabályok ($count)';
+  }
+
+  @override
+  String get messageFilter_rulesTitle => 'Szabályok';
+
+  @override
+  String get messageFilter_rulesHint =>
+      'Üzenetek elrejtése szó, kifejezés vagy feladónév alapján';
+
+  @override
+  String get messageFilter_rulesEmptyTitle => 'Még nincs szabály';
+
+  @override
   String get messageFilter_rulesEmpty =>
-      'Még nincs szabály. Adjon hozzá egy szót, kifejezést vagy feladónevet, hogy elrejtse a rá illő üzeneteket.';
+      'Adjon hozzá egy szót, kifejezést vagy feladónevet, hogy elrejtse a rá illő üzeneteket';
 
   @override
   String get messageFilter_addRule => 'Szabály hozzáadása';
@@ -7474,6 +7766,68 @@ class AppLocalizationsHu extends AppLocalizations {
   String get messageFilter_ruleSaved => 'Szabály mentve';
 
   @override
+  String messageFilter_rulesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count szabály törölve',
+      one: '1 szabály törölve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageFilter_deleteRulesTitle => 'Törli a szabályokat?';
+
+  @override
+  String messageFilter_deleteRulesConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Törli a(z) $count szabályt az üzenetszűrőből?',
+      one: 'Törli az 1 szabályt az üzenetszűrőből?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageFilter_rulesTurnedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count szabály bekapcsolva',
+      one: '1 szabály bekapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageFilter_rulesTurnedOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count szabály kikapcsolva',
+      one: '1 szabály kikapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageFilter_searchRules => 'Szabályok keresése';
+
+  @override
+  String get messageFilter_rulesNoResults => 'Nincs egyező szabály';
+
+  @override
+  String get messageFilter_selectRules => 'Szabályok kijelölése';
+
+  @override
+  String get messageFilter_turnOn => 'Bekapcsolás';
+
+  @override
+  String get messageFilter_turnOff => 'Kikapcsolás';
+
+  @override
   String get messageFilter_automaticSection => 'Automatikus';
 
   @override
@@ -7481,15 +7835,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get messageFilter_duplicatesSubtitle =>
-      'Ugyanaz az üzenet újra elküldve, vagy több feladótól';
+      'Egy személy újra elküldi, vagy legalább 3 személy küldi el';
 
   @override
-  String get messageFilter_repeatSends => 'Ismétlésnek számító küldések';
-
-  @override
-  String messageFilter_repeatSendsSubtitle(int count) {
-    return 'Üzenet elrejtése, ha ugyanaz a feladó $count× elküldi 10 percen belül';
+  String messageFilter_repeatSendsCount(int count) {
+    return 'Ismétlésnek számító küldések: $count';
   }
+
+  @override
+  String get messageFilter_repeatSendsHint =>
+      'Egy személy, minden küldés az előzőt követő 10 percen belül';
 
   @override
   String get messageFilter_repeatedCharacters => 'Ismétlődő karakterek';
@@ -7499,19 +7854,26 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ugyanazon karakter hosszú sorozata, például „aaaaaaaaaaaaaaaaaaaa”';
 
   @override
-  String get messageFilter_learning => 'Tanulás a Spam gombokból';
+  String get messageFilter_learning => 'Tanulás a spambejelentésekből';
 
   @override
   String messageFilter_learningSubtitle(int spam, int notSpam) {
-    return '$spam spam és $notSpam nem spam példa';
+    return '$spam spamként, $notSpam nem spamként megjelölve';
   }
 
   @override
   String get messageFilter_resetLearning => 'Tanulás visszaállítása';
 
   @override
+  String get messageFilter_resetLearningSubtitle =>
+      'Mindent elfelejt, amit a spamként jelölt és a legutóbbi üzenetekből tanult';
+
+  @override
+  String get messageFilter_resetLearningNothing => 'Még nincs tanult adat';
+
+  @override
   String get messageFilter_resetLearningConfirm =>
-      'Elfelejtse mindazt, amit a Spam és Nem spam gombokból tanult? A szabályai megmaradnak.';
+      'Törli mindazt, amit a szűrő megtanult? A szabályai megmaradnak.';
 
   @override
   String messageFilter_filteredMessages(int count) {
@@ -7519,7 +7881,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get messageFilter_filteredMessagesEmpty => 'Semmi sincs kiszűrve.';
+  String get messageFilter_filteredMessagesSubtitle =>
+      'Legfeljebb 200 nemrég szűrt üzenet listája az összes csatornáról';
+
+  @override
+  String get messageFilter_filteredMessagesEmpty => 'Nincs szűrt üzenet';
 
   @override
   String get messageFilter_ghostSingle =>
@@ -7679,15 +8045,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get chatCompression_title => 'Compression';
+  String get chatCompression_title => 'Tömörítés';
 
   @override
   String chatCompression_label(String mode) {
-    return 'Compression: $mode';
+    return 'Tömörítés: $mode';
   }
 
   @override
-  String get chatCompression_off => 'Off';
+  String get chatCompression_off => 'Ki';
 
   @override
   String get chatCompression_smaz => 'SMAZ';
@@ -7696,83 +8062,1793 @@ class AppLocalizationsHu extends AppLocalizations {
   String get chatCompression_cyr2lat => 'Cyr2Lat';
 
   @override
-  String get chatCompression_changeHint => 'Change compression for this chat';
-
-  @override
   String get chatCompression_sheetSubtitle =>
-      'Applies to messages you send in this chat. Saved on this phone.';
+      'Az ebben a csevegésben küldött üzenetekre vonatkozik. Ezen a telefonon van mentve.';
 
   @override
   String get chatCompression_offDescription =>
-      'No compression. Sends your text exactly as typed. Every app can read it. Saves no bytes.';
+      'Nincs tömörítés. A szöveg pontosan úgy megy el, ahogy beírta. Minden alkalmazás el tudja olvasni. Nem takarít meg bájtokat.';
 
   @override
   String get chatCompression_smazDescription =>
-      'Lossless compression for short text. The recipient\'s app must support SMAZ; other apps show unreadable \"s:…\" text. Only used when it makes a message smaller, so not every message is compressed.';
+      'Veszteségmentes tömörítés rövid szövegekhez. A címzett alkalmazásának támogatnia kell a SMAZ-ot, más alkalmazások olvashatatlan „s:…” szöveget mutatnak. Csak akkor használja, ha kisebb lesz tőle az üzenet, így nem minden üzenet tömörített.';
 
   @override
   String get chatCompression_cyr2latDescription =>
-      'Not lossless. Swaps some Cyrillic letters for lookalike Latin ones (А→A, З→3) to save bytes. Readable in any app with no decoding, but the exact characters change, including your own sent messages here. Copying, search and technical text may be affected. Results depend on the chosen profile.';
+      'Nem veszteségmentes. Néhány cirill betűt hasonlóan kinéző latinra cserél (А→A, З→3) a bájtok megtakarítására. Dekódolás nélkül olvasható bármely alkalmazásban, de a pontos karakterek megváltoznak, az itt elküldött saját üzeneteit is beleértve. Hatással lehet a másolásra, a keresésre és a műszaki szövegekre. Az eredmény a választott profiltól függ.';
 
   @override
-  String get chatCompression_profile => 'Cyr2Lat profile';
+  String get chatCompression_profile => 'Cyr2Lat profil';
 
   @override
   String get chatCompression_noStorageId =>
-      'Can\'t change compression until this channel has synced from the radio.';
+      'A tömörítés nem módosítható, amíg ez a csatorna nem szinkronizált a rádióról.';
 
   @override
   String get chatCompression_saveFailed =>
-      'Couldn\'t save the compression setting. Showing the saved setting.';
+      'A tömörítési beállítást nem sikerült menteni. A mentett beállítás látható.';
 
   @override
-  String get messageMeta_smazCompressed => 'SMAZ compressed';
+  String get messageMeta_smazCompressed => 'SMAZ-szal tömörítve';
 
   @override
-  String get addContact_title => 'Add Contact';
+  String get addContact_title => 'Kapcsolat hozzáadása';
 
   @override
   String get addContact_infoBanner =>
-      'If you know the public key of someone you want to contact, you can add them manually without waiting for them to advert.';
+      'Ha ismeri annak a nyilvános kulcsát, akivel kapcsolatba szeretne lépni, kézzel is hozzáadhatja, anélkül hogy meg kellene várnia a hirdetését.';
 
   @override
-  String get addContact_contactType => 'Contact Type';
+  String get addContact_contactType => 'Kapcsolat típusa';
 
   @override
-  String get addContact_name => 'Name';
+  String get addContact_name => 'Név';
 
   @override
-  String get addContact_nameRequired => 'Please enter a name';
+  String get addContact_nameRequired => 'Adjon meg egy nevet';
 
   @override
-  String get addContact_publicKeyHex => 'Public Key (hex)';
+  String get addContact_publicKeyHex => 'Nyilvános kulcs (hex)';
 
   @override
-  String get addContact_publicKeyRequired => 'Please enter a public key';
+  String get addContact_publicKeyRequired => 'Adjon meg egy nyilvános kulcsot';
 
   @override
   String get addContact_publicKeyInvalid =>
-      'Public key must be 64 hex characters (32 bytes)';
+      'A nyilvános kulcsnak 64 hexadecimális karakterből (32 bájt) kell állnia';
 
   @override
   String get addContact_clipboardKeyLoaded =>
-      'Public key filled in. Choose a contact type, enter a name, and tap save.';
+      'A nyilvános kulcs kitöltve. Válasszon kapcsolattípust, adjon meg egy nevet, és koppintson a Mentés gombra.';
 
   @override
-  String get addContact_fromDiscovered => 'Add from Discovered Contacts';
+  String get addContact_fromDiscovered =>
+      'Hozzáadás a felfedezett kapcsolatok közül';
 
   @override
-  String get addContact_saveFailed => 'Failed to add contact.';
+  String get addContact_saveFailed => 'A kapcsolat hozzáadása nem sikerült.';
 
   @override
-  String get coordinateMap_title => 'Location';
+  String get coordinateMap_title => 'Hely';
 
   @override
-  String get coordinate_copyLocation => 'Copy location';
+  String get coordinate_copyLocation => 'Hely másolása';
 
   @override
-  String get coordinate_openInMaps => 'Open in maps';
+  String get coordinate_openInMaps => 'Megnyitás a térképeken';
 
   @override
-  String get coordinate_copied => 'Location copied';
+  String get coordinate_copied => 'Hely másolva';
+
+  @override
+  String get chess_menuGames => 'Sakkjátszmák';
+
+  @override
+  String chess_menuGamesCount(int count) {
+    return 'Sakkjátszmák ($count)';
+  }
+
+  @override
+  String get chess_sheetTitle => 'Sakk';
+
+  @override
+  String get chess_sectionNewGame => 'Új játszma';
+
+  @override
+  String get chess_sectionYourGames => 'Játszmáid';
+
+  @override
+  String get chess_sectionInvites => 'Nyitott felkérések';
+
+  @override
+  String get chess_sectionLive => 'Élő játszmák';
+
+  @override
+  String get chess_sectionFinished => 'Befejezett';
+
+  @override
+  String get chess_newChallenge => 'Kihívás valakinek';
+
+  @override
+  String get chess_newChallengeSubtitle =>
+      'Válassz valakit, akit nemrég hallottál ezen a csatornán';
+
+  @override
+  String get chess_newOpenInvite => 'Nyitott felkérés közzététele';
+
+  @override
+  String get chess_newOpenInviteSubtitle =>
+      'Bárki elfogadhatja ezen a csatornán';
+
+  @override
+  String get chess_emptyTitle => 'Még nincs játszma';
+
+  @override
+  String get chess_emptySubtitle =>
+      'Hívj ki valakit, vagy tegyél közzé nyitott felkérést. A csatornán bárki nézheti.';
+
+  @override
+  String chess_vs(String white, String black) {
+    return '$white – $black';
+  }
+
+  @override
+  String get chess_unknownPlayer => 'Ismeretlen';
+
+  @override
+  String chess_rowChallenge(String inviter, String target) {
+    return '$inviter kihívta: $target';
+  }
+
+  @override
+  String get chess_rowYourOpenInvite => 'Nyitott felkérésed';
+
+  @override
+  String chess_rowYourChallenge(String name) {
+    return 'Kihívtad: $name';
+  }
+
+  @override
+  String chess_rowInviteFrom(String name) {
+    return 'Játszma vele: $name';
+  }
+
+  @override
+  String get chess_rowStarting => 'Várakozás a játszma kezdetére';
+
+  @override
+  String chess_rowMoveTurn(int number, String turn) {
+    return '$number. lépés · $turn';
+  }
+
+  @override
+  String chess_rowOpenInvite(String name) {
+    return '$name ellenfelet keres';
+  }
+
+  @override
+  String chess_rowChallengedYou(String name) {
+    return '$name kihívott téged';
+  }
+
+  @override
+  String chess_rowInviteDetails(String deadline) {
+    return 'Idő lépésenként: $deadline';
+  }
+
+  @override
+  String get chess_accept => 'Elfogadás';
+
+  @override
+  String get chess_decline => 'Elutasítás';
+
+  @override
+  String get chess_remove => 'Eltávolítás';
+
+  @override
+  String get chess_cancelInvite => 'Felkérés visszavonása';
+
+  @override
+  String get chess_cancelInviteTitle => 'Visszavonod ezt a felkérést?';
+
+  @override
+  String get chess_sendFailed =>
+      'A küldés nem sikerült. Ellenőrizd a rádiókapcsolatot.';
+
+  @override
+  String chess_challengeSent(String name) {
+    return 'Kihívás elküldve: $name';
+  }
+
+  @override
+  String get chess_inviteSent => 'Nyitott felkérés közzétéve';
+
+  @override
+  String get chess_pickOpponent => 'Kit hívsz ki?';
+
+  @override
+  String get chess_noRecentSenders => 'Ezen a csatornán nemrég senki sem írt.';
+
+  @override
+  String get chess_deadlineLabel => 'Idő lépésenként';
+
+  @override
+  String get chess_deadlineNone => 'Nincs korlát';
+
+  @override
+  String get chess_deadline15m => '15 perc';
+
+  @override
+  String get chess_deadline1h => '1 óra';
+
+  @override
+  String get chess_deadline6h => '6 óra';
+
+  @override
+  String get chess_deadline1d => '1 nap';
+
+  @override
+  String get chess_deadline3d => '3 nap';
+
+  @override
+  String get chess_colourLabel => 'Színed';
+
+  @override
+  String get chess_colourRandom => 'Véletlen';
+
+  @override
+  String get chess_colourWhite => 'Világos';
+
+  @override
+  String get chess_colourBlack => 'Sötét';
+
+  @override
+  String get chess_sendChallenge => 'Kihívás küldése';
+
+  @override
+  String get chess_postInvite => 'Felkérés közzététele';
+
+  @override
+  String get chess_gameGone => 'Ez a játszma már nem elérhető.';
+
+  @override
+  String chess_playerYou(String name) {
+    return '$name (te)';
+  }
+
+  @override
+  String get chess_toMoveChip => 'Lépésen van';
+
+  @override
+  String get chess_statusYourMove => 'Te lépsz';
+
+  @override
+  String chess_statusWaiting(String name) {
+    return 'Várakozás rá: $name';
+  }
+
+  @override
+  String chess_statusToMove(String name) {
+    return '$name lép';
+  }
+
+  @override
+  String chess_statusTimeLeft(String time) {
+    return 'Erre a lépésre még $time van hátra';
+  }
+
+  @override
+  String get chess_statusOverdue => 'Az erre a lépésre szánt idő lejárt';
+
+  @override
+  String chess_statusDrawOffered(String name) {
+    return '$name döntetlent ajánl';
+  }
+
+  @override
+  String get chess_statusUnknownPosition =>
+      'A tábla a következő lépéssel jelenik meg.';
+
+  @override
+  String get chess_statusUnverified =>
+      'A játékosok még nincsenek megerősítve. Kérj frissítést az ellenőrzésükhöz.';
+
+  @override
+  String get chess_statusPlayersUnchecked =>
+      'A játékosok nincsenek megerősítve: ez a telefon nem hallotta a felkérést.';
+
+  @override
+  String get chess_statusMoveUnconfirmed =>
+      'Előfordulhat, hogy a lépésed nem ment el. Koppints a „Frissítés kérése” gombra az újraküldéshez.';
+
+  @override
+  String get chess_actionResign => 'Feladás';
+
+  @override
+  String get chess_actionOfferDraw => 'Döntetlen ajánlása';
+
+  @override
+  String get chess_actionAcceptDraw => 'Döntetlen elfogadása';
+
+  @override
+  String get chess_actionClaimTimeout => 'Nyerés követelése időtúllépés miatt';
+
+  @override
+  String get chess_actionNudge => 'Frissítés kérése';
+
+  @override
+  String get chess_actionNudgeTooltip =>
+      'Kérd meg a játékosokat, hogy küldjék el újra a legutóbbi lépést';
+
+  @override
+  String get chess_resignConfirmTitle => 'Feladod ezt a játszmát?';
+
+  @override
+  String get chess_resignConfirmBody => 'Az ellenfeled nyer.';
+
+  @override
+  String get chess_movesTitle => 'Lépések';
+
+  @override
+  String get chess_noMovesYet => 'Még nincs lépés';
+
+  @override
+  String get chess_movesMissed => '(kimaradt)';
+
+  @override
+  String get chess_promoteTitle => 'Átváltozás';
+
+  @override
+  String get chess_pieceQueen => 'Vezér';
+
+  @override
+  String get chess_pieceRook => 'Bástya';
+
+  @override
+  String get chess_pieceBishop => 'Futó';
+
+  @override
+  String get chess_pieceKnight => 'Huszár';
+
+  @override
+  String get chess_pieceKing => 'Király';
+
+  @override
+  String get chess_piecePawn => 'Gyalog';
+
+  @override
+  String chess_squareWhitePiece(String square, String piece) {
+    return '$square: $piece, világos';
+  }
+
+  @override
+  String chess_squareBlackPiece(String square, String piece) {
+    return '$square: $piece, sötét';
+  }
+
+  @override
+  String get chess_resultDraw => 'Döntetlen';
+
+  @override
+  String chess_resultWon(String name) {
+    return '$name nyert';
+  }
+
+  @override
+  String chess_resultWithReason(String result, String reason) {
+    return '$result · $reason';
+  }
+
+  @override
+  String get chess_endCheckmate => 'Matt';
+
+  @override
+  String get chess_endResignation => 'Feladás';
+
+  @override
+  String get chess_endTimeout => 'Időtúllépés';
+
+  @override
+  String get chess_endDrawAgreed => 'Megegyezéses döntetlen';
+
+  @override
+  String get chess_endStalemate => 'Patt';
+
+  @override
+  String get chess_endInsufficient => 'Nincs elég figura a mattadáshoz';
+
+  @override
+  String get chess_endFiftyMoves => 'Ötvenlépéses szabály';
+
+  @override
+  String get chess_endRepetition => 'Állásismétlés';
+
+  @override
+  String get chess_endCancelled => 'Felkérés visszavonva';
+
+  @override
+  String get chess_endDeclined => 'Kihívás elutasítva';
+
+  @override
+  String get chess_endExpired => 'A felkérés lejárt';
+
+  @override
+  String get chess_endTaken => 'Valaki más előbb elfogadta';
+
+  @override
+  String chess_timeMinutes(int minutes) {
+    return '$minutes perc';
+  }
+
+  @override
+  String chess_timeHours(int hours, int minutes) {
+    return '$hours ó $minutes perc';
+  }
+
+  @override
+  String chess_timeDays(int days, int hours) {
+    return '$days n $hours ó';
+  }
+
+  @override
+  String get chess_notificationSender => 'Sakk';
+
+  @override
+  String chess_notifyChallenge(String name) {
+    return '$name kihívott egy játszmára';
+  }
+
+  @override
+  String chess_notifyAccepted(String name) {
+    return '$name elfogadta a játszmádat';
+  }
+
+  @override
+  String chess_notifyAcceptedYourMove(String name) {
+    return '$name elfogadta a játszmádat. Világossal játszol, te lépsz.';
+  }
+
+  @override
+  String chess_notifyDeclined(String name) {
+    return '$name elutasította a kihívásodat';
+  }
+
+  @override
+  String get chess_notifyTaken => 'Valaki más előbb elfogadta ezt a játszmát';
+
+  @override
+  String get chess_notifyGameStartedYourMove =>
+      'A játszmád elindult. Világossal játszol, te lépsz.';
+
+  @override
+  String chess_notifyYourMove(String name, String move) {
+    return '$name lépett: $move. Te jössz.';
+  }
+
+  @override
+  String chess_notifyGameOver(String name) {
+    return 'A $name elleni játszmád véget ért';
+  }
+
+  @override
+  String chess_notifyResigned(String name) {
+    return '$name feladta. Te nyertél.';
+  }
+
+  @override
+  String chess_notifyDrawOffered(String name) {
+    return '$name döntetlent ajánl';
+  }
+
+  @override
+  String chess_notifyDrawAccepted(String name) {
+    return '$name elfogadta a döntetlent';
+  }
+
+  @override
+  String chess_notifyTimeout(String name) {
+    return '$name időtúllépés miatt nyerést követelt';
+  }
+
+  @override
+  String get messageUrlImageLoadFailed => 'A kép nem tölthető be';
+
+  @override
+  String get repeater_accessRegionsTitle => 'Hozzáférés és régiók';
+
+  @override
+  String get repeater_aclAdd => 'Társ hozzáadása';
+
+  @override
+  String get repeater_aclAddAction => 'Társ hozzáadása';
+
+  @override
+  String get repeater_aclEmpty => 'Nincs társ az ACL-ben';
+
+  @override
+  String get repeater_aclInvalidPubkey =>
+      'Adja meg a teljes nyilvános kulcsot (64 hexadecimális karakter)';
+
+  @override
+  String repeater_aclLoadFailed(String error) {
+    return 'Az ACL nem tölthető be: $error';
+  }
+
+  @override
+  String get repeater_aclLoadHint =>
+      'Koppintson a frissítésre az ACL ismétlőről való betöltéséhez';
+
+  @override
+  String get repeater_aclManualAdd => 'Hozzáadás';
+
+  @override
+  String get repeater_aclManualEntry => 'Nyilvános kulcs';
+
+  @override
+  String get repeater_aclManualEntryHelper =>
+      'Teljes nyilvános kulcs hexadecimálisan (64 karakter)';
+
+  @override
+  String get repeater_aclNoCompanionsFound => 'Nem található társ';
+
+  @override
+  String get repeater_aclRefresh => 'ACL frissítése';
+
+  @override
+  String repeater_aclRemoveAction(String name) {
+    return '$name eltávolítása';
+  }
+
+  @override
+  String repeater_aclRemoveConfirmMessage(String name) {
+    return 'Eltávolítja $name nevű társat az ACL-ből?';
+  }
+
+  @override
+  String get repeater_aclRemoveConfirmTitle => 'Eltávolítás az ACL-ből';
+
+  @override
+  String get repeater_aclRemoveTooltip => 'Eltávolítás az ACL-ből';
+
+  @override
+  String get repeater_aclRole => 'Szerepkör';
+
+  @override
+  String get repeater_aclRoleAdmin => 'Rendszergazda';
+
+  @override
+  String get repeater_aclRoleGuest => 'Vendég';
+
+  @override
+  String get repeater_aclRoleReadOnly => 'Csak olvasható';
+
+  @override
+  String get repeater_aclRoleReadWrite => 'Olvasás és írás';
+
+  @override
+  String get repeater_aclScreenTitle => 'Hozzáférés-vezérlési lista';
+
+  @override
+  String get repeater_aclSearch => 'Társak keresése';
+
+  @override
+  String get repeater_aclTileSubtitle =>
+      'Társak, akik bejelentkezhetnek erre az ismétlőre';
+
+  @override
+  String get repeater_aclTitle => 'Hozzáférés-vezérlés';
+
+  @override
+  String get repeater_aclUnknownNode => 'Ismeretlen csomópont';
+
+  @override
+  String get repeater_cliCommandCopied => 'Parancs másolva';
+
+  @override
+  String get repeater_cliResendCommand => 'Parancs újraküldése';
+
+  @override
+  String get repeater_regionsAdd => 'Régió hozzáadása';
+
+  @override
+  String get repeater_regionsAddAction => 'Régió hozzáadása';
+
+  @override
+  String get repeater_regionsDefault => 'Alapértelmezett régió';
+
+  @override
+  String get repeater_regionsDefaultHelper =>
+      'Az ismétlő saját forgalmához használt hatókör';
+
+  @override
+  String get repeater_regionsDefaultNone => 'Nincs';
+
+  @override
+  String get repeater_regionsEmpty => 'Nincs megadva régió';
+
+  @override
+  String get repeater_regionsFloodAllowed => 'Flood engedélyezve';
+
+  @override
+  String get repeater_regionsFloodAllowTooltip => 'Flood engedélyezése';
+
+  @override
+  String get repeater_regionsFloodDenied => 'Flood tiltva';
+
+  @override
+  String get repeater_regionsFloodDenyTooltip => 'Flood tiltása';
+
+  @override
+  String get repeater_regionsHome => 'Saját régió';
+
+  @override
+  String get repeater_regionsHomeHelper =>
+      'Hol helyezkedik el az ismétlő a régiófában';
+
+  @override
+  String repeater_regionsLoadFailed(String error) {
+    return 'A régiók nem tölthetők be: $error';
+  }
+
+  @override
+  String get repeater_regionsLoadHint =>
+      'Koppintson a frissítésre a régiók ismétlőről való betöltéséhez';
+
+  @override
+  String get repeater_regionsRefresh => 'Régiók frissítése';
+
+  @override
+  String repeater_regionsRemoveAction(String name) {
+    return '$name eltávolítása';
+  }
+
+  @override
+  String repeater_regionsRemoveConfirmMessage(String name) {
+    return 'Eltávolítja $name régiót az ismétlőről?';
+  }
+
+  @override
+  String get repeater_regionsRemoveConfirmTitle => 'Régió eltávolítása';
+
+  @override
+  String get repeater_regionsRemoveTooltip => 'Régió eltávolítása';
+
+  @override
+  String get repeater_regionsScreenTitle => 'Ismétlő régiói';
+
+  @override
+  String get repeater_regionsTileSubtitle =>
+      'Az ismétlő flood régiói és saját régiója';
+
+  @override
+  String get repeater_regionsTitle => 'Régiók';
+
+  @override
+  String get repeater_regionsWildcard => 'Hatókör nélkül (*)';
+
+  @override
+  String get repeater_startOta => 'OTA indítása';
+
+  @override
+  String get repeater_startOtaConfirm =>
+      'Az átjátszó OTA módba kerül. Folytatja?';
+
+  @override
+  String get repeater_startOtaSubtitle => 'Az átjátszó OTA módba kerül';
+
+  @override
+  String deviceInfo_lastConnectedAgo(String time) {
+    return 'Utoljára csatlakozva $time';
+  }
+
+  @override
+  String get deviceInfo_lastConnectedJustNow => 'Utoljára csatlakozva az imént';
+
+  @override
+  String get deviceInfo_storage => 'Tárhely';
+
+  @override
+  String deviceInfo_storageOf(String total) {
+    return '/ ${total}KB';
+  }
+
+  @override
+  String deviceInfo_ofMax(String max) {
+    return '/ $max';
+  }
+
+  @override
+  String deviceInfo_volts(String volts) {
+    return '${volts}V';
+  }
+
+  @override
+  String get deviceInfo_device => 'Eszköz';
+
+  @override
+  String get deviceInfo_model => 'Modell';
+
+  @override
+  String get deviceInfo_buildDate => 'Build dátuma';
+
+  @override
+  String get deviceInfo_runningSince => 'Indítás ideje';
+
+  @override
+  String get deviceInfo_radioClock => 'Rádió órája';
+
+  @override
+  String deviceInfo_clockBehind(String duration) {
+    return 'Késik $duration';
+  }
+
+  @override
+  String deviceInfo_clockAhead(String duration) {
+    return 'Siet $duration';
+  }
+
+  @override
+  String get deviceInfo_clockInSync => 'Szinkronban';
+
+  @override
+  String get deviceInfo_connection => 'Kapcsolat';
+
+  @override
+  String get deviceInfo_link => 'Típus';
+
+  @override
+  String get deviceInfo_connectedSince => 'Csatlakozás ideje';
+
+  @override
+  String get deviceInfo_lastConnected => 'Utolsó csatlakozás';
+
+  @override
+  String get deviceInfo_signal => 'Jel';
+
+  @override
+  String get deviceInfo_signalUpdated => '10mp-enként frissül';
+
+  @override
+  String deviceInfo_dbm(int dbm) {
+    return '$dbm dBm';
+  }
+
+  @override
+  String get deviceInfo_blePin => 'Bluetooth PIN';
+
+  @override
+  String get deviceInfo_pinFixed => 'Rögzített';
+
+  @override
+  String get deviceInfo_pinNotFixed => 'Nem rögzített';
+
+  @override
+  String get deviceInfo_pinNotFixedHint => 'Véletlenszerű vagy 123456';
+
+  @override
+  String get deviceInfo_reportPinNotFixed =>
+      'Nem rögzített (véletlenszerű vagy alapértelmezett)';
+
+  @override
+  String get deviceInfo_locationSet => 'Beállítva';
+
+  @override
+  String get deviceInfo_locationNotSet => 'Nincs beállítva';
+
+  @override
+  String get deviceInfo_showPin => 'PIN megjelenítése';
+
+  @override
+  String get deviceInfo_hidePin => 'PIN elrejtése';
+
+  @override
+  String get deviceInfo_frequency => 'Frekvencia';
+
+  @override
+  String deviceInfo_khz(String khz) {
+    return '$khz kHz';
+  }
+
+  @override
+  String get deviceInfo_txPower => 'TX teljesítmény';
+
+  @override
+  String get deviceInfo_hashSize => 'Hash mérete';
+
+  @override
+  String get deviceInfo_repeat => 'Ismétlés';
+
+  @override
+  String get deviceInfo_on => 'Be';
+
+  @override
+  String get deviceInfo_off => 'Ki';
+
+  @override
+  String get deviceInfo_airtimeDescription => 'Összesen a rádió indítása óta';
+
+  @override
+  String get deviceInfo_privacy => 'Adatvédelem';
+
+  @override
+  String get deviceInfo_transmit => 'Adás';
+
+  @override
+  String get deviceInfo_receive => 'Vétel';
+
+  @override
+  String get deviceInfo_telemetryDescription =>
+      'A saját rádióból, az oldal megnyitásakor vagy frissítésekor frissül';
+
+  @override
+  String get deviceInfo_asText => 'Szövegként';
+
+  @override
+  String get deviceInfo_viewAsText => 'Megtekintés szövegként';
+
+  @override
+  String get deviceInfo_copied => 'Eszközadatok másolva';
+
+  @override
+  String get deviceInfo_saved => 'Eszközadatok mentve';
+
+  @override
+  String get deviceInfo_reportGenerated => 'Létrehozva';
+
+  @override
+  String get deviceInfo_protocolVersion => 'Protokollverzió';
+
+  @override
+  String get deviceInfo_customVars => 'Egyéni változók';
+
+  @override
+  String get deviceInfo_maxTxPower => 'Max. TX teljesítmény';
+
+  @override
+  String get deviceInfo_noiseFloor => 'Zajszint';
+
+  @override
+  String get deviceInfo_lastRssi => 'Utolsó RSSI';
+
+  @override
+  String get deviceInfo_lastSnr => 'Utolsó SNR';
+
+  @override
+  String deviceInfo_db(String db) {
+    return '$db dB';
+  }
+
+  @override
+  String deviceInfo_durationDays(int days, int hours) {
+    return '${days}n $hoursó';
+  }
+
+  @override
+  String deviceInfo_durationHours(int hours, int minutes) {
+    return '$hoursó ${minutes}p';
+  }
+
+  @override
+  String deviceInfo_durationMinutes(int minutes, int seconds) {
+    return '${minutes}p ${seconds}s';
+  }
+
+  @override
+  String deviceInfo_durationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String deviceInfo_forDays(int days, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap',
+      one: '$days nap',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours óra',
+      one: '$hours óra',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String deviceInfo_forDaysOnly(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap',
+      one: '$days nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceInfo_forHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours óra',
+      one: '$hours óra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceInfo_forMinutes(int minutes) {
+    return '$minutes perc';
+  }
+
+  @override
+  String deviceInfo_forSeconds(int seconds) {
+    return '$seconds mp';
+  }
+
+  @override
+  String deviceInfo_dayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String deviceInfo_valueWithDetail(String value, String detail) {
+    return '$value ($detail)';
+  }
+
+  @override
+  String get deviceInfo_app => 'Alkalmazás';
+
+  @override
+  String get shareContact_title => 'Névjegy megosztása';
+
+  @override
+  String get shareContact_scanHint => 'Beolvasással hozzáadható ez a névjegy';
+
+  @override
+  String get shareContact_copyKey => 'Kulcs másolása';
+
+  @override
+  String get shareContact_shareFailed => 'Nem sikerült megosztani a névjegyet';
+
+  @override
+  String get shareContact_info =>
+      'A közvetlen csevegéshez mindkét félnek szerepelnie kell a másik kapcsolatai között.';
+
+  @override
+  String chat_joinHashtagTitle(String tag) {
+    return 'Csatlakozol a #$tag csatornához?';
+  }
+
+  @override
+  String get chat_joinHashtagPublicBody =>
+      'Ez egy nyilvános hashtagcsatornát ad hozzá. Bárki csatlakozhat.';
+
+  @override
+  String chat_joinHashtagCommunityBody(String community) {
+    return 'Ez egy közösségi hashtagcsatornát ad hozzá ehhez: $community. Csak a közösség tagjai csatlakozhatnak.';
+  }
+
+  @override
+  String get chat_joinHashtagAction => 'Csatlakozás';
+
+  @override
+  String chat_joinHashtagFailed(String tag) {
+    return 'Nem sikerült csatlakozni ehhez: #$tag';
+  }
+
+  @override
+  String get mention_suggestions => 'Említési javaslatok';
+
+  @override
+  String get mention_recent => 'Legutóbbi';
+
+  @override
+  String get repeater_deviceInfoSubtitle => 'Firmware és üzemeltető információ';
+
+  @override
+  String get repeaterInfo_operatorInfo => 'Üzemeltető információ';
+
+  @override
+  String get repeaterInfo_firmwareCopied => 'Firmware-verzió másolva';
+
+  @override
+  String get repeaterInfo_operatorInfoCopied => 'Üzemeltető információ másolva';
+
+  @override
+  String get repeaterInfo_ownerInfoFailed => 'Nincs válasz az átjátszótól';
+
+  @override
+  String get repeaterInfo_needsFirmware =>
+      'Ennek az átjátszónak a firmware-e nem osztja meg sem a verzióját, sem az üzemeltető információt. Ehhez v1.12 vagy újabb firmware szükséges.';
+
+  @override
+  String get repeaterInfo_adminDetails => 'Admin adatok';
+
+  @override
+  String get repeaterInfo_adminDetailsDescription =>
+      'Minden értéket csak koppintásra kér le';
+
+  @override
+  String get repeaterInfo_tapToLoad => 'Koppintson a betöltéshez';
+
+  @override
+  String get repeaterInfo_lastReset => 'Utolsó újraindulás';
+
+  @override
+  String repeaterInfo_shutdownReason(String reason) {
+    return 'Leállás: $reason';
+  }
+
+  @override
+  String get repeaterInfo_notOnFirmware => 'Ebben a firmware-ben nem érhető el';
+
+  @override
+  String get repeaterInfo_notOnBoard => 'Ezen a panelen nem érhető el';
+
+  @override
+  String get repeaterInfo_power => 'Tápellátás';
+
+  @override
+  String repeaterInfo_powerUsb(String state) {
+    return 'USB: $state';
+  }
+
+  @override
+  String repeaterInfo_powerSolar(String state) {
+    return 'Napelem: $state';
+  }
+
+  @override
+  String repeaterInfo_powerExternal(String state) {
+    return 'Külső: $state';
+  }
+
+  @override
+  String repeaterInfo_powerCharger(String state) {
+    return 'Töltés: $state';
+  }
+
+  @override
+  String repeaterInfo_noReply(String item) {
+    return '$item: nincs válasz';
+  }
+
+  @override
+  String get common_yes => 'Igen';
+
+  @override
+  String get common_no => 'Nem';
+
+  @override
+  String get repeaterInfo_operatorInfoNotSet => 'Nincs beállítva';
+
+  @override
+  String get mcoimg_drawAction => 'Kép rajzolása (MCOimg)';
+
+  @override
+  String get mcoimg_received => 'Kép érkezett';
+
+  @override
+  String get mcoimg_cannotSend => 'Az MCOimg nem fér el egyetlen csomagban';
+
+  @override
+  String get mcoimg_saved => 'Kép mentve';
+
+  @override
+  String get mcoimg_startTitle => 'Rajz küldése';
+
+  @override
+  String get mcoimg_drawNew => 'Új MCOimg rajzolása';
+
+  @override
+  String get mcoimg_drawShapes => 'Rajzolás alakzatokkal és szöveggel';
+
+  @override
+  String get mcoimg_importPicture => 'Kép importálása';
+
+  @override
+  String get mcoimg_couldNotReadImage => 'Ezt a képet nem sikerült beolvasni';
+
+  @override
+  String mcoimg_versionSizeChoice(String version, int bytes) {
+    return '$version ($bytes B)';
+  }
+
+  @override
+  String get mcoimg_importTitle => 'Kép importálása';
+
+  @override
+  String get mcoimg_size => 'Méret';
+
+  @override
+  String get mcoimg_palette => 'Paletta';
+
+  @override
+  String get mcoimg_paletteMonochrome => 'Egyszínű';
+
+  @override
+  String mcoimg_paletteMaster(int colors) {
+    return 'Master $colors';
+  }
+
+  @override
+  String get mcoimg_dither => 'Raszterezés';
+
+  @override
+  String mcoimg_dimensions(int width, int height) {
+    return '$width × $height';
+  }
+
+  @override
+  String mcoimg_usingProfileToFit(String profile, int width, int height) {
+    return '$profile használata, $width × $height, hogy elférjen egy csomagban';
+  }
+
+  @override
+  String mcoimg_encodingSummary(
+    String version,
+    String transport,
+    int bytes,
+    int budget,
+  ) {
+    return '$version · $transport\n$bytes / $budget bájt · 1 csomag';
+  }
+
+  @override
+  String mcoimg_encodingSummaryDoesNotFit(
+    String version,
+    String transport,
+    int bytes,
+    int budget,
+  ) {
+    return '$version · $transport\n$bytes / $budget bájt · 1 csomag · NEM FÉR EL';
+  }
+
+  @override
+  String get mcoimg_useInEditor => 'Használat a szerkesztőben';
+
+  @override
+  String get mcoimg_transportChannelData => 'Csatorna adat';
+
+  @override
+  String get mcoimg_transportChannelText => 'Csatorna szöveg';
+
+  @override
+  String get mcoimg_transportDirectMessage => 'Közvetlen üzenet';
+
+  @override
+  String get mcoimg_sendTitle => 'MCOimg küldése';
+
+  @override
+  String mcoimg_formatLabel(String version) {
+    return 'MCOimg $version';
+  }
+
+  @override
+  String mcoimg_bytesUsed(int bytes, int budget) {
+    return '$bytes / $budget bájt';
+  }
+
+  @override
+  String get mcoimg_airtime => 'Adásidő';
+
+  @override
+  String get mcoimg_airtimeUnknown => 'ismeretlen';
+
+  @override
+  String get mcoimg_conversionWarning =>
+      'Ez a kódolás átalakítja a rajzot; a színek vagy a szerkeszthetőség megváltozhat.';
+
+  @override
+  String get mcoimg_doesNotFit => 'Nem fér el';
+
+  @override
+  String get mcoimg_saveAsPng => 'Mentés PNG-ként';
+
+  @override
+  String get mcoimg_copyPayload => 'Adatok másolása';
+
+  @override
+  String get mcoimg_payloadCopied => 'A kép adatai átmásolva';
+
+  @override
+  String get mcoimg_unsupportedFormat => 'Nem támogatott képformátum';
+
+  @override
+  String get mcoimg_decodeFailed => 'Ezt a képet nem sikerült megjeleníteni';
+
+  @override
+  String get mcoimg_editorTitle => 'MCOimg rajzolása';
+
+  @override
+  String get mcoimg_textTitle => 'Szöveg';
+
+  @override
+  String get mcoimg_textHint => 'Rajzolandó szöveg';
+
+  @override
+  String get mcoimg_canvasSize => 'Vászon mérete';
+
+  @override
+  String get mcoimg_previewAndSend => 'Előnézet és küldés';
+
+  @override
+  String get mcoimg_toolPencil => 'Ceruza';
+
+  @override
+  String get mcoimg_toolEraser => 'Radír';
+
+  @override
+  String get mcoimg_toolFill => 'Kitöltés';
+
+  @override
+  String get mcoimg_toolPickColor => 'Szín felvétele';
+
+  @override
+  String get mcoimg_toolDot => 'Pont';
+
+  @override
+  String get mcoimg_toolLine => 'Vonal';
+
+  @override
+  String get mcoimg_toolRectangle => 'Téglalap';
+
+  @override
+  String get mcoimg_toolEllipse => 'Ellipszis';
+
+  @override
+  String get mcoimg_redo => 'Mégis';
+
+  @override
+  String mcoimg_bytesOver(int bytes) {
+    return '$bytes bájttal túl nagy';
+  }
+
+  @override
+  String get mcoimg_airtimeOnePacket =>
+      'Becsült adásidő (1 csomag, ez a rádió)';
+
+  @override
+  String get mcoimg_encoding => 'Kódolás…';
+
+  @override
+  String get mcoimg_compressingFurther =>
+      'Kisebb kódolást keres. Már most elküldheti.';
+
+  @override
+  String get mcoimg_senderNameUnknown =>
+      'A küldés akkor érhető el, ha a rádió neve ismert.';
+
+  @override
+  String get mcoimg_radioDisconnected =>
+      'A kép küldéséhez csatlakoztasson egy rádiót.';
+
+  @override
+  String get mcoimg_previewFailed =>
+      'Ez a kódolás visszafejtve nem egyezett, ezért nem küldhető el.';
+
+  @override
+  String get mcoimg_encodeFailed =>
+      'Ezt a rajzot nem lehet kódolni. Próbáljon kevesebb színt vagy kevesebb szöveget.';
+
+  @override
+  String get mcoimg_flattenToV3 =>
+      'Lapítás v3-ba (nem szerkeszthető, a szöveg képponttá válik)';
+
+  @override
+  String get mcoimg_flattenWarning =>
+      'A vonalak, alakzatok és a szöveg képponttá válnak. A fogadók nem tudják szerkeszteni őket.';
+
+  @override
+  String get mcoimg_keepEditing => 'Szerkesztés folytatása';
+
+  @override
+  String get mcoimg_sendFailed => 'A kép nem lett elküldve. A rajz megmaradt.';
+
+  @override
+  String get mcoimg_sendUnconfirmed =>
+      'A rádió nem erősítette meg a képet, ezért lehet, hogy nem ment el. A rajz megmaradt.';
+
+  @override
+  String get mcoimg_sendNoLongerFits =>
+      'A kép már nem fér el egyetlen csomagban. A rajz megmaradt.';
+
+  @override
+  String get mcoimg_sendConnectionChanged =>
+      'A kapcsolat megváltozott. Ellenőrizze az előnézetet, és küldje el újra.';
+
+  @override
+  String get mcoimg_imagePreview => 'Kép';
+
+  @override
+  String mcoimg_snr(String snr) {
+    return 'SNR $snr dB';
+  }
+
+  @override
+  String get mcoimg_unsupportedTokenText => 'Eredeti szöveg';
+
+  @override
+  String get mcoimg_sendFailedRow => 'Nem elküldve';
+
+  @override
+  String get mcoimg_sendUnconfirmedRow => 'Nincs megerősítve';
+
+  @override
+  String get mcoimg_toolSelect => 'Kijelölés és mozgatás';
+
+  @override
+  String get mcoimg_toolPan => 'Nézet mozgatása';
+
+  @override
+  String get mcoimg_toolPath => 'Töröttvonal';
+
+  @override
+  String get mcoimg_toolWave => 'Görbe';
+
+  @override
+  String get mcoimg_strokeColor => 'Vonal színe';
+
+  @override
+  String get mcoimg_fillColor => 'Kitöltés színe';
+
+  @override
+  String get mcoimg_noFill => 'Nincs kitöltés';
+
+  @override
+  String mcoimg_strokeWidthValue(int width) {
+    return 'Vonalvastagság $width';
+  }
+
+  @override
+  String get mcoimg_thinner => 'Vékonyabb vonal';
+
+  @override
+  String get mcoimg_thicker => 'Vastagabb vonal';
+
+  @override
+  String get mcoimg_closedShape => 'Zárt alakzat';
+
+  @override
+  String get mcoimg_finishPath => 'Töröttvonal befejezése';
+
+  @override
+  String get mcoimg_layers => 'Rétegek';
+
+  @override
+  String get mcoimg_pixelLayer => 'Képpontréteg';
+
+  @override
+  String mcoimg_layerText(String text) {
+    return 'Szöveg: $text';
+  }
+
+  @override
+  String get mcoimg_layerGroup => 'Csoport';
+
+  @override
+  String get mcoimg_bringForward => 'Előrehozás';
+
+  @override
+  String get mcoimg_sendBackward => 'Hátraküldés';
+
+  @override
+  String get mcoimg_showLayer => 'Réteg megjelenítése';
+
+  @override
+  String get mcoimg_hideLayer => 'Réteg elrejtése';
+
+  @override
+  String get mcoimg_hiddenNotSent =>
+      'Az elrejtett rétegek itt maradnak, de nem lesznek elküldve.';
+
+  @override
+  String get mcoimg_applyStyle => 'Jelenlegi színek és vastagság használata';
+
+  @override
+  String get mcoimg_editText => 'Szöveg szerkesztése';
+
+  @override
+  String get mcoimg_deeperCurve => 'Mélyebb görbe';
+
+  @override
+  String get mcoimg_shallowerCurve => 'Laposabb görbe';
+
+  @override
+  String get mcoimg_flipCurve => 'Görbe megfordítása';
+
+  @override
+  String get mcoimg_zoomIn => 'Nagyítás';
+
+  @override
+  String get mcoimg_zoomOut => 'Kicsinyítés';
+
+  @override
+  String get mcoimg_fitToView => 'Illesztés a nézethez';
+
+  @override
+  String get mcoimg_pixelGrid => 'Képpontrács';
+
+  @override
+  String get mcoimg_customSize => 'Egyéni méret';
+
+  @override
+  String get mcoimg_width => 'Szélesség';
+
+  @override
+  String get mcoimg_height => 'Magasság';
+
+  @override
+  String get mcoimg_sizeRange => '1 és 256 között';
+
+  @override
+  String get mcoimg_apply => 'Alkalmaz';
+
+  @override
+  String get mcoimg_pixelPresets => 'Képpontos rajz';
+
+  @override
+  String get mcoimg_vectorPresets => 'Alakzatok és szöveg';
+
+  @override
+  String mcoimg_paletteGrayscale(int colors) {
+    return 'Szürkeárnyalatok $colors';
+  }
+
+  @override
+  String mcoimg_paletteDynamic(int colors) {
+    return 'Széles tartomány $colors';
+  }
+
+  @override
+  String get mcoimg_paletteCurrent => 'Jelenlegi paletta';
+
+  @override
+  String get mcoimg_paletteRemapNote =>
+      'A már megrajzolt színek az új paletta legközelebbi színére változnak.';
+
+  @override
+  String get mcoimg_customColor => 'Egyéni szín';
+
+  @override
+  String get mcoimg_customColorRequested => 'Kért';
+
+  @override
+  String get mcoimg_customColorNearest => 'Legközelebbi a palettán';
+
+  @override
+  String get mcoimg_red => 'Piros';
+
+  @override
+  String get mcoimg_green => 'Zöld';
+
+  @override
+  String get mcoimg_blue => 'Kék';
+
+  @override
+  String get mcoimg_useColor => 'Szín használata';
+
+  @override
+  String mcoimg_colorSwatch(String hex) {
+    return 'Szín: $hex';
+  }
+
+  @override
+  String get mcoimg_transparent => 'Átlátszó';
+
+  @override
+  String get mcoimg_clearTitle => 'Törli a vásznat?';
+
+  @override
+  String get mcoimg_clearMessage => 'Minden, amit rajzolt, törlődik.';
+
+  @override
+  String get mcoimg_discardTitle => 'Elveti ezt a rajzot?';
+
+  @override
+  String get mcoimg_discardMessage => 'A rajzon végzett módosítások elvesznek.';
+
+  @override
+  String get mcoimg_discard => 'Elvetés';
+
+  @override
+  String get mcoimg_tooManyColors =>
+      'Ez a rajz már 64 színt használ. Válasszon egy már használt színt.';
+
+  @override
+  String get mcoimg_noTransparentColor =>
+      'A paletta minden színe szerepel a képen, így nem maradt szabad szín az átlátszóság jelölésére.';
+
+  @override
+  String get mcoimg_transparencyDropped =>
+      'Ennek a palettának nincs szabad színe az átlátszóságra, ezért az átlátszó részek most fehérek.';
+
+  @override
+  String get mcoimg_textUnsupported =>
+      'Ez a szöveg olyan karaktereket tartalmaz, amelyek nem küldhetők el.';
+
+  @override
+  String mcoimg_fontSize(int size) {
+    return 'Szövegméret $size';
+  }
+
+  @override
+  String get mcoimg_textBoxFullWidth => 'A keret a jobb szélig ér';
+
+  @override
+  String mcoimg_textBoxWidth(int width) {
+    return 'Keret szélessége $width';
+  }
+
+  @override
+  String get mcoimg_alignLeft => 'Balra';
+
+  @override
+  String get mcoimg_alignCenter => 'Középre';
+
+  @override
+  String get mcoimg_alignRight => 'Jobbra';
+
+  @override
+  String get mcoimg_sizePending => 'Méret mérése…';
+
+  @override
+  String mcoimg_sizeFits(String version, int bytes, int budget) {
+    return 'MCOimg $version · $bytes / $budget bájt · elfér';
+  }
+
+  @override
+  String mcoimg_sizeOver(String version, int bytes, int budget, int over) {
+    return 'MCOimg $version · $bytes / $budget bájt · $over bájttal több';
+  }
+
+  @override
+  String mcoimg_canvasLabel(int width, int height) {
+    return 'Rajzvászon, $width × $height';
+  }
+
+  @override
+  String get mcoimg_moreOptions => 'További lehetőségek';
+
+  @override
+  String get mcoimg_textSheetTitle => 'Szöveg';
+
+  @override
+  String get mcoimg_importTooLarge => 'Ez a kép túl nagy az importáláshoz';
+
+  @override
+  String get mcoimg_importCrop => 'Vágás';
+
+  @override
+  String get mcoimg_cropAspectOriginal => 'Eredeti';
+
+  @override
+  String get mcoimg_cropAspectSquare => 'Négyzet';
+
+  @override
+  String get mcoimg_cropAspectFree => 'Szabad';
+
+  @override
+  String get mcoimg_cropReset => 'Vágás visszaállítása';
+
+  @override
+  String get mcoimg_cropAreaLabel =>
+      'Vágási terület. Húzza az áthelyezéshez, vagy húzzon egy sarkot az átméretezéshez.';
+
+  @override
+  String get mcoimg_importPreview => 'Előnézet';
+
+  @override
+  String get mcoimg_importOriginal => 'Eredeti';
+
+  @override
+  String get mcoimg_importResult => 'Ahogy elküldjük';
+
+  @override
+  String get mcoimg_importQuality => 'Méret és színek';
+
+  @override
+  String get mcoimg_scaling => 'Méretezés';
+
+  @override
+  String get mcoimg_scalingPixelArt => 'Pixelgrafika';
+
+  @override
+  String get mcoimg_scalingPhoto => 'Fénykép';
+
+  @override
+  String get mcoimg_scalingHelp =>
+      'A pixelgrafika megtartja az éles széleket és a pontos színeket. A fénykép összemossa a szomszédos képpontokat a simább árnyalatokért.';
+
+  @override
+  String mcoimg_paletteColors(int count) {
+    return '$count szín';
+  }
+
+  @override
+  String mcoimg_paletteGrays(int count) {
+    return '$count szürkeárnyalat';
+  }
+
+  @override
+  String mcoimg_paletteExtended(int count) {
+    return '$count szín, bővített készlet';
+  }
+
+  @override
+  String get mcoimg_paletteExact =>
+      'Ez a paletta a kép minden színét tartalmazza.';
+
+  @override
+  String get mcoimg_transparency => 'Átlátszóság';
+
+  @override
+  String get mcoimg_transparencyHelp =>
+      'Az MCOimg képpontjai vagy teljesen átlátszók, vagy tömörek. A részben átlátszó képpontok átlátszóvá válnak, vagy összemosódnak egy háttérszínnel.';
+
+  @override
+  String get mcoimg_transparencyKeep => 'Átlátszó marad';
+
+  @override
+  String get mcoimg_transparencyFill => 'Háttér kitöltése';
+
+  @override
+  String mcoimg_transparencyThreshold(int percent) {
+    return 'Átlátszó $percent% átlátszatlanság alatt';
+  }
+
+  @override
+  String get mcoimg_backgroundColor => 'Háttérszín';
+
+  @override
+  String get mcoimg_colorWhite => 'Fehér';
+
+  @override
+  String get mcoimg_colorLightGray => 'Világosszürke';
+
+  @override
+  String get mcoimg_colorDarkGray => 'Sötétszürke';
+
+  @override
+  String get mcoimg_colorBlack => 'Fekete';
+
+  @override
+  String get mcoimg_colorRed => 'Piros';
+
+  @override
+  String get mcoimg_colorGreen => 'Zöld';
+
+  @override
+  String get mcoimg_colorBlue => 'Kék';
+
+  @override
+  String get mcoimg_colorYellow => 'Sárga';
+
+  @override
+  String get mcoimg_bytesLabel => 'Bájtok';
+
+  @override
+  String get mcoimg_format => 'Formátum';
+
+  @override
+  String mcoimg_formatValue(String version, String transport) {
+    return 'MCOimg $version · $transport';
+  }
+
+  @override
+  String get mcoimg_updatingPreview => 'Előnézet frissítése…';
+
+  @override
+  String get mcoimg_tryHarder => 'Alaposabb keresés';
+
+  @override
+  String get mcoimg_tryHarderHelp =>
+      'Tovább keres kisebb kódolást. Ez eltarthat egy ideig.';
+
+  @override
+  String get mcoimg_tryingHarder => 'Alaposabb keresés folyamatban…';
+
+  @override
+  String get mcoimg_tooBigTitle => 'Túl nagy a küldéshez';
+
+  @override
+  String mcoimg_tooBigBody(int over) {
+    return '$over bájttal meghaladja az egy csomagra jutó korlátot. Megnyithatja a szerkesztőben és egyszerűsítheti, vagy választhat kisebb méretet vagy palettát.';
+  }
+
+  @override
+  String get mcoimg_sendAsPhoto => 'Küldés inkább fényképként';
+
+  @override
+  String get mcoimg_optimizeToFit => 'Optimalizálás az elférésért';
+
+  @override
+  String get mcoimg_optimizeToFitHelp =>
+      'A rajz nem fér el egyetlen csomagban. Válasszon olyan változatot, amely elfér. Semmi sem változik, amíg nem választ.';
+
+  @override
+  String get mcoimg_optimizeToFitCurrent => 'Most';
+
+  @override
+  String get mcoimg_fitExactPalette => 'Ugyanazok a színek, kisebb paletta';
+
+  @override
+  String mcoimg_fitPalette(String palette) {
+    return 'Kevesebb szín: $palette';
+  }
+
+  @override
+  String mcoimg_fitSize(int width, int height) {
+    return 'Kisebb: $width × $height';
+  }
+
+  @override
+  String mcoimg_fitSizeAndPalette(int width, int height, String palette) {
+    return '$width × $height, $palette';
+  }
+
+  @override
+  String get mcoimg_fitNone =>
+      'Nincs olyan kisebb változat, amely elférne. Egyszerűsítse a rajzot, vagy használjon kevesebb színt.';
+
+  @override
+  String get mcoimg_fitSearching => 'Elférő változatok keresése…';
+
+  @override
+  String get mcoimg_useThisVersion => 'Ennek a változatnak a használata';
+
+  @override
+  String mcoimg_sizeBody(String version, int bytes) {
+    return 'MCOimg $version · $bytes bájt';
+  }
+
+  @override
+  String chess_noticeStarted(String name, String opponent) {
+    return '$name sakkjátszmát kezdett $opponent ellen';
+  }
+
+  @override
+  String chess_noticePlayed(String name, String move) {
+    return '$name ezt lépte: $move';
+  }
+
+  @override
+  String chess_noticeResigned(String name) {
+    return '$name feladta';
+  }
+
+  @override
+  String get chess_noticeWatch => 'Megtekintés';
+
+  @override
+  String get appSettings_gameNotices => 'Játszmaértesítések a csatornákon';
+
+  @override
+  String get appSettings_gameNoticesSubtitle =>
+      'Megjeleníti a sakkjátszmákat a csatorna csevegésében. Egy csatornán a menüjéből elrejtheted. Az elrejtés nem állítja le a játszmát.';
+
+  @override
+  String get channels_gameNotices => 'Játszmaértesítések';
+
+  @override
+  String get channels_gameNoticesShown => 'Látszik ezen a csatornán';
+
+  @override
+  String get channels_gameNoticesHidden => 'Rejtve ezen a csatornán';
+
+  @override
+  String get channels_gameNoticesDefault => 'Az alkalmazás alapértelmezése';
+
+  @override
+  String get chess_moveConfirmTitle => 'Meglépi ezt a lépést?';
+
+  @override
+  String chess_moveConfirmBody(String move) {
+    return 'Biztosan ezt szeretnéd lépni: $move?';
+  }
+
+  @override
+  String get chess_moveConfirmPlay => 'Lépés';
 }

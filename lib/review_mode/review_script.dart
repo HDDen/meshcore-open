@@ -73,7 +73,8 @@ class ReviewScript {
   static const String selfName = 'Review Radio';
   static const int selfLatitudeE6 = 45515232;
   static const int selfLongitudeE6 = -122678385;
-  static const int frequencyHz = 910525000;
+  // In kHz, as the firmware sends it (910.525 MHz).
+  static const int frequencyHz = 910525;
   static const int bandwidthHz = 62500;
   static const int spreadingFactor = 7;
   static const int codingRate = 5;
@@ -134,6 +135,26 @@ class ReviewScript {
       latitude: 45.5298,
       longitude: -122.7064,
       lastAdvertAgoSecs: 120,
+    ),
+    ReviewContact(
+      name: 'z-repeater',
+      publicKeyHex:
+          '7a7265706561746572a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a501',
+      type: advTypeRepeater,
+      pathHex: 'a1',
+      latitude: 45.5512,
+      longitude: -122.7011,
+      lastAdvertAgoSecs: 300,
+    ),
+    ReviewContact(
+      name: 'Big Brother',
+      publicKeyHex:
+          'b16b2074686572a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a502',
+      type: advTypeChat,
+      pathHex: 'a1c4',
+      latitude: 45.5110,
+      longitude: -122.6804,
+      lastAdvertAgoSecs: 480,
     ),
     ReviewContact(
       name: 'Trailhead Room',

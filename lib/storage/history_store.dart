@@ -17,10 +17,14 @@ abstract class HistoryStore {
   static bool isHistoryKey(String key) =>
       key.startsWith('messages_') ||
       key.startsWith('channel_messages_') ||
-      key.startsWith('path_history_');
+      key.startsWith('path_history_') ||
+      key.startsWith('mcoimg_messages_');
 
   static bool isSequenceKey(String key) =>
       key.startsWith('messages_') || key.startsWith('channel_messages_');
+
+  /// Histories saved whole as one JSON list rather than per-entry rows.
+  static bool isListValueKey(String key) => key.startsWith('mcoimg_messages_');
 
   /// Set while a run had to keep histories in preferences because the
   /// database could not be opened; the next launch that opens it merges them.
@@ -57,6 +61,10 @@ abstract class HistoryStore {
     List<String> entries, {
     int maxEntries = 1000,
   });
+
+  /// Characters to remove to get back under the store's size target, or 0
+  /// while it is under its limit. Only web has a limit.
+  int get excessLength => 0;
 
   Future<void> close() async {}
 }

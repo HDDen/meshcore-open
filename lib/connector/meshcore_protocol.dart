@@ -218,6 +218,7 @@ const int cmdGetAllowedRepeatFreq = 60;
 const int cmdSetPathHashMode = 61;
 const int cmdSetDefaultFloodScope = 63; // FIRMWARE_VER_CODE 11+
 const int cmdGetDefaultFloodScope = 64; // FIRMWARE_VER_CODE 11+
+const int cmdRunCliCommand = 66; // FIRMWARE_VER_CODE 14+
 
 // Text message types
 const int txtTypePlain = 0;
@@ -230,6 +231,7 @@ const int reqTypeKeepAlive = 0x02;
 const int reqTypeGetTelemetry = 0x03;
 const int reqTypeGetAccessList = 0x05;
 const int reqTypeGetNeighbors = 0x06;
+const int reqTypeGetOwnerInfo = 0x07; // repeater firmware level 2+ (v1.12+)
 
 Uint8List buildTelemetryBinaryPayload() {
   // Room servers/repeaters read byte 1 as an inverse telemetry permission mask.
@@ -271,6 +273,7 @@ const int respCodeAutoAddConfig = 25;
 const int respCodeAllowedRepeatFreq = 26;
 const int respCodeStats = 24;
 const int respCodeDefaultFloodScope = 28;
+const int respCodeCliReply = 29; // reply to CMD_RUN_CLI_COMMAND
 
 /// Region name field width in SET/GET_DEFAULT_FLOOD_SCOPE frames (NUL padded,
 /// so at most 30 name bytes).
@@ -938,6 +941,22 @@ Uint8List buildSendCliCommandFrame(
   writer.writeBytes(repeaterPubKey.sublist(0, 6));
   writer.writeString(command);
   writer.writeByte(0);
+  return writer.toBytes();
+}
+
+// Build a local companion-radio CLI command frame.
+// Format: [cmd][UTF-8 command...]
+Uint8List buildRunCliCommandFrame(String command) {
+  final commandBytes = Uint8List.fromList(utf8.encode(command));
+  if (commandBytes.length < 2) {
+    throw ArgumentError.value(command, 'command', 'must be at least 2 UTF-8 bytes');
+  }
+  if (commandBytes.length > maxFrameSize - 1) {
+    throw ArgumentError.value(command, 'command', 'is too long for a MeshCore frame');
+  }
+  final writer = BufferWriter();
+  writer.writeByte(cmdRunCliCommand);
+  writer.writeBytes(commandBytes);
   return writer.toBytes();
 }
 

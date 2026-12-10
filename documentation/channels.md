@@ -31,11 +31,13 @@ QuickSwitchBar tab 1 (middle) from any main screen.
   - Unread badge (if messages are unread)
   - Drag handle (when manual sort is active)
 - **"+" FAB** to add a new channel
-- **Overflow menu**: Disconnect, Bookmarks, Manage Communities, Settings
+- **Overflow menu**: Bookmarks, Manage Communities, Mark All as Read, Connect or Disconnect, Settings
 
 If no channels exist, an empty state with an "Add Public Channel" shortcut is shown. If a search produces no results, a separate "no results" empty state with a search-off icon is shown.
 
 Pull-to-refresh (swipe down) forces a re-fetch of channels from the device firmware.
+
+**Mark All as Read** clears the unread count and notification of every channel after a confirmation, and cannot be undone. It is disabled while no channel has unread messages, and while connected, until the channel sync from the radio finishes, a snackbar asks you to wait instead. Like opening a chat, it only changes the app; nothing is sent to the radio or over the mesh.
 
 ### Sorting Options
 
@@ -61,8 +63,9 @@ Name limits count the `#` and any community prefix, so the name stored on the ra
 
 | Action | Description |
 |---|---|
+| Mark as read | Clears the channel's unread count and notification; a snackbar offers **Undo**, which brings the count back. Disabled while the channel has no unread messages |
 | Edit | Change name, PSK (with a dice icon to generate a random PSK), or "Enable URL images" toggle (previews image links; requires internet). Compression is chosen inside the channel chat (see below) |
-| Mute / Unmute | Toggle push notification suppression for this channel |
+| Notification settings | Choose all messages, mentions only or muted for this channel. Hidden on web in a browser that cannot show notifications; see [Notifications on web](notifications.md#web) |
 | Delete | Remove the channel from the device and delete its messages, settings, region and images (confirmation required) |
 
 Channel history and settings belong to the channel's key, not its slot on the radio. A slot reused for another channel (here or in another app) starts empty, editing a channel's PSK starts a fresh history, and adding a channel again with its old PSK brings its history back.
@@ -77,14 +80,14 @@ Tap a channel card to open the channel chat screen.
 - Channel name
 - Subtitle: channel type and effective region when set, with `(default)` when inherited
 - Tap the title or landscape icon to select a region; see [Regions](regions.md)
-- Overflow menu (⋮) → **Notifications**: choose all messages, mentions only or muted for this channel. The row shows the current mode
+- Overflow menu (⋮) → **Notifications**: choose all messages, mentions only or muted for this channel. The row shows the current mode. Hidden on web in a browser that cannot show notifications; see [Notifications on web](notifications.md#web)
 - Overflow menu (⋮) → **Edit channel** and **Delete channel**: the same sheet and confirmation as a long-press in the channel list
-- Overflow menu (⋮) → **Show bookmarks** toggles the channel's bookmarked-message filter; the bookmark icon is filled while active and outlined while inactive.
+- Overflow menu (⋮) → **Bookmarks**: opens the **Bookmarks** screen scoped to this channel, with a split pill at the top to switch between **All** and `#channel` (plus in-screen search, copy, and single or bulk removal with confirmation).
 - Overflow menu (⋮) → **Chat background**: a color or picture, with a fade slider, behind this channel only. See [Chat backgrounds](themes.md#chat-backgrounds). Holiday greetings in new messages play a short animation, as in [direct chat](chat-and-messaging.md#message-list)
 
-### Compression Strip
+### Compression
 
-Below the app bar, above the messages, the same strip as in [direct chats](chat-and-messaging.md#compression-strip) shows and changes this channel's compression: Off, SMAZ or Cyr2Lat. It is stored with the channel's key, so every slot holding that channel shares it, and it can be changed offline. Until the channel has synced from the radio the strip is disabled and says why. See [Compression](additional-features.md#compression-smaz-and-cyr2lat).
+The top-right menu has the same Compression item as [direct chats](chat-and-messaging.md#compression); it shows and changes this channel's compression: Off, SMAZ or Cyr2Lat. It is stored with the channel's key, so every slot holding that channel shares it, and it can be changed offline. Until the channel has synced from the radio the choices are disabled and the page says why. See [Compression](additional-features.md#compression-smaz-and-cyr2lat).
 
 ### Message Display
 
@@ -92,7 +95,7 @@ Below the app bar, above the messages, the same strip as in [direct chats](chat-
 - **Incoming messages**: Colored avatar with sender's initial (or first emoji if name starts with one; color is deterministic from sender name hash), sender name in primary color, message bubble
 - **Outgoing messages**: Primary container color bubble with a small status icon: pending (clock), sent (checkmark), or failed (red error circle)
 - Automatic older-message loading on scroll-to-top
-- Long-press a message and choose **Bookmark** to mark it with a yellow icon. Bookmarks are stored separately from channel history and remain available after a channel is deleted.
+- Long-press a message and choose **Bookmark** (or choose **Select messages** and tap the bookmark button in the selection bar to bookmark several messages at once) to mark it with a yellow icon; removing a bookmark prompts for confirmation. Bookmarks are stored separately from channel history and remain available after a channel is deleted.
 - Jump-to-bottom button when scrolled up
 - **Pinch-to-zoom**: Two-finger zoom (0.8x–1.8x) and double-tap to reset text size
 - **Message tracing mode** (when enabled in App Settings): Each bubble additionally shows path prefix bytes (`via XX,YY,...`), a timestamp, and a repeat count icon
@@ -101,7 +104,8 @@ Messages also show a region label when known, independently of message tracing. 
 
 ### Message Types in Chat
 
-- **Plain text** with linkified URLs and interactive decimal GPS coordinates (tap to open the **Location** map, long-press for **Copy location** / **Open in maps**; see [Inline GPS Coordinates](chat-and-messaging.md#inline-gps-coordinates))
+- **Plain text** with linkified URLs, tappable hashtags, and interactive decimal GPS coordinates (tap a coordinate to open the **Location** map, long-press for **Copy location** / **Open in maps**; see [Inline GPS Coordinates](chat-and-messaging.md#inline-gps-coordinates))
+- **Hashtags**: a `#name` in a message is styled as a link. Tap it to open that channel when it is already on the radio, or confirm **Join #name?** and the app adds it with the same key as **Join a Hashtag Channel**. In a community channel the new channel is a community hashtag for that community. In any other channel, and in a direct message, it is a public hashtag. A bare `#`, a `#` glued to a word, trailing punctuation, and a `#` inside a URL are not links. The radio must be connected; a full channel list uses the same "all slots are in use" message as Add Channel.
 - **GIFs** (`g:{gifId}`) rendered inline via Giphy CDN
 - **Location pins** (`m:{lat},{lon}|{label}|`) shown as tappable location cards
 - **Mesh images** sent as GRP_DATA chunks and reconstructed locally ([setup and limitations](image-messages.md))
@@ -114,16 +118,19 @@ The app bar overflow menu (⋮) has **Filter messages in this channel** (shown w
 
 ### Replies (Channel Chat Only)
 
-- **Mobile**: Swipe an **incoming** message left to trigger reply (with haptic feedback). You cannot swipe your own outgoing messages. Swipe reply is not available on desktop.
+- **Mobile**: Swipe an **incoming** message left to trigger reply (with haptic feedback). You cannot swipe your own outgoing messages. Swipe reply is not available in the desktop apps.
+- **Desktop browser**: Drag an incoming message left with the mouse from the sender name, timestamp row or avatar to reply; a drag over the message text selects it.
 - **All platforms**: Long-press → "Reply"
+- **With a mouse, trackpad or hovering pen** (any platform): point at a message, incoming or your own, and click the **Reply** button beside it. Hidden while offline, on image messages and when there is no room beside the bubble; see [buttons beside a message](chat-and-messaging.md#buttons-beside-a-message)
 - Reply banner appears above the input bar with the quoted message (tap X to cancel)
 - A known original region is selected for the reply by default. Tap the region chip to cross it out and use the channel’s effective region instead. This temporary choice does not change channel settings; see [reply regions](regions.md#reply-using-the-original-region).
 - Sent replies are prefixed `@[{senderName}] {text}`
+- Typing `@` in the composer suggests nicknames (recent senders in this channel, then contacts) and inserts the same `@[Name] ` token. See [Mentions](chat-and-messaging.md#input-bar).
 - Received replies show a bordered quote block inside the bubble; tapping scrolls to the original. Reply previews render GIF thumbnails and location pin icons, not just text.
 
 ### Message Path Viewing
 
-- **All platforms**: Long-press (or right-click on desktop) a message bubble → "Path"
+- **All platforms**: Long-press a message bubble (or right-click it in a desktop app or desktop browser, or click **More options** beside it with a mouse) then "Path"
 - Opens the Channel Message Path Screen (see [Additional Features](additional-features.md))
 
 ### Channel Auto-Resend
@@ -144,7 +151,7 @@ Where your radio only hears nearby repeaters, turn on **Also count different nea
 | Mark as Unread | Incoming messages only | Marks this message and all subsequent incoming messages as unread |
 | Delete | All messages | Removes locally (not from mesh) |
 
-Long-pressing directly on a detected GPS coordinate opens the coordinate action sheet (**Copy location** and **Open in maps**) instead of this message menu; long-press non-coordinate text in the message (or right-click on desktop) for channel message actions.
+Long-pressing directly on a detected GPS coordinate opens the coordinate action sheet (**Copy location** and **Open in maps**) instead of this message menu; long-press non-coordinate text in the message (or right-click in a desktop app or desktop browser) for channel message actions.
 
 ## Communities
 

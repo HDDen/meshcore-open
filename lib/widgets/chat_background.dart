@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:koni_jxl_flutter/koni_jxl_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../helpers/snack_bar_builder.dart';
@@ -8,6 +7,8 @@ import '../l10n/l10n.dart';
 import '../models/chat_background.dart';
 import '../services/chat_background_service.dart';
 import '../theme/mesh_theme.dart';
+import '../theme/theme_icons.dart';
+import '../utils/jxl_image.dart';
 
 /// Colors offered for chat backgrounds. Shown faded toward the theme's
 /// background, so they work in light and dark themes alike.
@@ -142,8 +143,8 @@ class ChatBackgroundLayer extends StatelessWidget {
             // The service caches one Uint8List per picture, and the provider
             // keys on that instance, so rebuilds reuse the decoded image.
             image: bytes != null
-                ? JxlImageProvider.memory(bytes)
-                : JxlImageProvider.asset(asset!),
+                ? themePictureProvider(bytes)
+                : jxlAssetImage(asset!),
             fit: BoxFit.cover,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => ColoredBox(color: surface),
@@ -275,6 +276,17 @@ class _ChatBackgroundPickerState extends State<ChatBackgroundPicker> {
             max: ChatBackground.maxFade,
             divisions: 8,
             label: '${(value.fade * 100).round()}%',
+            semanticFormatterCallback: (fade) {
+              // Where Slider draws the thumb for value.fade (same arithmetic).
+              const range = ChatBackground.maxFade - ChatBackground.minFade;
+              final thumb =
+                  ((value.fade - ChatBackground.minFade) / range * 8).round() /
+                      8 *
+                      range +
+                  ChatBackground.minFade;
+              final shown = (fade - thumb).abs() < 0.05 ? value.fade : fade;
+              return '${(shown * 100).round()}%';
+            },
             onChanged: (fade) => widget.onChanged(value.withFade(fade)),
           ),
         ],

@@ -148,7 +148,19 @@ class _AddContactScreenState extends State<AddContactScreen> {
 
   Future<void> _importFromClipboard() async {
     if (_isBusy) return;
-    final clipboardData = await Clipboard.getData('text/plain');
+    final ClipboardData? clipboardData;
+    try {
+      clipboardData = await Clipboard.getData('text/plain');
+    } on PlatformException catch (e) {
+      // Browsers can refuse the read; Windows can fail to open or read it.
+      appLogger.warn('Clipboard read failed: $e', tag: 'AddContactScreen');
+      if (!mounted) return;
+      showDismissibleSnackBar(
+        context,
+        content: Text(context.l10n.contacts_clipboardReadFailed),
+      );
+      return;
+    }
     if (!mounted) return;
 
     final parsed = parseContactClipboard(clipboardData?.text);
@@ -236,8 +248,6 @@ class _AddContactScreenState extends State<AddContactScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -264,31 +274,7 @@ class _AddContactScreenState extends State<AddContactScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
             children: [
-              MeshCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 24,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        l10n.addContact_infoBanner,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              MeshInfoCard(l10n.addContact_infoBanner),
               const SizedBox(height: 8),
               MeshCard(
                 padding: EdgeInsets.zero,

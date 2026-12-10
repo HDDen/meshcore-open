@@ -31,6 +31,7 @@ English, French, Spanish, German, Polish, Slovenian, Portuguese, Italian, Chines
 ### How It Works
 - All UI strings go through Flutter's ARB localization system
 - Language can follow the system locale or be explicitly overridden
+- A system language the app does not support falls back to English (see the Language setting for an iOS and macOS exception)
 - Changes take effect immediately
 
 ---
@@ -61,9 +62,9 @@ A list of nodes heard passively over the air but not yet added as contacts. Each
 ## Compression (SMAZ and Cyr2Lat)
 
 ### Where to Find It
-Every open direct-message and channel chat shows **Compression: Off**, **Compression: SMAZ** or **Compression: Cyr2Lat** in a strip just below the app bar, above the messages. Tap it to open one sheet with the three choices and what each does. The choice applies to that contact or channel only and is saved on the phone, so it can be changed while the radio is offline. A channel that has not synced from the radio yet has no saved identity, so the strip is disabled and says why.
+The top-right menu of every direct-message and channel chat has a **Compression: Off**, **Compression: SMAZ** or **Compression: Cyr2Lat** item. Tap it to open a Compression page with the three choices and a short note on each. The choice applies to that contact or channel only and is saved on the phone, so it can be changed while the radio is offline. A channel that has not synced from the radio yet has no saved identity, so the choices are disabled and the page says why.
 
-Only one mode is active per chat. Choosing SMAZ turns Cyr2Lat off and the other way round. Off and SMAZ close the sheet once saved; Cyr2Lat keeps it open to show its profile picker. If saving fails, the sheet says so and keeps showing the saved choice.
+Only one mode is active per chat. Choosing SMAZ turns Cyr2Lat off and the other way round. Cyr2Lat shows its profile picker on the same page. If saving fails, the page says so and keeps showing the saved choice.
 
 ### Off
 Sends your text exactly as typed. Every app can read it.
@@ -89,7 +90,7 @@ Both are off by default. Settings saved before this selector existed are kept.
 From Channels screen → "+" FAB → "Scan a QR Code"
 
 ### What the User Sees
-A live QR scanner view with instruction text overlay.
+A live QR scanner view with instruction text overlay. The picture button in the app bar (**Scan QR from Gallery**) reads a QR code from a saved picture and handles it like a camera scan. On Windows and Linux there is no camera: the screen says so and offers the same picture button. See [Import from a QR Code](contacts.md#import-from-a-qr-code) for how each platform reads QR codes.
 
 ### Key Interactions
 - **Community QR code** (shared by another member):
@@ -103,13 +104,14 @@ A live QR scanner view with instruction text overlay.
   - Names longer than the radio's 31-byte limit are shortened
   - The optional `region_scope` parameter is not applied; set the channel's region manually afterwards
 - Invalid QR: shows an orange error snackbar
+- Valid QR but the add fails (the radio write for a channel, or saving a community): shows a red error snackbar; the scanner stays open
 
 ---
 
 ## Channel Message Path Viewing
 
 ### How to Access
-In a channel chat, long-press a message (or right-click on desktop) and choose Path.
+In a channel chat, long-press a message (or right-click in a desktop app or desktop browser) and choose Path.
 
 ### What the User Sees
 - Summary card: sender, time, repeat count, path type, observed hops, and region when known (see [Regions](regions.md))
@@ -129,7 +131,7 @@ In a channel chat, long-press a message (or right-click on desktop) and choose P
 **Access**: Settings → BLE Debug Log
 
 Two views:
-- **Frames**: Each BLE frame with direction, description, hex preview, timestamp. Long-press to copy hex.
+- **Frames**: Each BLE frame with direction, description, hex preview, timestamp. Tap, long-press or right-click to copy hex.
 - **Raw Log RX**: Decoded LoRa packets with route type, payload type, path bytes, and summary.
 
 ### App Debug Log
@@ -138,16 +140,6 @@ Two views:
 Structured log entries with level (Info/Warning/Error), tag, message, and timestamp.
 
 Both logs support copy-all and clear operations.
-
----
-
-## Chrome Required Screen
-
-### When It Appears
-Automatically shown on web platforms when a non-Chromium browser is detected.
-
-### What the User Sees
-A full-screen informational page explaining that the web client requires Chrome. On web the app connects over USB via Web Serial only; Bluetooth is not available in the browser. No interactive elements — purely informational.
 
 ---
 
@@ -207,7 +199,7 @@ An ML-based service that predicts expected delivery timeouts:
 An optional on-device translation service powered by an embedded LLM (llamadart, running GGUF models). Translation inference runs on-device; messages are not uploaded for inference. Installing models requires internet access.
 
 ### How to Access
-Open App Settings → Translation, download/select a model, and enable translation. Then long-press an incoming message and choose "Translate message" (right-click on desktop). Automatic incoming translation is a separate toggle; pre-send translation has its own composer control.
+Open App Settings → Translation, download/select a model, and enable translation. Then long-press an incoming message and choose "Translate message" (or right-click in a desktop app or desktop browser). Automatic incoming translation is a separate toggle; pre-send translation has its own composer control.
 
 ### How It Works
 - Model files are managed by `TranslationFileStore`; download progress is shown in-place
@@ -235,21 +227,22 @@ An emoji picker inline with common reactions. Selected reactions appear below th
 ## Linkification
 
 ### What It Does
-URLs and `meshcore://` URIs in received messages are automatically detected and rendered as tappable links.
+URLs and `meshcore://` URIs in received messages are automatically detected and rendered as tappable links. A hashtag such as `#testing` uses the same link style. Tapping it opens that hashtag channel, or asks you to join it. See [Hashtags](channels.md#message-display).
 
 ### How It Works
 - Powered by the `flutter_linkify` package via `link_handler.dart`
 - Tapping a URL opens the system browser; tapping a `meshcore://` URI imports the contact
+- Tapping a hashtag joins a public hashtag channel, or a community hashtag when the message is in a community channel. The key is the same one **Join a Hashtag Channel** derives. A `#` inside a URL is left as part of the link.
 
 ---
 
 ## GPX Export
 
 ### How to Access
-Settings → Export section (three options: Export Repeaters, Export Contacts, Export All).
+Settings → Export Data → Contact locations (three options: Repeaters and Rooms, Users / Companions, All contacts).
 
 ### What It Does
-Exports contacts with GPS coordinates to a `.gpx` file via the OS share sheet. Not available on web.
+Exports contacts with GPS coordinates to a `.gpx` file: the share sheet on phones, a save dialog on desktop, and a download on web.
 
 ---
 
@@ -268,17 +261,25 @@ Users can pinch to scale all chat text up or down within a session.
 ## Background Service (Android)
 
 ### What It Does
-On Android, a foreground service (`background_service.dart`) keeps the BLE connection and message handling alive when the app is in the background. On other platforms this is a no-op.
+On Android, a foreground service (`background_service.dart`) keeps the connection to the radio and message handling alive when the app is in the background. On other platforms this is a no-op.
 
 ### User Impact
 - A persistent notification appears while the service is running
 - Messages are received and retry logic continues even when the app is not in the foreground
+- Swiping the app away from recent apps keeps the link with the radio and the notification while the service runs, so messages keep arriving
+- To stop it, open the app and disconnect. When the service is not running (for example, after you disconnect), swiping the app away closes it as before
+
+### Limits
+- Force stop, a phone restart, or the system ending the app (some phones do this on swipe or to save battery) ends the link. The app does not reconnect on its own; open it to connect again
+- A link that ends while the app is swiped away (USB unplugged, or TCP that cannot reconnect) stops the service; open the app to connect again
 
 ## URL Image Previews
 
-Enable URL images per contact in Chat → overflow → Contact Settings, or per channel in Channels → long-press (right-click on desktop) → Edit. Supported references include direct PNG/JPEG/WebP URLs, pyx.li links, ibb.co sharing pages, and IPFS references/gateway URLs.
+Enable URL images per contact in Chat → overflow → Contact Settings, or per channel in Channels → long-press (or right-click in a desktop app or desktop browser) → Edit. Supported references include direct PNG/JPEG/WebP URLs, pyx.li links, ibb.co sharing pages, and IPFS references/gateway URLs.
 
 The message sends a reference; image retrieval needs internet access and makes requests to the relevant host or gateway. This differs from [image packets transmitted over the mesh](image-messages.md). With previews disabled, the chat may indicate that a message contains a possible image URL.
+
+On web, the browser loads a preview only when the host allows cross-origin requests (CORS). If the host does not, no preview appears and only the message text shows, with no notice. ibb.co sharing pages never preview on web, and pyx.li links may not either.
 
 ## Share an Image via IPFS
 

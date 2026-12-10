@@ -1,3 +1,5 @@
 class BrowserDetection {
-  static bool get isChrome => false;
+  static bool get hasWebSerial => false;
+  static bool get hasWebBluetooth => false;
+  static bool get hasFinePointer => false;
 }

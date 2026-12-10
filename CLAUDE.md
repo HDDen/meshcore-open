@@ -16,13 +16,15 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test
 flutter build apk --release
 flutter build ios --release
-flutter build web --release
+flutter precache --web
+dart run scripts/web_fallback_fonts.dart
+flutter build web --release --no-web-resources-cdn
 flutter build linux --release
 MESHCORE_BUILD_APPIMAGE=0 flutter build linux --release
 bash scripts/appimage/test_packaging.sh
 ```
 
-The versioned web build uses `dart run build_pipe:build` (also `bun run build`). `pubspec.yaml` pins an exact Flutter release (`environment.flutter`); `flutter pub get` refuses other versions and every CI job reads it via `flutter-version-file`. Linux packaging uses the matching pin in `scripts/appimage-tools.json`, and CI fails if the two differ. The Nix shell does not provide Flutter; use the pinned SDK on PATH. Read `pubspec.yaml` for current app version and dependencies rather than copying them into this guide.
+The versioned web build uses `dart run build_pipe:build` (also `bun run build`). `pubspec.yaml` pins an exact Flutter release (`environment.flutter`); `flutter pub get` refuses other versions and every CI job reads it via `flutter-version-file`. Linux packaging uses the matching pin in `scripts/appimage-tools.json`, and CI fails if the two differ. Web builds self-host Flutter's fallback fonts: `scripts/web_fallback_fonts.dart` downloads them into the ignored `web/fallback-fonts/`, checked against the SHA-256 checksum list in `scripts/web-fallback-fonts.json`, and CI fails until the checksum list matches the Flutter pin (update steps in [Web (self-host)](README.md#web-self-host)). The Nix shell does not provide Flutter; use the pinned SDK on PATH. Read `pubspec.yaml` for current app version and dependencies rather than copying them into this guide.
 
 Linux Release installs generate architecture-matched AppImages using linuxdeploy/GTK and appimagetool: x86_64 on x64 and AArch64 on ARM64. Tools and runtime download automatically with pinned SHA-256 checksums. `MESHCORE_BUILD_APPIMAGE=0` skips packaging at install time, without a CMake cache reset. Debug/Profile are unchanged. Nix-linked x64 bundles and hosts with glibc newer than the pinned baseline trigger an isolated Ubuntu rebuild through an available Podman/Docker engine. Rootless Podman uses `--userns=keep-id` for host-owned bind mounts; see [Linux AppImage](README.md#linux-appimage) for prerequisites, cache/offline behavior and limitations. Preserve binary/data/lib adjacency and nested native assets when changing packaging.
 
@@ -63,7 +65,7 @@ Use `context.l10n` (from `lib/l10n/l10n.dart`) for all user-facing strings. `lib
 
 BLE scans by NUS service UUID, not advertised-name prefix. USB uses `[marker][length uint16 LE][payload]`, not COBS. TCP uses the same packet framing. See the [protocol reference](documentation/ble-protocol.md).
 
-Web supports USB via Web Serial in Chrome only, over a secure origin. BLE is not available in the browser (the scanner shows a snackbar instead of scanning), and TCP is not supported on web (`tcp_transport_service_web.dart` always throws). Translation and image inference have no web backend.
+Web supports BLE via Web Bluetooth and USB via Web Serial over a secure origin, decided by feature, not by browser name: a tab shows only for what the browser has, the USB tab for `navigator.serial` (`PlatformInfo.supportsWebSerial`) and the Bluetooth tab for `navigator.bluetooth` (`PlatformInfo.supportsWebBluetooth`). The Bluetooth tab shows Scan only once `FlutterBluePlus.isSupported` answers true; when it answers false, the tab says Bluetooth isn't available (or, without Web Serial, that the browser can't connect a radio). A browser with neither still opens the app, and Connect a radio shows no tabs, only that it cannot connect a radio. On web, Scan opens the browser's chooser and the picked radio connects at once; the web plugin reports no link loss, so the connector checks the link itself (see the [protocol reference](documentation/ble-protocol.md#web-bluetooth)). TCP is not supported on web (`tcp_transport_service_web.dart` always throws). Translation and image inference have no web backend.
 
 Transport entry points on `MeshCoreConnector`: `connectTcp(host:, port:)`, `connectUsb(portName:, baudRate: 115200)`, and `listUsbPorts()`. On Linux, `lib/services/linux_ble_pairing_service.dart` falls back to `bluetoothctl` when BlueZ pairing prompts fail.
 

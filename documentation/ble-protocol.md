@@ -52,7 +52,7 @@ enum MeshCoreConnectionState {
 2. **Connect** with 15-second timeout (6 seconds on Linux)
 3. **Request MTU** 185 bytes (skipped on web and Linux)
 4. **Discover services** and locate NUS
-5. **Enable TX notifications** (up to 3 attempts on native)
+5. **Enable TX notifications** (up to 3 attempts on native, one on web)
 6. **Subscribe** to TX characteristic for incoming frames
 7. **Initial sync**: device info query, time sync, channel sync
 
@@ -63,6 +63,18 @@ On unexpected disconnection, auto-reconnect with exponential backoff:
 - Resets on successful connection
 - Disabled for manual disconnects
 - Not available for USB or TCP
+
+## Web Bluetooth
+
+The web build uses the same lifecycle through `flutter_blue_plus_web`, with these differences:
+
+- **Scan** is the browser's chooser (`requestDevice`), filtered by the NUS service UUID. It returns the one radio the user picked, which connects at once. The device id is an opaque per-site id, and after a page reload the radio has to be picked again.
+- **No MTU request.** The operating system negotiates the MTU.
+- **Pairing** is done by the operating system or the browser when the radio asks for it. Notifications are enabled once. If that fails, or the browser has not finished within 60 seconds (time to type a PIN), the connect fails, the scanner shows a pairing message, and no automatic retry follows, even during a reconnect: a retry would reopen a pairing prompt the user just closed.
+- **Connect timeout.** On some systems the browser never times out `gatt.connect()`, so the app gives up after 15 seconds. The app then disconnects through the browser directly, which cancels the pending connect (Chrome 140 and later on macOS, Linux and ChromeOS, Chrome 152 and later on Windows and Android). Older browsers keep that connect pending; until it ends, Scan waits, and a Bluetooth tab opened meanwhile shows no Scan.
+- **Retries.** Auto-reconnect runs only for a link that was up and got lost. A connect the user started that fails or times out ends idle, with no further attempt, also when it was started while a reconnect was pending; after no answer within 15 seconds the scanner says what to check. The user tries again by tapping the radio or with Scan.
+- **Link loss.** The web plugin sends no disconnect event ([flutter_blue_plus #1352](https://github.com/chipweinberger/flutter_blue_plus/issues/1352)). Until it does, the app checks the link every 5 seconds by asking the browser to start notifications that are already on: the browser answers that itself, without radio traffic, and fails once the link is gone. A write that fails with "GATT Server is disconnected" is treated the same way. Either one starts the usual auto-reconnect, which works while the page stays open and the browser still knows the radio. In a background tab the browser slows timers down, so the check can take up to a minute there.
+- **A radio the browser forgot.** Once the link is down, Chrome on macOS drops a radio it has not heard advertise for 3 minutes. The browser listens for advertising only while its chooser is open, so that is about 3 minutes after the radio was picked. `gatt.connect()` then fails at once with "Bluetooth Device is no longer in range" until the chooser finds the radio again. The app stops the auto-reconnect at that error and removes the radio from the list. If the error follows a tap on the radio, the scanner says to tap Scan and pick it again. If Chrome drops the radio while a reconnect attempt is in progress, the page's Web Bluetooth stops answering and the app keeps trying until the page is reloaded. A Bluetooth tab opened meanwhile shows no Scan.
 
 ## Protocol Constants
 
@@ -111,7 +123,7 @@ On unexpected disconnection, auto-reconnect with exponential backoff:
 | 39 | CMD_SEND_TELEMETRY_REQ | Request sensor telemetry |
 | 40 | CMD_GET_CUSTOM_VAR | Get custom variables |
 | 41 | CMD_SET_CUSTOM_VAR | Set a custom variable |
-| 50 | CMD_SEND_BINARY_REQ | Send binary request |
+| 50 | CMD_SEND_BINARY_REQ | Send binary request: `[50][pubkey 32][req type][...]`. Types the app sends: 0x03 telemetry, 0x05 access list, 0x06 neighbours, 0x07 owner info (repeater firmware level 2+, v1.12+; reply text "version\nname\nowner info") |
 | 54 | CMD_SET_FLOOD_SCOPE_KEY | Set flood routing scope (v8+; `cmdSetFloodScope` in the app). `[54,0,key16]` sets, `[54,0]` clears the override (radio default scope then applies), `[54,1]` sends unscoped (firmware code 12+) |
 | 55 | CMD_SEND_CONTROL_DATA | Send control data (e.g. zero-hop discovery, v8+) |
 | 56 | CMD_GET_STATS | Request companion radio stats |
@@ -122,6 +134,7 @@ On unexpected disconnection, auto-reconnect with exponential backoff:
 | 62 | CMD_SEND_CHANNEL_DATA | Send GRP_DATA image chunks (firmware code 11+) |
 | 63 | CMD_SET_DEFAULT_FLOOD_SCOPE | Store the radio's default flood scope: `[63][name 31, NUL padded][key 16]`, or `[63]` to clear (firmware code 11+) |
 | 64 | CMD_GET_DEFAULT_FLOOD_SCOPE | Read the radio's default flood scope (firmware code 11+) |
+| 66 | CMD_RUN_CLI_COMMAND | Run a local CLI command: `[66][UTF-8 command bytes]` (firmware code 14+) |
 
 ## Response / Push Codes (Device → App)
 
@@ -149,11 +162,12 @@ On unexpected disconnection, auto-reconnect with exponential backoff:
 | 25 | RESP_CODE_AUTO_ADD_CONFIG | Auto-add flags |
 | 27 | RESP_CODE_CHANNEL_DATA_RECV | Received GRP_DATA image chunk |
 | 28 | RESP_CODE_DEFAULT_FLOOD_SCOPE | `[28][name 31][key 16]`, or `[28]` alone when no default is set |
+| 29 | RESP_CODE_CLI_REPLY | Local CLI output as UTF-8 bytes after the response code (optionally NUL-terminated) |
 | 0x80 | PUSH_CODE_ADVERT | Known contact re-seen |
 | 0x81 | PUSH_CODE_PATH_UPDATED | Better path found; carries the 32-byte public key of the updated contact |
 | 0x82 | PUSH_CODE_SEND_CONFIRMED | Delivery ACK from remote; carries ACK hash (4 bytes) + trip time (4 bytes) |
 | 0x83 | PUSH_CODE_MSG_WAITING | Offline messages queued |
-| 0x85 | PUSH_CODE_LOGIN_SUCCESS | Repeater/room login succeeded |
+| 0x85 | PUSH_CODE_LOGIN_SUCCESS | Repeater/room login succeeded: `[0x85][admin][prefix 6][clock 4][ACL permissions][firmware level]` (ACL permissions from companion v1.7.3, firmware level from v1.9.0; older companions send a shorter frame) |
 | 0x86 | PUSH_CODE_LOGIN_FAIL | Repeater/room login failed |
 | 0x87 | PUSH_CODE_STATUS_RESPONSE | Repeater status response |
 | 0x88 | PUSH_CODE_LOG_RX_DATA | Radio RX data with SNR (int8, units 1/4 dB), RSSI, and raw radio packet |
@@ -282,3 +296,5 @@ Reactions use `r:<four-hex message hash>:<two-hex emoji index>`. Channel replies
 Transport-routed raw packets include four transport-code bytes before packed path metadata. For transport floods, the app matches the first two code bytes against locally known region candidates using HMAC-SHA256 over `[payloadType][payload]`. Region scope keys are the first 16 bytes of SHA256 of `#<region>`. The radio's default flood scope is also a candidate, matched on the key the radio reports (it may have been set by another client). The name itself is not carried as plain text. Unknown or ambiguous matches remain null; see [regions](regions.md).
 
 Image chunks use `CMD_SEND_CHANNEL_DATA` (62), `RESP_CODE_CHANNEL_DATA_RECV` (27), and application data type `0xAE1C`. The framing, capacities, metadata byte, and XOR recovery algorithm are defined in [image_chunk_transport.dart](../lib/services/image_chunk_transport.dart), which is the source of truth. See [image messages](image-messages.md) for user requirements and limitations.
+
+Chess games use the same command and response with data type `0x0100`, which is registered to MeshCore Open in the firmware's `docs/number_allocations.md`. The high nibble of the first payload byte names the app feature (`1` = chess v1), so other games can share the data type. The packet layouts are in [chess_packets.dart](../lib/games/chess/chess_packets.dart) and [games](games.md#how-moves-are-sent).

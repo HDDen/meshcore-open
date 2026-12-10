@@ -165,11 +165,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get common_notAvailable => '—';
 
   @override
-  String common_voltageValue(String volts) {
-    return '$volts V';
-  }
-
-  @override
   String common_percentValue(int percent) {
     return '$percent%';
   }
@@ -181,9 +176,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get common_interval => 'Časový interval';
 
   @override
-  String get scanner_title => 'MeshCore – Verzia pre verejnosť';
-
-  @override
   String get connectionChoiceUsbLabel => 'USB';
 
   @override
@@ -191,9 +183,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get connectionChoiceTcpLabel => 'TCP';
-
-  @override
-  String get tcpScreenTitle => 'Spojte sa pomocou protokolu TCP';
 
   @override
   String get tcpHostLabel => 'IP adresa';
@@ -206,14 +195,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get tcpPortHint => '5 000';
-
-  @override
-  String get tcpStatus_notConnected => 'Zadajte cieľovú adresu a pripojte sa.';
-
-  @override
-  String tcpStatus_connectingTo(String endpoint) {
-    return 'Pripojenie k $endpoint...';
-  }
 
   @override
   String get tcpErrorHostRequired => 'Je potrebné zadať IP adresu.';
@@ -234,9 +215,6 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get usbScreenTitle => 'Pripojte cez USB';
-
-  @override
   String get usbScreenSubtitle =>
       'Vyberte detekovaný sériový zariadenie a pripojte ho priamo k vašej MeshCore uzlu.';
 
@@ -250,6 +228,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get usbScreenEmptyState =>
       'Nenašli sa žiadne USB zariadenia. Pripojte jedno a obnovte.';
+
+  @override
+  String get usbScreenEmptyStateAuto =>
+      'Nenašli sa žiadne USB zariadenia. Pripojte jedno a zobrazí sa tu.';
 
   @override
   String get usbErrorPermissionDenied =>
@@ -297,12 +279,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get usbFallbackDeviceName => 'Webový sériový zariadenie';
-
-  @override
-  String get usbStatus_notConnected => 'Vyberte USB zariadenie';
-
-  @override
-  String get usbStatus_connecting => 'Pripojenie k USB zariadeniu...';
 
   @override
   String get usbStatus_searching => 'Hľadanie USB zariadení...';
@@ -355,11 +331,12 @@ class AppLocalizationsSk extends AppLocalizations {
       'Prosím, zapnite Bluetooth, aby ste mohli skenovať pre zariadenia.';
 
   @override
-  String get scanner_chromeRequired => 'Vyžaduje sa prehliadač Chrome';
+  String get scanner_browserCannotConnect =>
+      'Tento prehliadač sa nemôže pripojiť k rádiu';
 
   @override
-  String get scanner_chromeRequiredMessage =>
-      'Táto webová aplikácia vyžaduje Google Chrome alebo prehliadač založený na Chromium pre podporu Bluetooth.';
+  String get scanner_browserCannotConnectMessage =>
+      'Otvorte túto stránku cez HTTPS v prehliadači Chrome alebo Edge na počítači, prípadne v prehliadači Chrome na Androide. Alebo použite aplikáciu MeshCore Open.';
 
   @override
   String get scanner_enableBluetooth => 'Povolte Bluetooth';
@@ -380,7 +357,19 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get scanner_bluetoothWebUnsupported =>
-      'Funkcia Bluetooth nie je dostupná v prehliadači. Prepojte sa pomocou USB.';
+      'Bluetooth nie je dostupný v tomto prehliadači ani na tomto zariadení. Pripojte sa cez USB.';
+
+  @override
+  String get scanner_webNoAnswer =>
+      'Rádio neodpovedá. Uistite sa, že je zapnuté, v dosahu a nie je pripojené k inému zariadeniu. Ak bolo predtým spárované s týmto zariadením, odstráňte ho v systémových nastaveniach Bluetooth a skúste to znova.';
+
+  @override
+  String get scanner_webPairingFailed =>
+      'Párovanie sa nedokončilo. Skúste to znova a zadajte PIN rádia, keď oň systém požiada.';
+
+  @override
+  String get scanner_webPickAgain =>
+      'Prehliadač už rádio nevidí. Klepnite na Skenovať a vyberte ho znova.';
 
   @override
   String get device_quickSwitch => 'Rýchle prepínač';
@@ -402,45 +391,53 @@ class AppLocalizationsSk extends AppLocalizations {
       'Upozornenia, správy a nastavenia mapy';
 
   @override
-  String get settings_export => 'Exportovať';
+  String get settings_exportData => 'Exportovať dáta';
 
   @override
-  String get settings_exportSubtitle =>
-      'Exportovať kontakty a opakovače ako GPX';
+  String get settings_exportSubtitle => 'Záložky a polohy kontaktov';
 
   @override
   String get backupRestore_title => 'Zálohovanie a obnovenie';
 
   @override
-  String get backupRestore_subtitle =>
-      'Uložte alebo obnovte dáta aplikácie a nastavenia rádia';
+  String get backupRestore_backupSubtitle =>
+      'Uložiť dáta aplikácie a nastavenia rádia do súboru';
 
   @override
-  String get backupRestore_import => 'Importovať';
+  String get backupRestore_restoreTitle => 'Obnoviť zálohu';
 
   @override
-  String get backupRestore_selectImportFile => 'Importovať súbor';
+  String get backupRestore_restoreSubtitle =>
+      'Načítať dáta aplikácie a nastavenia rádia zo súboru';
 
   @override
-  String get backupRestore_password => 'Heslo (voliteľné)';
+  String get backupRestore_backupWarning =>
+      'Zálohy môžu obsahovať súkromný kľúč rádia, kľúče kanálov, históriu správ, uložené heslá a kľúče API. Súbor uložte na bezpečné miesto.';
 
   @override
-  String get backupRestore_passwordHelp =>
-      'Heslo súbor zašifruje. Prázdne heslo uloží čistý text, ktorý môže obsahovať súkromné kľúče a kľúče kanálov, históriu a prihlasovacie údaje.';
+  String get backupRestore_passwordOptional =>
+      'Voliteľné: heslo súbor zašifruje. Bez hesla sa súbor uloží nešifrovaný.';
 
   @override
   String get backupRestore_importUnavailable =>
       'Skontrolujte heslo alebo vyberte podporovaný súbor zálohy.';
 
   @override
-  String get backupRestore_items => 'Položky zálohy a obnovenia';
+  String get backupRestore_unsupportedFile =>
+      'Súbor nie je podporovaná záloha.';
 
   @override
-  String get backupRestore_nodeSettings => 'Nastavenia uzla';
+  String get backupRestore_restoreInfo =>
+      'Obnovené položky nahradia to, čo je v aplikácii a v rádiu. Väčšina položiek vyžaduje pripojené rádio.';
 
   @override
-  String get backupRestore_nodeSettingsDescription =>
-      'Názov zariadenia, súkromný a verejný kľúč, nastavenia rádia a regióny';
+  String get backupRestore_fileHeader => 'Súbor zálohy';
+
+  @override
+  String get backupRestore_chooseFile => 'Zvoliť súbor';
+
+  @override
+  String get backupRestore_chooseFileHint => 'Klepnutím otvoríte súbor zálohy';
 
   @override
   String get backupRestore_deviceName => 'Názov zariadenia';
@@ -471,7 +468,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get backupRestore_perContactSettings =>
-      'Nastavenia a filtre kontaktov';
+      'Nastavenia jednotlivých kontaktov';
 
   @override
   String get backupRestore_contactGroups => 'Skupiny kontaktov';
@@ -495,18 +492,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get backupRestore_channelHistory => 'História kanálov';
 
   @override
-  String get backupRestore_locationSettings => 'Nastavenia polohy';
-
-  @override
-  String get backupRestore_locationSettingsDescription =>
-      'Poloha, nastavenia kontaktov a súkromia';
-
-  @override
   String get backupRestore_appSettings => 'Nastavenia aplikácie';
-
-  @override
-  String get backupRestore_appSettingsDescription =>
-      'Predvoľby aplikácie a nastavenia vzhľadu';
 
   @override
   String get backupRestore_ipfsKey => 'Kľúč API IPFS (citlivé)';
@@ -518,25 +504,22 @@ class AppLocalizationsSk extends AppLocalizations {
   String get backupRestore_contacts => 'Kontakty';
 
   @override
-  String get backupRestore_contactsDescription =>
-      'Kontakty, filtre a nastavenia jednotlivých kontaktov, skupiny a história správ';
-
-  @override
   String get backupRestore_discoveredContacts => 'Objavené kontakty';
-
-  @override
-  String get backupRestore_discoveredContactsDescription =>
-      'Objavené kontakty a ich uložené údaje';
 
   @override
   String get backupRestore_bookmarks => 'Záložky';
 
   @override
-  String get backupRestore_channels => 'Kanály';
+  String get backupRestore_messages => 'Správy';
 
   @override
-  String get backupRestore_channelsDescription =>
-      'Kanály, filtre kanálov, komunity a história správ';
+  String get backupRestore_itemsHeader => 'Položky';
+
+  @override
+  String get backupRestore_selectAll => 'Vybrať všetko';
+
+  @override
+  String get backupRestore_channels => 'Kanály';
 
   @override
   String get backupRestore_backup => 'Vytvoriť zálohu';
@@ -577,14 +560,18 @@ class AppLocalizationsSk extends AppLocalizations {
       'Súbor zálohy je väčší ako limit 100 MB.';
 
   @override
-  String get backupRestore_selectAtLeastOne => 'Vyberte aspoň jednu položku.';
-
-  @override
   String get backupRestore_replaceIdentityTitle => 'Nahradiť identitu rádia?';
 
   @override
   String get backupRestore_replaceIdentityMessage =>
-      'Obnovenie nastavení uzla nahradí súkromný kľúč pripojeného rádia a zmení jeho identitu. Pokračujte, iba ak je to zámer.';
+      'Toto nahradí súkromný kľúč pripojeného rádia a zmení jeho identitu. Pokračujte, iba ak je to zámer.';
+
+  @override
+  String get backupRestore_confirmRestoreTitle => 'Obnoviť vybrané položky?';
+
+  @override
+  String get backupRestore_confirmRestoreMessage =>
+      'Vybrané položky nahradia súčasné položky v aplikácii a v rádiu. Túto akciu nie je možné vrátiť späť.';
 
   @override
   String get settings_nodeSettings => 'Nastavenia uzla';
@@ -599,6 +586,51 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_nodeNameHint => 'Zadajte názov uzla';
 
   @override
+  String get nodeName_info =>
+      'Každý bajt názvu znamená o bajt menej pre správy v kanáloch. Písmená s diakritikou, špeciálne znaky a emoji môžu zaberať viac ako jeden bajt.';
+
+  @override
+  String get nodeName_messageLength => 'Dĺžka správy';
+
+  @override
+  String get nodeName_channelMessages => 'Správy v kanáloch';
+
+  @override
+  String get nodeName_channelMessagesSubtitle => 'Názov ich skracuje';
+
+  @override
+  String get nodeName_directMessages => 'Priame správy';
+
+  @override
+  String get nodeName_directMessagesSubtitle => 'Názov na ne nemá vplyv';
+
+  @override
+  String nodeName_bytesAvailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajtov k dispozícii',
+      many: '$count bajtu k dispozícii',
+      few: '$count bajty k dispozícii',
+      one: '1 bajt k dispozícii',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nodeName_bytesOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bajtov nad limit',
+      many: '$count bajtu nad limit',
+      few: '$count bajty nad limit',
+      one: '1 bajt nad limit',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_nodeNameUpdated => 'Meno aktualizované';
 
   @override
@@ -607,6 +639,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get settings_radioSettingsSubtitle =>
       'Frekvencia, výkon, rozptylovací faktor';
+
+  @override
+  String get settings_unsavedChangesMessage =>
+      'Máte zmeny, ktoré neboli uložené do rádia.';
 
   @override
   String get settings_radioSettingsUpdated => 'Nastavenia rádia aktualizované';
@@ -705,6 +741,23 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_locationSubtitle => 'GPS súradnice';
 
   @override
+  String get location_coordinates => 'Súradnice';
+
+  @override
+  String get location_coordinatesDescription =>
+      'Poloha vášho uzla. Zobrazuje sa na mape, používa sa pri zdieľaní polohy a odosiela sa v inzerátoch, keď je zapnuté „Umiestnenie inzerátu“ (Nastavenia súkromia).';
+
+  @override
+  String get location_pickOnMap => 'Vybrať na mape';
+
+  @override
+  String get locationPicker_hint =>
+      'Posuňte mapu alebo klepnutím umiestnite značku.';
+
+  @override
+  String get locationPicker_useLocation => 'Použiť túto polohu';
+
+  @override
   String get settings_locationUpdated => 'Lokalita aktualizovaná';
 
   @override
@@ -715,14 +768,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_locationInvalid => 'Neplatná šírka alebo dĺžka.';
 
   @override
-  String get settings_locationGPSEnable => 'Aktivovať GPS';
+  String get settings_locationGPSEnable => 'Povoliť GPS';
 
   @override
   String get settings_locationGPSEnableSubtitle =>
-      'Povolí automatické aktualizovanie polohy pomocou GPS.';
+      'Priebežne aktualizuje polohu z GPS rádia.';
 
   @override
-  String get settings_locationIntervalSec => 'Interval pre GPS (Sekundy)';
+  String get settings_locationIntervalSec => 'Interval aktualizácie (sekundy)';
+
+  @override
+  String get settings_locationIntervalHelper => '60 až 86399 sekúnd';
 
   @override
   String get settings_locationIntervalInvalid =>
@@ -739,7 +795,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_contactSettingsSubtitle =>
-      'Nastavenia pre pridávanie kontaktov.';
+      'Nastavenia pre pridávanie kontaktov';
 
   @override
   String get settings_privacyMode => 'Režim ochrany súkromia';
@@ -761,7 +817,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_privacy => 'Nastavenia súkromia';
 
   @override
-  String get settings_privacySubtitle => 'Ovládni, aké informácie sa zdieľajú.';
+  String get settings_privacySubtitle => 'Ovládni, aké informácie sa zdieľajú';
 
   @override
   String get settings_privacySettingsDescription =>
@@ -787,7 +843,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_telemetryPerContactHint =>
-      'Ak chcete povoliť kontaktu, otvorte jeho chat a v ponuke vyberte Nastavenia kontaktov.';
+      'Ak chcete povoliť konkrétnemu kontaktu, otvorte jeho chat a v ponuke vyberte Nastavenia kontaktov.';
 
   @override
   String get settings_advertLocation => 'Umiestnenie inzerátu';
@@ -808,7 +864,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_multiAckSubtitle =>
-      'Odosielajte ďalšie ACK pre lepšie doručenie; spotrebuje viac času vysielania';
+      'Odosiela 2 potvrdenia (ACK) namiesto 1, keď sa potvrdenie vracia priamou cestou. Spoľahlivejšie, ale spotrebuje viac času vysielania.';
 
   @override
   String get settings_telemetryModeUpdated =>
@@ -822,7 +878,45 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_deleteAllPathsSubtitle =>
-      'Vymazať všetky údaje o cestách z kontaktov.';
+      'Vymazať históriu ciest v aplikácii pre všetky kontakty';
+
+  @override
+  String get settings_allPathsDeleted => 'Cesty odstránené';
+
+  @override
+  String get settings_deleteAllContacts => 'Odstrániť všetky kontakty';
+
+  @override
+  String get settings_deleteAllContactsSubtitle =>
+      'Odstrániť všetky kontakty uložené v rádiu';
+
+  @override
+  String get settings_deleteAllContactsConfirm =>
+      'Všetky kontakty budú odstránené z rádia, história chatu bude vymazaná a toto sa nedá vrátiť späť.';
+
+  @override
+  String settings_deleteAllContactsProgress(int done, int total) {
+    return 'Odstraňuje sa $done z $total';
+  }
+
+  @override
+  String settings_allContactsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kontaktov odstránených',
+      many: '$count kontaktu odstráneného',
+      few: '$count kontakty odstránené',
+      one: '$count kontakt odstránený',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_contactsRefreshed => 'Kontakty načítané';
+
+  @override
+  String get settings_rebootSent => 'Reštart odoslaný. Rádio sa odpojí.';
 
   @override
   String get settings_sendAdvertisement => 'Odoslať inzerát';
@@ -841,7 +935,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nastaviť hodiny zariadenia na čas telefónu';
 
   @override
-  String get settings_timeSynchronized => 'Čas synchronizovaný';
+  String get settings_timeSent => 'Čas odoslaný do rádia';
+
+  @override
+  String get settings_radioNoReply => 'Rádio neodpovedá';
 
   @override
   String get settings_refreshContacts => 'Načítať Kontakty';
@@ -854,8 +951,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_rebootDevice => 'Restartovať zariadenie';
 
   @override
-  String get settings_rebootDeviceSubtitle =>
-      'Restartujte zariadenie MeshCore.';
+  String get settings_rebootDeviceSubtitle => 'Restartujte zariadenie MeshCore';
 
   @override
   String get settings_rebootDeviceConfirm =>
@@ -879,15 +975,15 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_appDebugLogSubtitle => 'Správy z ladenia aplikácie';
 
   @override
-  String get settings_about => 'O nás';
+  String get settings_about => 'O aplikácii';
 
   @override
-  String settings_aboutVersion(String version) {
-    return 'MeshCore, verzia $version';
+  String get settings_aboutTheApp => 'O aplikácii';
+
+  @override
+  String settings_aboutLegalese(String year) {
+    return 'MeshCore Open Source Projekt $year';
   }
-
-  @override
-  String get settings_aboutLegalese => 'MeshCore Open Source Projekt 2024';
 
   @override
   String get settings_aboutDescription =>
@@ -898,10 +994,25 @@ class AppLocalizationsSk extends AppLocalizations {
       'Údaje o nadmorskej výške LOS: Open-Meteo (CC BY 4.0)';
 
   @override
-  String get settings_infoName => 'Meno';
+  String get about_project => 'Projekt';
 
   @override
-  String get settings_infoId => 'Identifikátor';
+  String get about_sourceCode => 'Zdrojový kód';
+
+  @override
+  String get about_license => 'Licencia';
+
+  @override
+  String get about_openSourceLicenses => 'Licencie open source';
+
+  @override
+  String get about_credits => 'Poďakovanie';
+
+  @override
+  String get about_contributors => 'Prispievatelia';
+
+  @override
+  String get settings_infoName => 'Meno';
 
   @override
   String get settings_infoStatus => 'Stav';
@@ -916,44 +1027,34 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_publicKeyCopied => 'Verejný kľúč skopírovaný';
 
   @override
-  String get settings_infoContactsCount => 'Počet kontaktov';
-
-  @override
-  String get settings_infoChannelCount => 'Počet kanálov';
-
-  @override
-  String get settings_infoHardware => 'Hardware';
-
-  @override
   String get settings_infoFirmware => 'Firmware';
 
   @override
   String get settings_presets => 'Prednastavenia';
 
   @override
-  String get settings_presetCustom => 'Vlastné';
+  String get settings_radioParameters => 'Parametre';
 
   @override
-  String get settings_radioMatchWarning =>
-      'Všetky uzly, s ktorými komunikujete, musia používať rovnakú frekvenciu, šírku pásma a SF. Rýchlosť kódovania (CR) sa môže líšiť.';
+  String get settings_presetCustom => 'Vlastné';
 
   @override
   String get settings_frequency => 'Frekvencia (MHz)';
 
   @override
-  String get settings_frequencyHelper => '300,0 – 2500,0';
+  String get settings_frequencyHelper => '150,0 - 2500,0 MHz';
 
   @override
-  String get settings_frequencyInvalid => 'Neplatná frekvencia (300-2500 MHz)';
+  String get settings_frequencyInvalid => 'Neplatná frekvencia (150-2500 MHz)';
 
   @override
   String get settings_bandwidth => 'Šírka pásma';
 
   @override
-  String get settings_spreadingFactor => 'Rozptýľovací faktor';
+  String get settings_spreadingFactor => 'Rozptyľovací faktor';
 
   @override
-  String get settings_codingRate => 'Cenový kurz pre programovanie';
+  String get settings_codingRate => 'Rýchlosť kódovania';
 
   @override
   String get settings_txPower => 'TX Výkon (dBm)';
@@ -967,16 +1068,23 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settings_txPowerInvalid => 'Neplatná hodnota výkonu TX (0-22 dBm)';
 
   @override
-  String get settings_clientRepeat => 'Opätovné použitie bez elektrickej siete';
+  String get settings_clientRepeat => 'Režim off-grid opakovania';
+
+  @override
+  String get settings_clientRepeatDescription =>
+      'Umožňuje tomuto zariadeniu preposielať pakety. Je určený na miesta bez pokrytia opakovačmi.\n\nTento režim používa obmedzenú sadu frekvencií. Jeho ZAPNUTIE vás pravdepodobne odpojí od širšej siete mesh. Všetky uzly, s ktorými komunikujete, musia používať rovnakú frekvenciu, šírku pásma a rozptyľovací faktor (SF). Líšiť sa môže len rýchlosť kódovania (CR).';
+
+  @override
+  String get settings_clientRepeatSwitch => 'Režim opakovania';
+
+  @override
+  String get settings_clientRepeatNote =>
+      'Poznámka: Po VYPNUTÍ sa obnoví predchádzajúca frekvencia. Ak sa potom nemôžete pripojiť k sieti mesh, skontrolujte prednastavenia/parametre.';
 
   @override
   String settings_clientRepeatFrequencyNote(String freq) {
     return 'Frekvencia nastavená na $freq MHz pre opakovanie mimo siete';
   }
-
-  @override
-  String get settings_clientRepeatSubtitle =>
-      'Umožnite, aby toto zariadenie opakovávalo siete pre ostatných.';
 
   @override
   String get settings_clientRepeatFreqWarning =>
@@ -1309,7 +1417,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settings_pathHashModeHelper =>
-      'Veľkosť ID uzla zaznamenávaného v ceste odosielaných flood paketov: 1 bajt (256 ID, až 64 skokov), 2 bajty (65 tis., až 32 skokov), 3 bajty (16 mil., až 21 skokov). Väčšie ID znižujú kolízie, ale opakovače s firmvérom starším ako v1.14 odhadzujú pakety s 2- alebo 3-bajtovými ID.';
+      'Veľkosť ID každého uzla v ceste flood paketov odosielaných týmto rádiom:\n\n- 1 bajt: 256 jedinečných ID, až 64 skokov. \"ab\".\n- 2 bajty: 65 tis. jedinečných ID, až 32 skokov. \"ab12\".\n- 3 bajty: 16 mil. jedinečných ID, až 21 skokov. \"ab12cd\".\n\nVäčšie ID znižujú kolízie, ale opakovače s firmvérom starším ako v1.14 zahadzujú pakety s 2- a 3-bajtovými ID.';
 
   @override
   String settings_requiresFirmware(String version) {
@@ -1393,6 +1501,20 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get appSettings_notificationPermissionDenied =>
       'Povolenie upozornení bolo odmietnuté';
+
+  @override
+  String get appSettings_notificationsBlockedBrowser =>
+      'Zablokované v tomto prehliadači. Povoľte upozornenia pre túto stránku v nastaveniach prehliadača';
+
+  @override
+  String get notificationHint_title => 'Dostávajte upozornenia na nové správy';
+
+  @override
+  String get notificationHint_body =>
+      'Prehliadač vás požiada o povolenie upozornení';
+
+  @override
+  String get notificationHint_turnOn => 'Zapnúť';
 
   @override
   String get appSettings_notificationsEnabled => 'Upozornenia povolené';
@@ -1612,6 +1734,33 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appSettings_batteryLipoHv => 'LiPo HV (3.0-4.35V)';
 
   @override
+  String get appSettings_batteryLipoCurve => 'LiPo (vybíjacia krivka)';
+
+  @override
+  String get appSettings_batteryFullReference =>
+      'Referenčná hodnota plného nabitia';
+
+  @override
+  String get appSettings_batteryFullReferenceUnset =>
+      'Nenastavené, hodnoty sa používajú tak, ako sú hlásené';
+
+  @override
+  String appSettings_batteryFullReferenceValue(int millivolts) {
+    return '$millivolts mV zodpovedá 100 %';
+  }
+
+  @override
+  String get appSettings_batteryFullReferenceSet => 'Použiť aktuálnu hodnotu';
+
+  @override
+  String get appSettings_batteryFullReferenceClearTitle =>
+      'Vymazať referenčnú hodnotu plného nabitia';
+
+  @override
+  String get appSettings_batteryFullReferenceClearConfirm =>
+      'Vymazať referenčnú hodnotu? Novú možno získať len hneď po plnom nabití.';
+
+  @override
   String get appSettings_mapDisplay => 'Zobrazenie mapy';
 
   @override
@@ -1640,6 +1789,13 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get appSettings_showOnlineLinksSubtitle =>
       'Zobrazí spojovacie čiary medzi uzlami z online mapy';
+
+  @override
+  String get appSettings_useOnlineMapForPaths => 'Použiť online mapu pre trasy';
+
+  @override
+  String get appSettings_useOnlineMapForPathsSubtitle =>
+      'Pri rekonštrukcii trás správ použiť polohy opakovačov z online mapy';
 
   @override
   String get appSettings_timeFilter => 'Časový filter';
@@ -1886,20 +2042,20 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String contacts_groupCurrentMembers(int count) {
-    return 'Current members ($count)';
+    return 'Súčasní členovia ($count)';
   }
 
   @override
-  String get contacts_groupAddContacts => 'Add contacts';
+  String get contacts_groupAddContacts => 'Pridať kontakty';
 
   @override
   String contacts_groupRemoveMember(String name) {
-    return 'Remove $name from group';
+    return 'Odstrániť $name zo skupiny';
   }
 
   @override
   String contacts_groupAddMember(String name) {
-    return 'Add $name to group';
+    return 'Pridať $name do skupiny';
   }
 
   @override
@@ -2032,6 +2188,19 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get channels_unmuteChannel => 'Zrušiť stlmenie kanála';
+
+  @override
+  String get channels_markRead => 'Označiť ako prečítané';
+
+  @override
+  String get channels_markedRead => 'Kanál bol označený ako prečítaný';
+
+  @override
+  String get channels_markAllRead => 'Označiť všetko ako prečítané';
+
+  @override
+  String get channels_markAllReadConfirm =>
+      'Označiť všetky kanály ako prečítané? To sa nedá zrušiť.';
 
   @override
   String get channels_deleteChannel => 'Odstrániť kanál';
@@ -2210,6 +2379,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Toto nie je QR kód kanála ani komunity MeshCore';
 
   @override
+  String get channels_qrAddFailed =>
+      'Nepodarilo sa pridať kanál alebo sa pripojiť ku komunite';
+
+  @override
   String get channels_joinChannelTitle => 'Pripojiť sa ku kanálu';
 
   @override
@@ -2368,6 +2541,21 @@ class AppLocalizationsSk extends AppLocalizations {
   String get bookmarks_remove => 'Odstrániť záložku';
 
   @override
+  String get bookmarks_removeConfirmTitle => 'Odstrániť záložku';
+
+  @override
+  String get bookmarks_removeConfirmMessage =>
+      'Odstrániť túto správu zo záložiek?';
+
+  @override
+  String get bookmarks_removeSelectedConfirmTitle => 'Odstrániť záložky';
+
+  @override
+  String bookmarks_removeSelectedConfirmMessage(int count) {
+    return 'Odstrániť $count správ zo záložiek?';
+  }
+
+  @override
   String get chat_selectMessages => 'Vybrať správy';
 
   @override
@@ -2512,6 +2700,27 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get chat_reply => 'Odpovedať';
+
+  @override
+  String get chat_resend => 'Odoslať znova';
+
+  @override
+  String get chat_resendSelectedTitle => 'Odoslať správy znova?';
+
+  @override
+  String chat_resendSelectedConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Odoslať znova $count vybraných odchádzajúcich správ tomuto kontaktu?',
+      many:
+          'Odoslať znova $count vybranej odchádzajúcej správy tomuto kontaktu?',
+      few: 'Odoslať znova $count vybrané odchádzajúce správy tomuto kontaktu?',
+      one: 'Odoslať znova 1 vybranú odchádzajúcu správu tomuto kontaktu?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chat_addReaction => 'Pridať Reakciu';
@@ -2835,7 +3044,14 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String chat_hopsForced(int count) {
-    return '$count skokov (nutené)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'skokov',
+      few: 'skoky',
+      one: 'skok',
+    );
+    return '$count $_temp0 (nutené)';
   }
 
   @override
@@ -2960,6 +3176,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get map_details => 'Podrobnosti';
+
+  @override
+  String map_contactRemoved(String name) {
+    return '$name odstránený z kontaktov';
+  }
 
   @override
   String get map_noGps => 'Bez GPS';
@@ -3324,39 +3545,39 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get mapCache_cachedTilesLabel => 'Cached tiles';
+  String get mapCache_cachedTilesLabel => 'Uložené dlaždice';
 
   @override
-  String get mapCache_cachedTileSummaryLabel => 'Cached tile summary';
+  String get mapCache_cachedTileSummaryLabel => 'Prehľad uložených dlaždíc';
 
   @override
   String mapCache_bulkDownloadDisabledForSource(String source) {
-    return 'Offline bulk downloads are disabled for $source.';
+    return 'Hromadné offline sťahovanie je pre $source zakázané.';
   }
 
   @override
   String mapCache_bulkDownloadDisabledInConfig(String source) {
-    return 'Offline bulk downloads are disabled for $source in this app configuration.';
+    return 'Hromadné offline sťahovanie je pre $source v tejto konfigurácii aplikácie zakázané.';
   }
 
   @override
   String mapCache_summarySource(String source) {
-    return 'Source: $source';
+    return 'Zdroj: $source';
   }
 
   @override
   String mapCache_summaryCachedTilesForSource(int count) {
-    return 'Cached tiles for source: $count';
+    return 'Uložené dlaždice pre zdroj: $count';
   }
 
   @override
   String mapCache_summaryCachedInSelection(int count) {
-    return 'Cached in selected area/zoom: $count';
+    return 'Uložené vo vybranej oblasti/priblížení: $count';
   }
 
   @override
   String mapCache_summaryApproxCacheSize(String size) {
-    return 'Approx cache size: $size';
+    return 'Približná veľkosť vyrovnávacej pamäte: $size';
   }
 
   @override
@@ -3366,7 +3587,7 @@ class AppLocalizationsSk extends AppLocalizations {
     String east,
     String west,
   ) {
-    return 'N $north, S $south, E $east, W $west';
+    return 'S $north, J $south, V $east, Z $west';
   }
 
   @override
@@ -3447,7 +3668,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get login_savePasswordSubtitle =>
-      'Heslo bude bezpečne uložené na tomto zariadení.';
+      'Heslo bude uložené na tomto zariadení';
 
   @override
   String get login_repeaterDescription =>
@@ -3497,6 +3718,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get common_clear => 'Zmazať';
+
+  @override
+  String get common_reset => 'Resetovať';
 
   @override
   String get common_clearSearch => 'Zmazať vyhľadávanie';
@@ -3920,7 +4144,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Doladenie pre skúsených prevádzkovateľov';
 
   @override
-  String get repeater_pathHashMode => 'Veľkosť ID uzla v cestách';
+  String get repeater_pathHashMode => 'Veľkosť hashu ID';
 
   @override
   String get repeater_pathHashModeHelper =>
@@ -4940,6 +5164,56 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get neighbors_tabList => 'Zoznam';
+
+  @override
+  String get neighbors_tabMap => 'Mapa';
+
+  @override
+  String get neighbors_discoverTooltip => 'Odoslať žiadosť o vyhľadanie';
+
+  @override
+  String get neighbors_discoverySent =>
+      'Žiadosť o vyhľadanie bola odoslaná opakovaču.';
+
+  @override
+  String neighbors_discoveryFailed(String error) {
+    return 'Vyhľadávanie zlyhalo: $error';
+  }
+
+  @override
+  String get neighbors_eraseTooltip => 'Vymazať všetkých susedov';
+
+  @override
+  String get neighbors_eraseConfirm =>
+      'Týmto sa z opakovača odstránia všetci susedia. Znova sa objavia, keď sa zachytia ich oznamy.';
+
+  @override
+  String get neighbors_erased => 'Všetci susedia boli vymazaní.';
+
+  @override
+  String neighbors_eraseFailed(String error) {
+    return 'Nepodarilo sa vymazať susedov: $error';
+  }
+
+  @override
+  String neighbors_fetchedOfTotal(int fetched, int total) {
+    return 'Načítané $fetched z $total';
+  }
+
+  @override
+  String get neighbors_retryRemaining => 'Skúsiť znova zvyšok';
+
+  @override
+  String get neighbors_mapNoNeighborLocations =>
+      'Žiadny sused nemá polohu, ktorú by bolo možné zobraziť na mape.';
+
+  @override
+  String neighbors_mapHiddenWithoutLocation(int count) {
+    return 'Susedia bez polohy ($count) sú skrytí.';
+  }
+
+  @override
   String get channelPath_title => 'Cesta balíka';
 
   @override
@@ -4954,6 +5228,10 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get channelPath_noHopDetails =>
       'Podrobnosti o balíčku zatiaľ nie sú dostupné.';
+
+  @override
+  String get channelPath_loadingOnlineMap =>
+      'Načítavajú sa polohy opakovačov z online mapy...';
 
   @override
   String get channelPath_messageDetails => 'Podrobnosti o zprávach';
@@ -5474,6 +5752,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get contacts_clipboardEmpty => 'Schránka je prázdna.';
 
   @override
+  String get contacts_clipboardReadFailed =>
+      'Schránku sa nepodarilo prečítať. Povoľte v prehliadači prístup k schránke a skúste to znova.';
+
+  @override
   String get contacts_invalidAdvertFormat => 'Neplatné kontaktné údaje';
 
   @override
@@ -5694,11 +5976,21 @@ class AppLocalizationsSk extends AppLocalizations {
       'MeshCore Open nebeží. Otvorte ho a odošlite odpoveď ešte raz.';
 
   @override
-  String get settings_exportBookmarks => 'Exportovať záložky do Markdownu';
+  String get export_messagesTitle => 'Správy';
 
   @override
-  String get settings_exportBookmarksSubtitle =>
-      'Zdieľať alebo uložiť správy so záložkou ako súbor Markdown.';
+  String get export_messagesDescription =>
+      'Správy v záložkách, uložené ako súbor Markdown.';
+
+  @override
+  String get export_locationsTitle => 'Polohy kontaktov';
+
+  @override
+  String get export_locationsDescription =>
+      'Kontakty so známou polohou, uložené ako súbor GPX pre mapové aplikácie.';
+
+  @override
+  String get settings_exportBookmarks => 'Záložky';
 
   @override
   String get settings_exportBookmarksSuccess => 'Záložky boli exportované.';
@@ -5708,36 +6000,19 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nie sú žiadne záložky na export.';
 
   @override
-  String get settings_gpxExportRepeaters =>
-      'Exportovať repeater / server miestnosti do GPX';
+  String get settings_gpxExportRepeaters => 'Opakovače a miestnosti';
 
   @override
-  String get settings_gpxExportRepeatersSubtitle =>
-      'Exportuje repeater / roomserver s lokalitou do súboru GPX.';
+  String get settings_gpxExportContacts => 'Používatelia / Companiony';
 
   @override
-  String get settings_gpxExportContacts => 'Export sprievodcov do GPX';
-
-  @override
-  String get settings_gpxExportContactsSubtitle =>
-      'Exportuje sprievodcov s umiestnením do súboru GPX.';
-
-  @override
-  String get settings_gpxExportAll => 'Exportovať všetky kontakty do GPX';
-
-  @override
-  String get settings_gpxExportAllSubtitle =>
-      'Exportuje všetky kontakty s lokalitou do súboru GPX.';
+  String get settings_gpxExportAll => 'Všetky kontakty';
 
   @override
   String get settings_gpxExportSuccess => 'Úspešne exportovaný súbor GPX.';
 
   @override
   String get settings_gpxExportNoContacts => 'Žiadne kontakty na export.';
-
-  @override
-  String get settings_gpxExportNotAvailable =>
-      'Nie je podporované na vašom zariadení/operáciomnom systéme';
 
   @override
   String get settings_gpxExportError => 'Vyskytol sa chyba počas exportu.';
@@ -5781,58 +6056,60 @@ class AppLocalizationsSk extends AppLocalizations {
   String get contactsSettings_title => 'Nastavenia kontaktov';
 
   @override
-  String get contactsSettings_autoAddTitle => 'Automatické zisťovanie';
+  String get contactsSettings_autoAddTitle => 'Automaticky pridávať kontakty';
 
   @override
-  String get contactsSettings_otherTitle =>
-      'Ďalšie nastavenia súvisiace s kontaktami';
+  String get contactsSettings_autoAddDescription =>
+      'Novo počuté uzly týchto typov sa pridajú do kontaktov rádia. Ostatné môžete pridať neskôr z obrazovky „Objavené kontakty“.';
 
   @override
-  String get contactsSettings_autoAddUsersTitle =>
-      'Automaticky pridávať užívateľov';
+  String get contactsSettings_otherTitle => 'Limity zoznamu kontaktov';
 
   @override
-  String get contactsSettings_autoAddUsersSubtitle =>
-      'Povoliť spoločníkovi automaticky pridávať objavených užívateľov.';
+  String get contactsSettings_autoAddUsersTitle => 'Používatelia';
 
   @override
-  String get contactsSettings_autoAddRepeatersTitle =>
-      'Automaticky pridávať opakovače';
+  String get contactsSettings_autoAddRepeatersTitle => 'Opakovače';
 
   @override
-  String get contactsSettings_autoAddRepeatersSubtitle =>
-      'Povoliť spoločníkovi automaticky pridávať objavené repeater.';
+  String get contactsSettings_autoAddRoomServersTitle => 'Servery miestností';
 
   @override
-  String get contactsSettings_autoAddRoomServersTitle =>
-      'Automaticky pridávať server miestnosti';
+  String get contactsSettings_autoAddSensorsTitle => 'Senzory';
 
   @override
-  String get contactsSettings_autoAddRoomServersSubtitle =>
-      'Povoliť spoločníkovi automaticky pridať objavené serverové miestnosti.';
-
-  @override
-  String get contactsSettings_autoAddSensorsTitle =>
-      'Automaticky pridávať senzory';
-
-  @override
-  String get contactsSettings_autoAddSensorsSubtitle =>
-      'Povoliť spoločníkovi automaticky pridávať objavené senzory.';
-
-  @override
-  String get contactsSettings_overwriteOldestTitle => 'Prepísať najstaršie';
+  String get contactsSettings_overwriteOldestTitle => 'Prepisovať najstaršie';
 
   @override
   String get contactsSettings_overwriteOldestSubtitle =>
-      'Keď je zoznam kontaktov plný, bude nahradený najstarší neoznačený kontakt.';
+      'Keď je zoznam kontaktov v rádiu plný, nahradí sa najstarší kontakt, ktorý nie je obľúbený.';
+
+  @override
+  String get contactsSettings_hopLimit => 'Limit skokov';
+
+  @override
+  String contactsSettings_hopLimitOption(int hops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hops,
+      locale: localeName,
+      other: '$hops',
+      one: '1 (iba priamo)',
+      zero: 'Bez obmedzenia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contactsSettings_hopLimitSubtitle =>
+      'Rádio automaticky pridá iba kontakty s menším počtom skokov, než je táto hodnota. Zoznam „Objavené kontakty“ aj tak uloží všetky.';
 
   @override
   String get contactsSettings_evictDiscoveredContactsTitle =>
-      'Odstraňovať objavené kontakty';
+      'Obmedziť objavené kontakty';
 
   @override
   String contactsSettings_evictDiscoveredContactsSubtitle(int limit) {
-    return 'Keď je táto možnosť zapnutá, aplikácia odstráni najstaršie objavené kontakty, keď zoznam objavených dosiahne limit $limit záznamov.';
+    return 'Aplikácia obmedzuje zoznam „Objavené kontakty“ na $limit položiek. Po dosiahnutí limitu sa staršie kontakty odstránia. Vypnite pre zrušenie limitu.';
   }
 
   @override
@@ -6169,7 +6446,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get background_serviceTitle => 'MeshCore beží';
 
   @override
-  String get background_serviceText => 'Udržiavanie spojenia BLE';
+  String get background_serviceText => 'Udržiavanie spojenia s rádiom';
 
   @override
   String appSettings_translationModelDeleted(String name) {
@@ -6209,10 +6486,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get map_centerMap => 'Mapa centra';
-
-  @override
-  String get chrome_bluetoothRequiresChromium =>
-      'Web Bluetooth vyžaduje prehliadač Chromium.';
 
   @override
   String channels_communityShortId(String id) {
@@ -6814,9 +7087,22 @@ class AppLocalizationsSk extends AppLocalizations {
       'Kamera nie je na tomto zariadení podporovaná.';
 
   @override
+  String get qr_cameraUnavailableTitle => 'Kamera nie je k dispozícii';
+
+  @override
+  String get qr_cameraUnavailableDesktop =>
+      'Aplikácia nemôže v systémoch Windows a Linux používať kameru. Namiesto toho naskenujte QR kód z obrázka.';
+
+  @override
   String qr_cameraStartFailed(String details) {
     return 'Kameru sa nepodarilo spustiť.\n$details';
   }
+
+  @override
+  String get qr_flash => 'Blesk';
+
+  @override
+  String get qr_switchCamera => 'Prepnúť kameru';
 
   @override
   String imageMessages_downloadFailedWithError(String error) {
@@ -7069,13 +7355,6 @@ class AppLocalizationsSk extends AppLocalizations {
       'Nastavenia kontaktu boli uložené';
 
   @override
-  String get settings_batteryToggleHint =>
-      'Klepnutím prepnete medzi percentami a napätím';
-
-  @override
-  String get settings_publicKeyCopyHint => 'Kopírovať verejný kľúč';
-
-  @override
   String get settings_locationClearHelper =>
       'Ak chcete odstrániť svoju polohu, nechajte obe polia prázdne.';
 
@@ -7225,9 +7504,6 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get tcpSectionTitle => 'TCP / IP';
-
-  @override
   String get tcpConnectedToHeader => 'Pripojené k';
 
   @override
@@ -7246,6 +7522,11 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String neighbors_durationHours(int hours, int minutes) {
     return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String neighbors_durationDays(int days, int hours) {
+    return '$days d $hours h';
   }
 
   @override
@@ -7405,28 +7686,47 @@ class AppLocalizationsSk extends AppLocalizations {
   String get messageFilter_enabled => 'Filtrovať správy';
 
   @override
-  String get messageFilter_enabledSubtitle => 'Platí pre správy v kanáloch';
+  String get messageFilter_filteringSection => 'Filtrovanie';
+
+  @override
+  String get messageFilter_enabledSubtitle =>
+      'Platí pre všetky kanály, pokiaľ ho nevypnete v ponuke kanála';
+
+  @override
+  String get messageFilter_info =>
+      'Skrýva spam a opakované správy v kanáloch. Funguje len v aplikácii a neovplyvňuje vaše companion rádio.';
 
   @override
   String get messageFilter_displayTitle => 'Filtrované správy';
 
   @override
-  String get messageFilter_displayPlaceholder =>
-      'Zobraziť malý zástupný riadok';
-
-  @override
   String get messageFilter_displayHide => 'Úplne skryť';
 
   @override
-  String get messageFilter_displayHideHelp =>
-      'Skryté správy zostanú v zozname Filtrované správy.';
+  String get messageFilter_displayHideSubtitle =>
+      'Skryť filtrované správy namiesto zobrazenia zástupného riadka';
 
   @override
   String get messageFilter_rulesSection => 'Vaše pravidlá';
 
   @override
+  String messageFilter_rulesCount(int count) {
+    return 'Pravidlá ($count)';
+  }
+
+  @override
+  String get messageFilter_rulesTitle => 'Pravidlá';
+
+  @override
+  String get messageFilter_rulesHint =>
+      'Skryť správy podľa slova, frázy alebo mena odosielateľa';
+
+  @override
+  String get messageFilter_rulesEmptyTitle => 'Zatiaľ žiadne pravidlá';
+
+  @override
   String get messageFilter_rulesEmpty =>
-      'Zatiaľ žiadne pravidlá. Pridajte slovo, frázu alebo meno odosielateľa, aby sa zodpovedajúce správy skryli.';
+      'Pridajte slovo, frázu alebo meno odosielateľa, aby sa zodpovedajúce správy skryli';
 
   @override
   String get messageFilter_addRule => 'Pridať pravidlo';
@@ -7471,6 +7771,76 @@ class AppLocalizationsSk extends AppLocalizations {
   String get messageFilter_ruleSaved => 'Pravidlo bolo uložené';
 
   @override
+  String messageFilter_rulesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pravidiel bolo odstránených',
+      many: '$count pravidlá boli odstránené',
+      few: '$count pravidlá boli odstránené',
+      one: '1 pravidlo bolo odstránené',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageFilter_deleteRulesTitle => 'Odstrániť pravidlá?';
+
+  @override
+  String messageFilter_deleteRulesConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Odstrániť $count pravidiel z filtra správ?',
+      many: 'Odstrániť $count pravidla z filtra správ?',
+      few: 'Odstrániť $count pravidlá z filtra správ?',
+      one: 'Odstrániť $count pravidlo z filtra správ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageFilter_rulesTurnedOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pravidiel bolo zapnutých',
+      many: '$count pravidlá boli zapnuté',
+      few: '$count pravidlá boli zapnuté',
+      one: '1 pravidlo bolo zapnuté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String messageFilter_rulesTurnedOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pravidiel bolo vypnutých',
+      many: '$count pravidlá boli vypnuté',
+      few: '$count pravidlá boli vypnuté',
+      one: '1 pravidlo bolo vypnuté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageFilter_searchRules => 'Hľadať pravidlá';
+
+  @override
+  String get messageFilter_rulesNoResults => 'Žiadne zodpovedajúce pravidlá';
+
+  @override
+  String get messageFilter_selectRules => 'Vybrať pravidlá';
+
+  @override
+  String get messageFilter_turnOn => 'Zapnúť';
+
+  @override
+  String get messageFilter_turnOff => 'Vypnúť';
+
+  @override
   String get messageFilter_automaticSection => 'Automatické';
 
   @override
@@ -7478,15 +7848,16 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get messageFilter_duplicatesSubtitle =>
-      'Rovnaká správa odoslaná znova alebo viacerými odosielateľmi';
+      'Odoslaná znova jednou osobou alebo 3 a viac osobami';
 
   @override
-  String get messageFilter_repeatSends => 'Odoslanie počítané ako opakovanie';
-
-  @override
-  String messageFilter_repeatSendsSubtitle(int count) {
-    return 'Skryť správu, ak ju ten istý odosielateľ pošle opakovane do 10 minút (počet odoslaní: $count)';
+  String messageFilter_repeatSendsCount(int count) {
+    return 'Počet odoslaní pre opakovanie: $count';
   }
+
+  @override
+  String get messageFilter_repeatSendsHint =>
+      'Jedna osoba, každé odoslanie do 10 minút od predchádzajúceho';
 
   @override
   String get messageFilter_repeatedCharacters => 'Opakované znaky';
@@ -7496,19 +7867,26 @@ class AppLocalizationsSk extends AppLocalizations {
       'Dlhé rady jedného znaku, napríklad „aaaaaaaaaaaaaaaaaaaa“';
 
   @override
-  String get messageFilter_learning => 'Učiť sa z klepnutí na Spam';
+  String get messageFilter_learning => 'Učiť sa z nahlásení spamu';
 
   @override
   String messageFilter_learningSubtitle(int spam, int notSpam) {
-    return '$spam príkladov spamu a $notSpam príkladov nie spamu';
+    return 'Označené ako spam: $spam, ako nie spam: $notSpam';
   }
 
   @override
   String get messageFilter_resetLearning => 'Obnoviť učenie';
 
   @override
+  String get messageFilter_resetLearningSubtitle =>
+      'Zabudnúť všetko naučené zo správ označených ako spam a z nedávnych správ';
+
+  @override
+  String get messageFilter_resetLearningNothing => 'Zatiaľ nič nenaučené';
+
+  @override
   String get messageFilter_resetLearningConfirm =>
-      'Zabudnúť všetko, čo sa filter naučil z vašich klepnutí na Spam a Nie spam? Vaše pravidlá zostanú zachované.';
+      'Zabudnúť všetko, čo sa filter naučil? Vaše pravidlá zostanú zachované.';
 
   @override
   String messageFilter_filteredMessages(int count) {
@@ -7516,7 +7894,11 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get messageFilter_filteredMessagesEmpty => 'Nič nebolo odfiltrované.';
+  String get messageFilter_filteredMessagesSubtitle =>
+      'Zoznam najviac 200 nedávno filtrovaných správ zo všetkých kanálov';
+
+  @override
+  String get messageFilter_filteredMessagesEmpty => 'Žiadne filtrované správy';
 
   @override
   String get messageFilter_ghostSingle => 'Skrytá správa · Klepnutím zobrazíte';
@@ -7697,9 +8079,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get chatCompression_cyr2lat => 'Cyr2Lat';
 
   @override
-  String get chatCompression_changeHint => 'Zmeniť kompresiu pre tento chat';
-
-  @override
   String get chatCompression_sheetSubtitle =>
       'Platí pre správy, ktoré v tomto chate odošlete. Uložené v tomto telefóne.';
 
@@ -7730,50 +8109,1774 @@ class AppLocalizationsSk extends AppLocalizations {
   String get messageMeta_smazCompressed => 'Komprimované metódou SMAZ';
 
   @override
-  String get addContact_title => 'Add Contact';
+  String get addContact_title => 'Pridať kontakt';
 
   @override
   String get addContact_infoBanner =>
-      'If you know the public key of someone you want to contact, you can add them manually without waiting for them to advert.';
+      'Ak poznáte verejný kľúč niekoho, koho chcete kontaktovať, môžete ho pridať ručne bez čakania na jeho inzerát.';
 
   @override
-  String get addContact_contactType => 'Contact Type';
+  String get addContact_contactType => 'Typ kontaktu';
 
   @override
-  String get addContact_name => 'Name';
+  String get addContact_name => 'Názov';
 
   @override
-  String get addContact_nameRequired => 'Please enter a name';
+  String get addContact_nameRequired => 'Zadajte názov';
 
   @override
-  String get addContact_publicKeyHex => 'Public Key (hex)';
+  String get addContact_publicKeyHex => 'Verejný kľúč (hex)';
 
   @override
-  String get addContact_publicKeyRequired => 'Please enter a public key';
+  String get addContact_publicKeyRequired => 'Zadajte verejný kľúč';
 
   @override
   String get addContact_publicKeyInvalid =>
-      'Public key must be 64 hex characters (32 bytes)';
+      'Verejný kľúč musí mať 64 hexadecimálnych znakov (32 bajtov)';
 
   @override
   String get addContact_clipboardKeyLoaded =>
-      'Public key filled in. Choose a contact type, enter a name, and tap save.';
+      'Verejný kľúč bol vyplnený. Vyberte typ kontaktu, zadajte názov a klepnite na Uložiť.';
 
   @override
-  String get addContact_fromDiscovered => 'Add from Discovered Contacts';
+  String get addContact_fromDiscovered => 'Pridať z objavených kontaktov';
 
   @override
-  String get addContact_saveFailed => 'Failed to add contact.';
+  String get addContact_saveFailed => 'Kontakt sa nepodarilo pridať.';
 
   @override
-  String get coordinateMap_title => 'Location';
+  String get coordinateMap_title => 'Poloha';
 
   @override
-  String get coordinate_copyLocation => 'Copy location';
+  String get coordinate_copyLocation => 'Kopírovať polohu';
 
   @override
-  String get coordinate_openInMaps => 'Open in maps';
+  String get coordinate_openInMaps => 'Otvoriť v mapách';
 
   @override
-  String get coordinate_copied => 'Location copied';
+  String get coordinate_copied => 'Poloha skopírovaná';
+
+  @override
+  String get chess_menuGames => 'Šachové hry';
+
+  @override
+  String chess_menuGamesCount(int count) {
+    return 'Šachové hry ($count)';
+  }
+
+  @override
+  String get chess_sheetTitle => 'Šach';
+
+  @override
+  String get chess_sectionNewGame => 'Nová hra';
+
+  @override
+  String get chess_sectionYourGames => 'Vaše hry';
+
+  @override
+  String get chess_sectionInvites => 'Otvorené výzvy';
+
+  @override
+  String get chess_sectionLive => 'Prebiehajúce hry';
+
+  @override
+  String get chess_sectionFinished => 'Dohraté';
+
+  @override
+  String get chess_newChallenge => 'Vyzvať niekoho';
+
+  @override
+  String get chess_newChallengeSubtitle =>
+      'Vyberte niekoho, koho ste nedávno počuli na tomto kanáli';
+
+  @override
+  String get chess_newOpenInvite => 'Zverejniť otvorenú výzvu';
+
+  @override
+  String get chess_newOpenInviteSubtitle =>
+      'Prijať ju môže ktokoľvek na tomto kanáli';
+
+  @override
+  String get chess_emptyTitle => 'Zatiaľ žiadne hry';
+
+  @override
+  String get chess_emptySubtitle =>
+      'Vyzvite niekoho alebo zverejnite otvorenú výzvu. Ktokoľvek na kanáli sa môže pozerať.';
+
+  @override
+  String chess_vs(String white, String black) {
+    return '$white vs $black';
+  }
+
+  @override
+  String get chess_unknownPlayer => 'Neznámy';
+
+  @override
+  String chess_rowChallenge(String inviter, String target) {
+    return '$inviter vyzýva hráča $target';
+  }
+
+  @override
+  String get chess_rowYourOpenInvite => 'Vaša otvorená výzva';
+
+  @override
+  String chess_rowYourChallenge(String name) {
+    return 'Vyzvali ste hráča $name';
+  }
+
+  @override
+  String chess_rowInviteFrom(String name) {
+    return 'Hra s hráčom $name';
+  }
+
+  @override
+  String get chess_rowStarting => 'Čaká sa na začiatok hry';
+
+  @override
+  String chess_rowMoveTurn(int number, String turn) {
+    return 'Ťah $number · $turn';
+  }
+
+  @override
+  String chess_rowOpenInvite(String name) {
+    return '$name hľadá súpera';
+  }
+
+  @override
+  String chess_rowChallengedYou(String name) {
+    return '$name vás vyzýva';
+  }
+
+  @override
+  String chess_rowInviteDetails(String deadline) {
+    return 'Čas na ťah: $deadline';
+  }
+
+  @override
+  String get chess_accept => 'Prijať';
+
+  @override
+  String get chess_decline => 'Odmietnuť';
+
+  @override
+  String get chess_remove => 'Odstrániť';
+
+  @override
+  String get chess_cancelInvite => 'Zrušiť výzvu';
+
+  @override
+  String get chess_cancelInviteTitle => 'Zrušiť túto výzvu?';
+
+  @override
+  String get chess_sendFailed =>
+      'Odoslanie zlyhalo. Skontrolujte spojenie s rádiom.';
+
+  @override
+  String chess_challengeSent(String name) {
+    return 'Výzva odoslaná hráčovi $name';
+  }
+
+  @override
+  String get chess_inviteSent => 'Otvorená výzva zverejnená';
+
+  @override
+  String get chess_pickOpponent => 'Koho vyzvať';
+
+  @override
+  String get chess_noRecentSenders => 'Na tomto kanáli nedávno nikto nepísal.';
+
+  @override
+  String get chess_deadlineLabel => 'Čas na ťah';
+
+  @override
+  String get chess_deadlineNone => 'Bez limitu';
+
+  @override
+  String get chess_deadline15m => '15 minút';
+
+  @override
+  String get chess_deadline1h => '1 hodina';
+
+  @override
+  String get chess_deadline6h => '6 hodín';
+
+  @override
+  String get chess_deadline1d => '1 deň';
+
+  @override
+  String get chess_deadline3d => '3 dni';
+
+  @override
+  String get chess_colourLabel => 'Vaša farba';
+
+  @override
+  String get chess_colourRandom => 'Náhodná';
+
+  @override
+  String get chess_colourWhite => 'Biela';
+
+  @override
+  String get chess_colourBlack => 'Čierna';
+
+  @override
+  String get chess_sendChallenge => 'Odoslať výzvu';
+
+  @override
+  String get chess_postInvite => 'Zverejniť výzvu';
+
+  @override
+  String get chess_gameGone => 'Táto hra už nie je k dispozícii.';
+
+  @override
+  String chess_playerYou(String name) {
+    return '$name (vy)';
+  }
+
+  @override
+  String get chess_toMoveChip => 'Na ťahu';
+
+  @override
+  String get chess_statusYourMove => 'Váš ťah';
+
+  @override
+  String chess_statusWaiting(String name) {
+    return 'Čaká sa na hráča $name';
+  }
+
+  @override
+  String chess_statusToMove(String name) {
+    return 'Na ťahu: $name';
+  }
+
+  @override
+  String chess_statusTimeLeft(String time) {
+    return 'Na tento ťah zostáva $time';
+  }
+
+  @override
+  String get chess_statusOverdue => 'Čas na tento ťah vypršal';
+
+  @override
+  String chess_statusDrawOffered(String name) {
+    return '$name ponúka remízu';
+  }
+
+  @override
+  String get chess_statusUnknownPosition =>
+      'Šachovnica sa zobrazí s ďalším ťahom.';
+
+  @override
+  String get chess_statusUnverified =>
+      'Hráči zatiaľ nie sú potvrdení. Vyžiadajte si aktualizáciu a overte ich.';
+
+  @override
+  String get chess_statusPlayersUnchecked =>
+      'Hráči nepotvrdení: tento telefón výzvu nepočul.';
+
+  @override
+  String get chess_statusMoveUnconfirmed =>
+      'Váš ťah možno neodišiel. Ťuknutím na „Vyžiadať aktualizáciu“ ho odošlete znova.';
+
+  @override
+  String get chess_actionResign => 'Vzdať sa';
+
+  @override
+  String get chess_actionOfferDraw => 'Ponúknuť remízu';
+
+  @override
+  String get chess_actionAcceptDraw => 'Prijať remízu';
+
+  @override
+  String get chess_actionClaimTimeout => 'Uplatniť výhru na čas';
+
+  @override
+  String get chess_actionNudge => 'Vyžiadať aktualizáciu';
+
+  @override
+  String get chess_actionNudgeTooltip =>
+      'Požiadať hráčov o opätovné odoslanie posledného ťahu';
+
+  @override
+  String get chess_resignConfirmTitle => 'Vzdať sa tejto hry?';
+
+  @override
+  String get chess_resignConfirmBody => 'Súper vyhráva.';
+
+  @override
+  String get chess_movesTitle => 'Ťahy';
+
+  @override
+  String get chess_noMovesYet => 'Zatiaľ žiadne ťahy';
+
+  @override
+  String get chess_movesMissed => '(zmeškané)';
+
+  @override
+  String get chess_promoteTitle => 'Premeniť na';
+
+  @override
+  String get chess_pieceQueen => 'Dáma';
+
+  @override
+  String get chess_pieceRook => 'Veža';
+
+  @override
+  String get chess_pieceBishop => 'Strelec';
+
+  @override
+  String get chess_pieceKnight => 'Jazdec';
+
+  @override
+  String get chess_pieceKing => 'Kráľ';
+
+  @override
+  String get chess_piecePawn => 'Pešiak';
+
+  @override
+  String chess_squareWhitePiece(String square, String piece) {
+    return '$square: $piece, biela';
+  }
+
+  @override
+  String chess_squareBlackPiece(String square, String piece) {
+    return '$square: $piece, čierna';
+  }
+
+  @override
+  String get chess_resultDraw => 'Remíza';
+
+  @override
+  String chess_resultWon(String name) {
+    return 'Víťazí $name';
+  }
+
+  @override
+  String chess_resultWithReason(String result, String reason) {
+    return '$result · $reason';
+  }
+
+  @override
+  String get chess_endCheckmate => 'Mat';
+
+  @override
+  String get chess_endResignation => 'Vzdanie sa';
+
+  @override
+  String get chess_endTimeout => 'Na čas';
+
+  @override
+  String get chess_endDrawAgreed => 'Remíza dohodou';
+
+  @override
+  String get chess_endStalemate => 'Pat';
+
+  @override
+  String get chess_endInsufficient => 'Nedostatok materiálu na mat';
+
+  @override
+  String get chess_endFiftyMoves => 'Pravidlo 50 ťahov';
+
+  @override
+  String get chess_endRepetition => 'Opakovanie pozície';
+
+  @override
+  String get chess_endCancelled => 'Výzva zrušená';
+
+  @override
+  String get chess_endDeclined => 'Výzva odmietnutá';
+
+  @override
+  String get chess_endExpired => 'Výzva vypršala';
+
+  @override
+  String get chess_endTaken => 'Prijal ju niekto iný';
+
+  @override
+  String chess_timeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String chess_timeHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String chess_timeDays(int days, int hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String get chess_notificationSender => 'Šach';
+
+  @override
+  String chess_notifyChallenge(String name) {
+    return '$name vás vyzýva na hru';
+  }
+
+  @override
+  String chess_notifyAccepted(String name) {
+    return 'Hráč $name prijal vašu hru';
+  }
+
+  @override
+  String chess_notifyAcceptedYourMove(String name) {
+    return 'Hráč $name prijal vašu hru. Hráte bielymi, ste na ťahu.';
+  }
+
+  @override
+  String chess_notifyDeclined(String name) {
+    return 'Hráč $name odmietol vašu výzvu';
+  }
+
+  @override
+  String get chess_notifyTaken => 'Túto hru prijal skôr niekto iný';
+
+  @override
+  String get chess_notifyGameStartedYourMove =>
+      'Vaša hra sa začala. Hráte bielymi, ste na ťahu.';
+
+  @override
+  String chess_notifyYourMove(String name, String move) {
+    return 'Hráč $name potiahol $move. Ste na ťahu.';
+  }
+
+  @override
+  String chess_notifyGameOver(String name) {
+    return 'Vaša hra s hráčom $name skončila';
+  }
+
+  @override
+  String chess_notifyResigned(String name) {
+    return 'Hráč $name sa vzdal. Vyhrávate.';
+  }
+
+  @override
+  String chess_notifyDrawOffered(String name) {
+    return '$name ponúka remízu';
+  }
+
+  @override
+  String chess_notifyDrawAccepted(String name) {
+    return 'Hráč $name prijal remízu';
+  }
+
+  @override
+  String chess_notifyTimeout(String name) {
+    return 'Hráč $name uplatnil výhru na čas';
+  }
+
+  @override
+  String get messageUrlImageLoadFailed => 'Obrázok sa nepodarilo načítať';
+
+  @override
+  String get repeater_accessRegionsTitle => 'Prístup a regióny';
+
+  @override
+  String get repeater_aclAdd => 'Pridať spoločníka';
+
+  @override
+  String get repeater_aclAddAction => 'Pridať spoločníka';
+
+  @override
+  String get repeater_aclEmpty => 'V zozname ACL nie sú žiadni spoloční';
+
+  @override
+  String get repeater_aclInvalidPubkey =>
+      'Zadajte celý verejný kľúč (64 hexadecimálnych znakov)';
+
+  @override
+  String repeater_aclLoadFailed(String error) {
+    return 'Zoznam ACL sa nepodarilo načítať: $error';
+  }
+
+  @override
+  String get repeater_aclLoadHint =>
+      'Ťuknutím na obnoviť načítate zoznam ACL z opakovača';
+
+  @override
+  String get repeater_aclManualAdd => 'Pridať';
+
+  @override
+  String get repeater_aclManualEntry => 'Verejný kľúč';
+
+  @override
+  String get repeater_aclManualEntryHelper =>
+      'Celý verejný kľúč v hexadecimálnom tvare (64 znakov)';
+
+  @override
+  String get repeater_aclNoCompanionsFound => 'Nenašli sa žiadni spoloční';
+
+  @override
+  String get repeater_aclRefresh => 'Obnoviť ACL';
+
+  @override
+  String repeater_aclRemoveAction(String name) {
+    return 'Odstrániť $name';
+  }
+
+  @override
+  String repeater_aclRemoveConfirmMessage(String name) {
+    return 'Odstrániť $name zo zoznamu ACL?';
+  }
+
+  @override
+  String get repeater_aclRemoveConfirmTitle => 'Odstrániť zo zoznamu ACL';
+
+  @override
+  String get repeater_aclRemoveTooltip => 'Odstrániť zo zoznamu ACL';
+
+  @override
+  String get repeater_aclRole => 'Rola';
+
+  @override
+  String get repeater_aclRoleAdmin => 'Správca';
+
+  @override
+  String get repeater_aclRoleGuest => 'Hosť';
+
+  @override
+  String get repeater_aclRoleReadOnly => 'Iba na čítanie';
+
+  @override
+  String get repeater_aclRoleReadWrite => 'Čítanie a zápis';
+
+  @override
+  String get repeater_aclScreenTitle => 'Zoznam riadenia prístupu';
+
+  @override
+  String get repeater_aclSearch => 'Hľadať spoločníkov';
+
+  @override
+  String get repeater_aclTileSubtitle =>
+      'Spoloční, ktorí sa môžu prihlásiť k tomuto opakovaču';
+
+  @override
+  String get repeater_aclTitle => 'Riadenie prístupu';
+
+  @override
+  String get repeater_aclUnknownNode => 'Neznámy uzol';
+
+  @override
+  String get repeater_cliCommandCopied => 'Príkaz bol skopírovaný';
+
+  @override
+  String get repeater_cliResendCommand => 'Odoslať príkaz znova';
+
+  @override
+  String get repeater_regionsAdd => 'Pridať región';
+
+  @override
+  String get repeater_regionsAddAction => 'Pridať región';
+
+  @override
+  String get repeater_regionsDefault => 'Predvolený región';
+
+  @override
+  String get repeater_regionsDefaultHelper =>
+      'Rozsah používaný pre vlastnú prevádzku tohto opakovača';
+
+  @override
+  String get repeater_regionsDefaultNone => 'Žiadny';
+
+  @override
+  String get repeater_regionsEmpty => 'Nie sú definované žiadne regióny';
+
+  @override
+  String get repeater_regionsFloodAllowed => 'Flood povolený';
+
+  @override
+  String get repeater_regionsFloodAllowTooltip => 'Povoliť flood';
+
+  @override
+  String get repeater_regionsFloodDenied => 'Flood zakázaný';
+
+  @override
+  String get repeater_regionsFloodDenyTooltip => 'Zakázať flood';
+
+  @override
+  String get repeater_regionsHome => 'Domovský región';
+
+  @override
+  String get repeater_regionsHomeHelper =>
+      'Miesto tohto opakovača v strome regiónov';
+
+  @override
+  String repeater_regionsLoadFailed(String error) {
+    return 'Regióny sa nepodarilo načítať: $error';
+  }
+
+  @override
+  String get repeater_regionsLoadHint =>
+      'Ťuknutím na obnoviť načítate regióny z opakovača';
+
+  @override
+  String get repeater_regionsRefresh => 'Obnoviť regióny';
+
+  @override
+  String repeater_regionsRemoveAction(String name) {
+    return 'Odstrániť $name';
+  }
+
+  @override
+  String repeater_regionsRemoveConfirmMessage(String name) {
+    return 'Odstrániť $name z opakovača?';
+  }
+
+  @override
+  String get repeater_regionsRemoveConfirmTitle => 'Odstrániť región';
+
+  @override
+  String get repeater_regionsRemoveTooltip => 'Odstrániť región';
+
+  @override
+  String get repeater_regionsScreenTitle => 'Regióny opakovača';
+
+  @override
+  String get repeater_regionsTileSubtitle =>
+      'Flood regióny a domovský región tohto opakovača';
+
+  @override
+  String get repeater_regionsTitle => 'Regióny';
+
+  @override
+  String get repeater_regionsWildcard => 'Bez rozsahu (*)';
+
+  @override
+  String get repeater_startOta => 'Spustiť OTA';
+
+  @override
+  String get repeater_startOtaConfirm =>
+      'Toto prepne opakovač do OTA režimu. Pokračovať?';
+
+  @override
+  String get repeater_startOtaSubtitle => 'Toto prepne opakovač do OTA režimu';
+
+  @override
+  String deviceInfo_lastConnectedAgo(String time) {
+    return 'Naposledy pripojené $time';
+  }
+
+  @override
+  String get deviceInfo_lastConnectedJustNow =>
+      'Naposledy pripojené práve teraz';
+
+  @override
+  String get deviceInfo_storage => 'Úložisko';
+
+  @override
+  String deviceInfo_storageOf(String total) {
+    return '/ ${total}KB';
+  }
+
+  @override
+  String deviceInfo_ofMax(String max) {
+    return '/ $max';
+  }
+
+  @override
+  String deviceInfo_volts(String volts) {
+    return '${volts}V';
+  }
+
+  @override
+  String get deviceInfo_device => 'Zariadenie';
+
+  @override
+  String get deviceInfo_model => 'Model';
+
+  @override
+  String get deviceInfo_buildDate => 'Dátum zostavenia';
+
+  @override
+  String get deviceInfo_runningSince => 'Beží od';
+
+  @override
+  String get deviceInfo_radioClock => 'Hodiny rádia';
+
+  @override
+  String deviceInfo_clockBehind(String duration) {
+    return 'Meškajú o $duration';
+  }
+
+  @override
+  String deviceInfo_clockAhead(String duration) {
+    return 'Idú napred o $duration';
+  }
+
+  @override
+  String get deviceInfo_clockInSync => 'Synchronizované';
+
+  @override
+  String get deviceInfo_connection => 'Pripojenie';
+
+  @override
+  String get deviceInfo_link => 'Typ';
+
+  @override
+  String get deviceInfo_connectedSince => 'Pripojené od';
+
+  @override
+  String get deviceInfo_lastConnected => 'Naposledy pripojené';
+
+  @override
+  String get deviceInfo_signal => 'Signál';
+
+  @override
+  String get deviceInfo_signalUpdated => 'Obnovuje sa každých 10s';
+
+  @override
+  String deviceInfo_dbm(int dbm) {
+    return '$dbm dBm';
+  }
+
+  @override
+  String get deviceInfo_blePin => 'PIN Bluetooth';
+
+  @override
+  String get deviceInfo_pinFixed => 'Pevný';
+
+  @override
+  String get deviceInfo_pinNotFixed => 'Nie je pevný';
+
+  @override
+  String get deviceInfo_pinNotFixedHint => 'Náhodný alebo 123456';
+
+  @override
+  String get deviceInfo_reportPinNotFixed =>
+      'Nie je pevný (náhodný alebo predvolený)';
+
+  @override
+  String get deviceInfo_locationSet => 'Nastavená';
+
+  @override
+  String get deviceInfo_locationNotSet => 'Nenastavená';
+
+  @override
+  String get deviceInfo_showPin => 'Zobraziť PIN';
+
+  @override
+  String get deviceInfo_hidePin => 'Skryť PIN';
+
+  @override
+  String get deviceInfo_frequency => 'Frekvencia';
+
+  @override
+  String deviceInfo_khz(String khz) {
+    return '$khz kHz';
+  }
+
+  @override
+  String get deviceInfo_txPower => 'Výkon TX';
+
+  @override
+  String get deviceInfo_hashSize => 'Veľkosť hashu';
+
+  @override
+  String get deviceInfo_repeat => 'Opakovanie';
+
+  @override
+  String get deviceInfo_on => 'Zapnuté';
+
+  @override
+  String get deviceInfo_off => 'Vypnuté';
+
+  @override
+  String get deviceInfo_airtimeDescription => 'Celkovo od spustenia rádia';
+
+  @override
+  String get deviceInfo_privacy => 'Súkromie';
+
+  @override
+  String get deviceInfo_transmit => 'Vysielanie';
+
+  @override
+  String get deviceInfo_receive => 'Príjem';
+
+  @override
+  String get deviceInfo_telemetryDescription =>
+      'Z vášho rádia, aktualizuje sa pri otvorení alebo obnovení stránky';
+
+  @override
+  String get deviceInfo_asText => 'Ako text';
+
+  @override
+  String get deviceInfo_viewAsText => 'Zobraziť ako text';
+
+  @override
+  String get deviceInfo_copied => 'Informácie o zariadení skopírované';
+
+  @override
+  String get deviceInfo_saved => 'Informácie o zariadení uložené';
+
+  @override
+  String get deviceInfo_reportGenerated => 'Vytvorené';
+
+  @override
+  String get deviceInfo_protocolVersion => 'Verzia protokolu';
+
+  @override
+  String get deviceInfo_customVars => 'Vlastné premenné';
+
+  @override
+  String get deviceInfo_maxTxPower => 'Max. výkon TX';
+
+  @override
+  String get deviceInfo_noiseFloor => 'Úroveň šumu';
+
+  @override
+  String get deviceInfo_lastRssi => 'Posledný RSSI';
+
+  @override
+  String get deviceInfo_lastSnr => 'Posledný SNR';
+
+  @override
+  String deviceInfo_db(String db) {
+    return '$db dB';
+  }
+
+  @override
+  String deviceInfo_durationDays(int days, int hours) {
+    return '${days}d ${hours}h';
+  }
+
+  @override
+  String deviceInfo_durationHours(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String deviceInfo_durationMinutes(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String deviceInfo_durationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String deviceInfo_forDays(int days, int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dní',
+      many: '$days dňa',
+      few: '$days dni',
+      one: '$days deň',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hodín',
+      many: '$hours hodiny',
+      few: '$hours hodiny',
+      one: '$hours hodina',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String deviceInfo_forDaysOnly(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dní',
+      many: '$days dňa',
+      few: '$days dni',
+      one: '$days deň',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceInfo_forHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hodín',
+      many: '$hours hodiny',
+      few: '$hours hodiny',
+      one: '$hours hodina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deviceInfo_forMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String deviceInfo_forSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String deviceInfo_dayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String deviceInfo_valueWithDetail(String value, String detail) {
+    return '$value ($detail)';
+  }
+
+  @override
+  String get deviceInfo_app => 'Aplikácia';
+
+  @override
+  String get shareContact_title => 'Zdieľať kontakt';
+
+  @override
+  String get shareContact_scanHint => 'Naskenujte a pridajte tento kontakt';
+
+  @override
+  String get shareContact_copyKey => 'Kopírovať kľúč';
+
+  @override
+  String get shareContact_shareFailed => 'Kontakt sa nepodarilo zdieľať';
+
+  @override
+  String get shareContact_info =>
+      'Ak chcete s niekým písať priamo, musíte sa mať navzájom v kontaktoch.';
+
+  @override
+  String chat_joinHashtagTitle(String tag) {
+    return 'Pripojiť sa k #$tag?';
+  }
+
+  @override
+  String get chat_joinHashtagPublicBody =>
+      'Tým sa pridá verejný hashtagový kanál. Pripojiť sa môže ktokoľvek.';
+
+  @override
+  String chat_joinHashtagCommunityBody(String community) {
+    return 'Tým sa pridá hashtagový kanál komunity $community. Pripojiť sa môžu len členovia tejto komunity.';
+  }
+
+  @override
+  String get chat_joinHashtagAction => 'Pripojiť';
+
+  @override
+  String chat_joinHashtagFailed(String tag) {
+    return 'Nepodarilo sa pripojiť k #$tag';
+  }
+
+  @override
+  String get mention_suggestions => 'Návrhy zmienok';
+
+  @override
+  String get mention_recent => 'Nedávne';
+
+  @override
+  String get repeater_deviceInfoSubtitle =>
+      'Firmvér a informácie o prevádzkovateľovi';
+
+  @override
+  String get repeaterInfo_operatorInfo => 'Informácie o prevádzkovateľovi';
+
+  @override
+  String get repeaterInfo_firmwareCopied => 'Verzia firmvéru skopírovaná';
+
+  @override
+  String get repeaterInfo_operatorInfoCopied =>
+      'Informácie o prevádzkovateľovi skopírované';
+
+  @override
+  String get repeaterInfo_ownerInfoFailed => 'Opakovač neodpovedá';
+
+  @override
+  String get repeaterInfo_needsFirmware =>
+      'Firmvér tohto opakovača nezdieľa svoju verziu ani informácie o prevádzkovateľovi. Je potrebná verzia v1.12 alebo novšia.';
+
+  @override
+  String get repeaterInfo_adminDetails => 'Údaje pre administrátora';
+
+  @override
+  String get repeaterInfo_adminDetailsDescription =>
+      'Každá hodnota sa vyžiada až po klepnutí';
+
+  @override
+  String get repeaterInfo_tapToLoad => 'Klepnutím načítate';
+
+  @override
+  String get repeaterInfo_lastReset => 'Posledný reštart';
+
+  @override
+  String repeaterInfo_shutdownReason(String reason) {
+    return 'Vypnutie: $reason';
+  }
+
+  @override
+  String get repeaterInfo_notOnFirmware =>
+      'V tomto firmvéri nie je k dispozícii';
+
+  @override
+  String get repeaterInfo_notOnBoard => 'Na tejto doske nie je k dispozícii';
+
+  @override
+  String get repeaterInfo_power => 'Napájanie';
+
+  @override
+  String repeaterInfo_powerUsb(String state) {
+    return 'USB: $state';
+  }
+
+  @override
+  String repeaterInfo_powerSolar(String state) {
+    return 'Solárne: $state';
+  }
+
+  @override
+  String repeaterInfo_powerExternal(String state) {
+    return 'Externé: $state';
+  }
+
+  @override
+  String repeaterInfo_powerCharger(String state) {
+    return 'Nabíjanie: $state';
+  }
+
+  @override
+  String repeaterInfo_noReply(String item) {
+    return '$item: bez odpovede';
+  }
+
+  @override
+  String get common_yes => 'Áno';
+
+  @override
+  String get common_no => 'Nie';
+
+  @override
+  String get repeaterInfo_operatorInfoNotSet => 'Nenastavené';
+
+  @override
+  String get mcoimg_drawAction => 'Nakresliť obrázok (MCOimg)';
+
+  @override
+  String get mcoimg_received => 'Obrázok prijatý';
+
+  @override
+  String get mcoimg_cannotSend => 'MCOimg sa nezmestí do jedného paketu';
+
+  @override
+  String get mcoimg_saved => 'Obrázok bol uložený';
+
+  @override
+  String get mcoimg_startTitle => 'Odoslať kresbu';
+
+  @override
+  String get mcoimg_drawNew => 'Nakresliť nový MCOimg';
+
+  @override
+  String get mcoimg_drawShapes => 'Kresliť tvarmi a textom';
+
+  @override
+  String get mcoimg_importPicture => 'Importovať obrázok';
+
+  @override
+  String get mcoimg_couldNotReadImage => 'Tento obrázok sa nepodarilo prečítať';
+
+  @override
+  String mcoimg_versionSizeChoice(String version, int bytes) {
+    return '$version ($bytes B)';
+  }
+
+  @override
+  String get mcoimg_importTitle => 'Importovať obrázok';
+
+  @override
+  String get mcoimg_size => 'Veľkosť';
+
+  @override
+  String get mcoimg_palette => 'Paleta';
+
+  @override
+  String get mcoimg_paletteMonochrome => 'Monochromatická';
+
+  @override
+  String mcoimg_paletteMaster(int colors) {
+    return 'Master $colors';
+  }
+
+  @override
+  String get mcoimg_dither => 'Rozptyľovanie';
+
+  @override
+  String mcoimg_dimensions(int width, int height) {
+    return '$width × $height';
+  }
+
+  @override
+  String mcoimg_usingProfileToFit(String profile, int width, int height) {
+    return 'Použitý profil $profile, $width × $height, aby sa zmestil do jedného paketu';
+  }
+
+  @override
+  String mcoimg_encodingSummary(
+    String version,
+    String transport,
+    int bytes,
+    int budget,
+  ) {
+    return '$version · $transport\n$bytes / $budget bajtov · 1 paket';
+  }
+
+  @override
+  String mcoimg_encodingSummaryDoesNotFit(
+    String version,
+    String transport,
+    int bytes,
+    int budget,
+  ) {
+    return '$version · $transport\n$bytes / $budget bajtov · 1 paket · NEZMESTÍ SA';
+  }
+
+  @override
+  String get mcoimg_useInEditor => 'Použiť v editore';
+
+  @override
+  String get mcoimg_transportChannelData => 'Dáta kanála';
+
+  @override
+  String get mcoimg_transportChannelText => 'Text kanála';
+
+  @override
+  String get mcoimg_transportDirectMessage => 'Priama správa';
+
+  @override
+  String get mcoimg_sendTitle => 'Odoslať MCOimg';
+
+  @override
+  String mcoimg_formatLabel(String version) {
+    return 'MCOimg $version';
+  }
+
+  @override
+  String mcoimg_bytesUsed(int bytes, int budget) {
+    return '$bytes / $budget bajtov';
+  }
+
+  @override
+  String get mcoimg_airtime => 'Čas vysielania';
+
+  @override
+  String get mcoimg_airtimeUnknown => 'neznámy';
+
+  @override
+  String get mcoimg_conversionWarning =>
+      'Toto kódovanie kresbu premení; farby alebo možnosť úprav sa môžu zmeniť.';
+
+  @override
+  String get mcoimg_doesNotFit => 'Nezmestí sa';
+
+  @override
+  String get mcoimg_saveAsPng => 'Uložiť ako PNG';
+
+  @override
+  String get mcoimg_copyPayload => 'Kopírovať dáta';
+
+  @override
+  String get mcoimg_payloadCopied => 'Dáta obrázka boli skopírované';
+
+  @override
+  String get mcoimg_unsupportedFormat => 'Nepodporovaný formát obrázka';
+
+  @override
+  String get mcoimg_decodeFailed => 'Tento obrázok sa nepodarilo zobraziť';
+
+  @override
+  String get mcoimg_editorTitle => 'Nakresliť MCOimg';
+
+  @override
+  String get mcoimg_textTitle => 'Text';
+
+  @override
+  String get mcoimg_textHint => 'Text na nakreslenie';
+
+  @override
+  String get mcoimg_canvasSize => 'Veľkosť plátna';
+
+  @override
+  String get mcoimg_previewAndSend => 'Náhľad a odoslanie';
+
+  @override
+  String get mcoimg_toolPencil => 'Ceruzka';
+
+  @override
+  String get mcoimg_toolEraser => 'Guma';
+
+  @override
+  String get mcoimg_toolFill => 'Vyplniť';
+
+  @override
+  String get mcoimg_toolPickColor => 'Vybrať farbu';
+
+  @override
+  String get mcoimg_toolDot => 'Bod';
+
+  @override
+  String get mcoimg_toolLine => 'Čiara';
+
+  @override
+  String get mcoimg_toolRectangle => 'Obdĺžnik';
+
+  @override
+  String get mcoimg_toolEllipse => 'Elipsa';
+
+  @override
+  String get mcoimg_redo => 'Znova';
+
+  @override
+  String mcoimg_bytesOver(int bytes) {
+    return 'O $bytes bajtov viac';
+  }
+
+  @override
+  String get mcoimg_airtimeOnePacket =>
+      'Odhadovaný čas vysielania (1 paket, toto rádio)';
+
+  @override
+  String get mcoimg_encoding => 'Kóduje sa…';
+
+  @override
+  String get mcoimg_compressingFurther =>
+      'Hľadá sa menšie kódovanie. Môžete odoslať hneď.';
+
+  @override
+  String get mcoimg_senderNameUnknown =>
+      'Odoslať môžete, keď bude známy názov rádia.';
+
+  @override
+  String get mcoimg_radioDisconnected => 'Na odoslanie obrázka pripojte rádio.';
+
+  @override
+  String get mcoimg_previewFailed =>
+      'Toto kódovanie sa po dekódovaní nezhoduje, preto sa nedá odoslať.';
+
+  @override
+  String get mcoimg_encodeFailed =>
+      'Túto kresbu sa nepodarilo zakódovať. Skúste menej farieb alebo menej textu.';
+
+  @override
+  String get mcoimg_flattenToV3 =>
+      'Zlúčiť do v3 (nedá sa upravovať, text sa zmení na pixely)';
+
+  @override
+  String get mcoimg_flattenWarning =>
+      'Čiary, tvary a text sa zmenia na pixely. Príjemcovia ich nemôžu upravovať.';
+
+  @override
+  String get mcoimg_keepEditing => 'Pokračovať v úpravách';
+
+  @override
+  String get mcoimg_sendFailed =>
+      'Obrázok sa neodoslal. Vaša kresba zostala zachovaná.';
+
+  @override
+  String get mcoimg_sendUnconfirmed =>
+      'Rádio obrázok nepotvrdilo, preto sa možno neodoslal. Vaša kresba zostala zachovaná.';
+
+  @override
+  String get mcoimg_sendNoLongerFits =>
+      'Obrázok sa už nezmestí do jedného paketu. Vaša kresba zostala zachovaná.';
+
+  @override
+  String get mcoimg_sendConnectionChanged =>
+      'Pripojenie sa zmenilo. Skontrolujte náhľad a odošlite znova.';
+
+  @override
+  String get mcoimg_imagePreview => 'Obrázok';
+
+  @override
+  String mcoimg_snr(String snr) {
+    return 'SNR $snr dB';
+  }
+
+  @override
+  String get mcoimg_unsupportedTokenText => 'Pôvodný text';
+
+  @override
+  String get mcoimg_sendFailedRow => 'Neodoslané';
+
+  @override
+  String get mcoimg_sendUnconfirmedRow => 'Nepotvrdené';
+
+  @override
+  String get mcoimg_toolSelect => 'Vybrať a presúvať';
+
+  @override
+  String get mcoimg_toolPan => 'Posunúť zobrazenie';
+
+  @override
+  String get mcoimg_toolPath => 'Lomená čiara';
+
+  @override
+  String get mcoimg_toolWave => 'Krivka';
+
+  @override
+  String get mcoimg_strokeColor => 'Farba čiary';
+
+  @override
+  String get mcoimg_fillColor => 'Farba výplne';
+
+  @override
+  String get mcoimg_noFill => 'Bez výplne';
+
+  @override
+  String mcoimg_strokeWidthValue(int width) {
+    return 'Šírka čiary $width';
+  }
+
+  @override
+  String get mcoimg_thinner => 'Tenšia čiara';
+
+  @override
+  String get mcoimg_thicker => 'Hrubšia čiara';
+
+  @override
+  String get mcoimg_closedShape => 'Uzavretý tvar';
+
+  @override
+  String get mcoimg_finishPath => 'Dokončiť lomenú čiaru';
+
+  @override
+  String get mcoimg_layers => 'Vrstvy';
+
+  @override
+  String get mcoimg_pixelLayer => 'Pixelová vrstva';
+
+  @override
+  String mcoimg_layerText(String text) {
+    return 'Text: $text';
+  }
+
+  @override
+  String get mcoimg_layerGroup => 'Skupina';
+
+  @override
+  String get mcoimg_bringForward => 'Posunúť vpred';
+
+  @override
+  String get mcoimg_sendBackward => 'Posunúť vzad';
+
+  @override
+  String get mcoimg_showLayer => 'Zobraziť vrstvu';
+
+  @override
+  String get mcoimg_hideLayer => 'Skryť vrstvu';
+
+  @override
+  String get mcoimg_hiddenNotSent =>
+      'Skryté vrstvy tu zostanú, ale neodošlú sa.';
+
+  @override
+  String get mcoimg_applyStyle => 'Použiť aktuálne farby a šírku';
+
+  @override
+  String get mcoimg_editText => 'Upraviť text';
+
+  @override
+  String get mcoimg_deeperCurve => 'Hlbšia krivka';
+
+  @override
+  String get mcoimg_shallowerCurve => 'Plytšia krivka';
+
+  @override
+  String get mcoimg_flipCurve => 'Prevrátiť krivku';
+
+  @override
+  String get mcoimg_zoomIn => 'Priblížiť';
+
+  @override
+  String get mcoimg_zoomOut => 'Oddialiť';
+
+  @override
+  String get mcoimg_fitToView => 'Prispôsobiť zobrazeniu';
+
+  @override
+  String get mcoimg_pixelGrid => 'Pixelová mriežka';
+
+  @override
+  String get mcoimg_customSize => 'Vlastná veľkosť';
+
+  @override
+  String get mcoimg_width => 'Šírka';
+
+  @override
+  String get mcoimg_height => 'Výška';
+
+  @override
+  String get mcoimg_sizeRange => '1 až 256';
+
+  @override
+  String get mcoimg_apply => 'Použiť';
+
+  @override
+  String get mcoimg_pixelPresets => 'Pixelová kresba';
+
+  @override
+  String get mcoimg_vectorPresets => 'Tvary a text';
+
+  @override
+  String mcoimg_paletteGrayscale(int colors) {
+    return 'Odtiene sivej $colors';
+  }
+
+  @override
+  String mcoimg_paletteDynamic(int colors) {
+    return 'Široký rozsah $colors';
+  }
+
+  @override
+  String get mcoimg_paletteCurrent => 'Aktuálna paleta';
+
+  @override
+  String get mcoimg_paletteRemapNote =>
+      'Už nakreslené farby sa zmenia na najbližšiu farbu v novej palete.';
+
+  @override
+  String get mcoimg_customColor => 'Vlastná farba';
+
+  @override
+  String get mcoimg_customColorRequested => 'Požadovaná';
+
+  @override
+  String get mcoimg_customColorNearest => 'Najbližšia v palete';
+
+  @override
+  String get mcoimg_red => 'Červená';
+
+  @override
+  String get mcoimg_green => 'Zelená';
+
+  @override
+  String get mcoimg_blue => 'Modrá';
+
+  @override
+  String get mcoimg_useColor => 'Použiť farbu';
+
+  @override
+  String mcoimg_colorSwatch(String hex) {
+    return 'Farba $hex';
+  }
+
+  @override
+  String get mcoimg_transparent => 'Priehľadná';
+
+  @override
+  String get mcoimg_clearTitle => 'Vymazať plátno?';
+
+  @override
+  String get mcoimg_clearMessage => 'Všetko, čo ste nakreslili, sa odstráni.';
+
+  @override
+  String get mcoimg_discardTitle => 'Zahodiť túto kresbu?';
+
+  @override
+  String get mcoimg_discardMessage => 'Vaše zmeny v tejto kresbe sa stratia.';
+
+  @override
+  String get mcoimg_discard => 'Zahodiť';
+
+  @override
+  String get mcoimg_tooManyColors =>
+      'Táto kresba už používa 64 farieb. Vyberte farbu, ktorá sa v nej už nachádza.';
+
+  @override
+  String get mcoimg_noTransparentColor =>
+      'Všetky farby tejto palety sú v obrázku, preto nezostala žiadna na označenie priehľadnosti.';
+
+  @override
+  String get mcoimg_transparencyDropped =>
+      'Táto paleta nemá voľnú farbu pre priehľadnosť, preto sú priehľadné miesta teraz biele.';
+
+  @override
+  String get mcoimg_textUnsupported =>
+      'Tento text obsahuje znaky, ktoré sa nedajú odoslať.';
+
+  @override
+  String mcoimg_fontSize(int size) {
+    return 'Veľkosť textu $size';
+  }
+
+  @override
+  String get mcoimg_textBoxFullWidth => 'Rámček siaha po pravý okraj';
+
+  @override
+  String mcoimg_textBoxWidth(int width) {
+    return 'Šírka rámčeka $width';
+  }
+
+  @override
+  String get mcoimg_alignLeft => 'Vľavo';
+
+  @override
+  String get mcoimg_alignCenter => 'Na stred';
+
+  @override
+  String get mcoimg_alignRight => 'Vpravo';
+
+  @override
+  String get mcoimg_sizePending => 'Meria sa veľkosť…';
+
+  @override
+  String mcoimg_sizeFits(String version, int bytes, int budget) {
+    return 'MCOimg $version · $bytes / $budget bajtov · zmestí sa';
+  }
+
+  @override
+  String mcoimg_sizeOver(String version, int bytes, int budget, int over) {
+    return 'MCOimg $version · $bytes / $budget bajtov · o $over viac';
+  }
+
+  @override
+  String mcoimg_canvasLabel(int width, int height) {
+    return 'Plátno na kreslenie, $width × $height';
+  }
+
+  @override
+  String get mcoimg_moreOptions => 'Ďalšie možnosti';
+
+  @override
+  String get mcoimg_textSheetTitle => 'Text';
+
+  @override
+  String get mcoimg_importTooLarge => 'Tento obrázok je príliš veľký na import';
+
+  @override
+  String get mcoimg_importCrop => 'Orezať';
+
+  @override
+  String get mcoimg_cropAspectOriginal => 'Pôvodný';
+
+  @override
+  String get mcoimg_cropAspectSquare => 'Štvorec';
+
+  @override
+  String get mcoimg_cropAspectFree => 'Voľný';
+
+  @override
+  String get mcoimg_cropReset => 'Obnoviť orez';
+
+  @override
+  String get mcoimg_cropAreaLabel =>
+      'Oblasť orezu. Presuňte ju alebo potiahnutím rohu zmeňte veľkosť.';
+
+  @override
+  String get mcoimg_importPreview => 'Náhľad';
+
+  @override
+  String get mcoimg_importOriginal => 'Pôvodný';
+
+  @override
+  String get mcoimg_importResult => 'Ako sa odošle';
+
+  @override
+  String get mcoimg_importQuality => 'Veľkosť a farby';
+
+  @override
+  String get mcoimg_scaling => 'Škálovanie';
+
+  @override
+  String get mcoimg_scalingPixelArt => 'Pixel art';
+
+  @override
+  String get mcoimg_scalingPhoto => 'Fotografia';
+
+  @override
+  String get mcoimg_scalingHelp =>
+      'Pixel art zachová ostré hrany a presné farby. Fotografia zmieša susedné pixely pre plynulejšie tieňovanie.';
+
+  @override
+  String mcoimg_paletteColors(int count) {
+    return '$count farieb';
+  }
+
+  @override
+  String mcoimg_paletteGrays(int count) {
+    return '$count odtieňov sivej';
+  }
+
+  @override
+  String mcoimg_paletteExtended(int count) {
+    return '$count farieb, rozšírená sada';
+  }
+
+  @override
+  String get mcoimg_paletteExact =>
+      'Táto paleta obsahuje všetky farby z obrázka.';
+
+  @override
+  String get mcoimg_transparency => 'Priehľadnosť';
+
+  @override
+  String get mcoimg_transparencyHelp =>
+      'Pixely MCOimg sú buď úplne priehľadné, alebo plné. Čiastočne priehľadné pixely sa stanú priehľadnými alebo sa zmiešajú s farbou pozadia.';
+
+  @override
+  String get mcoimg_transparencyKeep => 'Ponechať priehľadné';
+
+  @override
+  String get mcoimg_transparencyFill => 'Vyplniť pozadie';
+
+  @override
+  String mcoimg_transparencyThreshold(int percent) {
+    return 'Priehľadné pod $percent % nepriehľadnosti';
+  }
+
+  @override
+  String get mcoimg_backgroundColor => 'Farba pozadia';
+
+  @override
+  String get mcoimg_colorWhite => 'Biela';
+
+  @override
+  String get mcoimg_colorLightGray => 'Svetlosivá';
+
+  @override
+  String get mcoimg_colorDarkGray => 'Tmavosivá';
+
+  @override
+  String get mcoimg_colorBlack => 'Čierna';
+
+  @override
+  String get mcoimg_colorRed => 'Červená';
+
+  @override
+  String get mcoimg_colorGreen => 'Zelená';
+
+  @override
+  String get mcoimg_colorBlue => 'Modrá';
+
+  @override
+  String get mcoimg_colorYellow => 'Žltá';
+
+  @override
+  String get mcoimg_bytesLabel => 'Bajty';
+
+  @override
+  String get mcoimg_format => 'Formát';
+
+  @override
+  String mcoimg_formatValue(String version, String transport) {
+    return 'MCOimg $version · $transport';
+  }
+
+  @override
+  String get mcoimg_updatingPreview => 'Aktualizuje sa náhľad…';
+
+  @override
+  String get mcoimg_tryHarder => 'Skúsiť dôkladnejšie';
+
+  @override
+  String get mcoimg_tryHarderHelp =>
+      'Hľadá dlhšie menšie kódovanie. Môže to chvíľu trvať.';
+
+  @override
+  String get mcoimg_tryingHarder => 'Skúša sa dôkladnejšie…';
+
+  @override
+  String get mcoimg_tooBigTitle => 'Príliš veľký na odoslanie';
+
+  @override
+  String mcoimg_tooBigBody(int over) {
+    return 'Presahuje limit jedného paketu o $over bajtov. Môžete ho stále otvoriť v editore a zjednodušiť, alebo vybrať menšiu veľkosť či paletu.';
+  }
+
+  @override
+  String get mcoimg_sendAsPhoto => 'Odoslať radšej ako fotografiu';
+
+  @override
+  String get mcoimg_optimizeToFit => 'Optimalizovať na zmestenie';
+
+  @override
+  String get mcoimg_optimizeToFitHelp =>
+      'Kresba sa nezmestí do jedného paketu. Vyberte verziu, ktorá sa zmestí. Nič sa nezmení, kým jednu nevyberiete.';
+
+  @override
+  String get mcoimg_optimizeToFitCurrent => 'Teraz';
+
+  @override
+  String get mcoimg_fitExactPalette => 'Rovnaké farby, menšia paleta';
+
+  @override
+  String mcoimg_fitPalette(String palette) {
+    return 'Menej farieb: $palette';
+  }
+
+  @override
+  String mcoimg_fitSize(int width, int height) {
+    return 'Menší: $width × $height';
+  }
+
+  @override
+  String mcoimg_fitSizeAndPalette(int width, int height, String palette) {
+    return '$width × $height, $palette';
+  }
+
+  @override
+  String get mcoimg_fitNone =>
+      'Žiadna menšia verzia sa nezmestí. Zjednodušte kresbu alebo použite menej farieb.';
+
+  @override
+  String get mcoimg_fitSearching => 'Hľadajú sa verzie, ktoré sa zmestia…';
+
+  @override
+  String get mcoimg_useThisVersion => 'Použiť túto verziu';
+
+  @override
+  String mcoimg_sizeBody(String version, int bytes) {
+    return 'MCOimg $version · $bytes bajtov';
+  }
+
+  @override
+  String chess_noticeStarted(String name, String opponent) {
+    return '$name začal šachovú partiu s $opponent';
+  }
+
+  @override
+  String chess_noticePlayed(String name, String move) {
+    return '$name zahral $move';
+  }
+
+  @override
+  String chess_noticeResigned(String name) {
+    return '$name sa vzdal';
+  }
+
+  @override
+  String get chess_noticeWatch => 'Sledovať';
+
+  @override
+  String get appSettings_gameNotices => 'Herné oznámenia v kanáloch';
+
+  @override
+  String get appSettings_gameNoticesSubtitle =>
+      'Zobrazuje šachové partie v chate kanála. Pri jednom kanáli ich môžete skryť v jeho ponuke. Skrytie partiu nezastaví.';
+
+  @override
+  String get channels_gameNotices => 'Herné oznámenia';
+
+  @override
+  String get channels_gameNoticesShown => 'Zobrazené v tomto kanáli';
+
+  @override
+  String get channels_gameNoticesHidden => 'Skryté v tomto kanáli';
+
+  @override
+  String get channels_gameNoticesDefault => 'Podľa nastavenia aplikácie';
+
+  @override
+  String get chess_moveConfirmTitle => 'Zahrať tento ťah?';
+
+  @override
+  String chess_moveConfirmBody(String move) {
+    return 'Naozaj chcete zahrať $move?';
+  }
+
+  @override
+  String get chess_moveConfirmPlay => 'Zahrať ťah';
 }

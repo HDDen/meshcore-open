@@ -42,6 +42,22 @@ class AppSettingsService extends ChangeNotifier {
     return stored ?? 'nmc';
   }
 
+  int? batteryFullMvForDevice(String deviceId) =>
+      _settings.batteryFullMvByDeviceId[deviceId];
+
+  Future<void> setBatteryFullMvForDevice(
+    String deviceId,
+    int? millivolts,
+  ) async {
+    final updated = Map<String, int>.from(_settings.batteryFullMvByDeviceId);
+    if (millivolts == null) {
+      updated.remove(deviceId);
+    } else {
+      updated[deviceId] = millivolts;
+    }
+    await updateSettings(_settings.copyWith(batteryFullMvByDeviceId: updated));
+  }
+
   String batteryChemistryForRepeater(String repeaterPubKeyHex) {
     final stored = _settings.batteryChemistryByRepeaterId[repeaterPubKeyHex];
     if (stored == 'liion') return 'nmc';
@@ -100,6 +116,10 @@ class AppSettingsService extends ChangeNotifier {
 
   Future<void> setMapShowOnlineLinks(bool value) async {
     await updateSettings(_settings.copyWith(mapShowOnlineLinks: value));
+  }
+
+  Future<void> setMapUseOnlineMapForPaths(bool value) async {
+    await updateSettings(_settings.copyWith(mapUseOnlineMapForPaths: value));
   }
 
   Future<void> setMapShowOverlaps(bool value) async {
@@ -534,6 +554,36 @@ class AppSettingsService extends ChangeNotifier {
   ChannelNotificationMode getChannelNotificationMode(String channelName) {
     return _settings.channelNotificationModes[channelName] ??
         ChannelNotificationMode.all;
+  }
+
+  bool gameNoticesVisible(String? storageId) =>
+      _settings.showGameNoticesFor(storageId);
+
+  Future<void> setShowChannelGameNotices(bool value) async {
+    final updated = Map<String, bool>.from(_settings.channelGameNoticeOverrides)
+      ..removeWhere((_, override) => override == value);
+    await updateSettings(
+      _settings.copyWith(
+        showChannelGameNotices: value,
+        channelGameNoticeOverrides: updated,
+      ),
+    );
+  }
+
+  /// Sets this channel's chess cards. A value equal to the app default is
+  /// stored as "no override", so a later change of the default applies here.
+  Future<void> setChannelGameNotices(String storageId, bool show) async {
+    final updated = Map<String, bool>.from(
+      _settings.channelGameNoticeOverrides,
+    );
+    if (show == _settings.showChannelGameNotices) {
+      updated.remove(storageId);
+    } else {
+      updated[storageId] = show;
+    }
+    await updateSettings(
+      _settings.copyWith(channelGameNoticeOverrides: updated),
+    );
   }
 
   Future<void> setChannelNotificationMode(

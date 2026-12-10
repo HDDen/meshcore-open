@@ -12,26 +12,34 @@ import '../connector/meshcore_connector.dart';
 import '../l10n/l10n.dart';
 import '../services/app_settings_service.dart'
     show AppSettingsService, ChannelNotificationMode;
+import '../services/mcoimg/mcoimg_message_store.dart';
+import '../services/mcoimg/mcoimg_transport.dart';
 import '../services/message_filter/message_filter_service.dart';
+import '../services/notification_service.dart';
 import '../services/ui_view_state_service.dart';
 import '../models/channel.dart';
 import '../models/community.dart';
 import '../storage/community_store.dart';
 import '../theme/mesh_theme.dart';
+import '../utils/fuzzy_search.dart';
 import '../utils/radio_guard.dart';
 import '../utils/route_transitions.dart';
 import '../widgets/channel_notification_mode_sheet.dart';
+import '../widgets/confirm_clear_dialog.dart';
 import '../widgets/connect_sheet.dart';
 import '../widgets/list_filter_widget.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/mesh_ui.dart';
 import '../widgets/network_map_opt_in_dialog.dart';
+import '../widgets/notification_hint_card.dart';
 import '../widgets/qr_code_display.dart';
 import '../widgets/quick_switch_bar.dart';
 import '../widgets/sync_progress_overlay.dart';
 import '../widgets/unread_badge.dart';
+import '../helpers/channel_slots.dart';
 import '../helpers/contact_share_message.dart';
 import '../helpers/gif_helper.dart';
+import '../helpers/hashtag_channel.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../helpers/utf8_length_limiter.dart';
 import 'bookmarks_screen.dart';
@@ -89,6 +97,26 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     super.dispose();
   }
 
+  McoimgMessageStore? _mcoimgStore;
+
+  /// Newest MCOimg channel image of [channel] that the message filter does
+  /// not hide.
+  McoimgStoredMessage? _latestImage(
+    MeshCoreConnector connector,
+    Channel channel,
+  ) {
+    final store = _mcoimgStore;
+    final channelId = channel.storageId;
+    if (store == null || channelId == null) return null;
+    unawaited(store.ensureChannelLoaded(channelId));
+    return store.latestForChannel(
+      channelId,
+      isHidden: (m) =>
+          !m.isOutgoing &&
+          connector.isMcoimgImageHidden(channel.index, m.senderName),
+    );
+  }
+
   String _relativeTime(DateTime t) {
     final diff = DateTime.now().difference(t);
     final l10n = context.l10n;
@@ -107,6 +135,11 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
       context.watch<MessageFilterService>();
     } on ProviderNotFoundException {
       // No message filter in this tree (tests); previews ignore it.
+    }
+    try {
+      _mcoimgStore = context.watch<McoimgMessageStore>();
+    } on ProviderNotFoundException {
+      _mcoimgStore = null;
     }
 
     final readOnly = isRadioReadOnly(connector);
@@ -144,6 +177,14 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
                   ),
                   onTap: () => _showManageCommunitiesDialog(context),
                 ),
+                PopupMenuItem(
+                  enabled: connector.getTotalChannelsUnreadCount() > 0,
+                  child: MeshMenuItemRow(
+                    icon: Icons.mark_chat_read_outlined,
+                    label: menuContext.l10n.channels_markAllRead,
+                  ),
+                  onTap: () => _markAllChannelsRead(connector),
+                ),
                 ...mainOverflowTrailingItems(context, menuContext),
               ],
               icon: const Icon(Icons.more_vert),
@@ -153,6 +194,7 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
         body: Column(
           children: [
             const ReviewModeBanner(),
+            const NotificationHintCard(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
@@ -417,18 +459,26 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     // Last message preview. Messages hidden by the message filter never
     // become the preview.
     final lastMessage = connector.latestVisibleChannelMessage(channel);
+    final lastImage = _latestImage(connector, channel);
+    final imageIsLatest =
+        lastImage != null &&
+        (lastMessage == null ||
+            lastImage.receivedAt.isAfter(lastMessage.receivedAt));
     final lastMessageText = lastMessage?.text ?? '';
     final lastShare = parseContactShare(lastMessageText);
-    final lastPreview =
-        lastMessageText.isNotEmpty &&
-            GifHelper.parseGif(lastMessageText) != null
+    final lastPreview = imageIsLatest || isMcoimgTextToken(lastMessageText)
+        ? context.l10n.mcoimg_imagePreview
+        : lastMessageText.isNotEmpty &&
+              GifHelper.parseGif(lastMessageText) != null
         ? context.l10n.chat_receivedGif
         : lastShare != null
         ? context.l10n.contactShare_preview(
             lastShare.name.isEmpty ? lastShare.shortKey : lastShare.name,
           )
         : lastMessageText;
-    final lastTime = lastMessage?.timestamp;
+    final lastTime = imageIsLatest
+        ? lastImage.timestamp
+        : lastMessage?.timestamp;
 
     final channelLabel = channel.name.isEmpty
         ? context.l10n.channels_channelIndex(channel.index)
@@ -457,7 +507,7 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
         },
         onLongPress: () =>
             _showChannelActions(this.context, connector, channel),
-        onSecondaryTap: PlatformInfo.isDesktop
+        onSecondaryTap: PlatformInfo.usesDesktopInput
             ? () => _showChannelActions(this.context, connector, channel)
             : null,
         child: Row(
@@ -576,7 +626,9 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (notificationMode != ChannelNotificationMode.all) ...[
+                    // No mode icon in a browser that cannot notify.
+                    if (notificationMode != ChannelNotificationMode.all &&
+                        NotificationService().isSupported) ...[
                       Icon(
                         channelNotificationModeIcon(notificationMode),
                         size: 18,
@@ -631,6 +683,15 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
+                enabled: connector.getUnreadCountForChannel(channel) > 0,
+                leading: const Icon(Icons.mark_chat_read_outlined),
+                title: Text(sheetContext.l10n.channels_markRead),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _markChannelRead(connector, channel);
+                },
+              ),
+              ListTile(
                 enabled: !readOnly,
                 leading: const Icon(Icons.edit_outlined),
                 title: Text(sheetContext.l10n.channels_editChannel),
@@ -642,22 +703,49 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
                   }
                 },
               ),
-              // Notification mode selection
-              ListTile(
-                leading: const Icon(Icons.notifications_outlined),
-                title: Text(sheetContext.l10n.channels_notificationSettings),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  Navigator.pop(sheetContext);
-                  await Future.delayed(const Duration(milliseconds: 100));
-                  if (parentContext.mounted) {
-                    showChannelNotificationModeSheet(
-                      parentContext,
-                      channel.muteKey,
+              // Hidden in a browser that cannot show notifications, as in
+              // App Settings.
+              if (NotificationService().isSupported)
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: Text(sheetContext.l10n.channels_notificationSettings),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    await Future.delayed(const Duration(milliseconds: 100));
+                    if (parentContext.mounted) {
+                      showChannelNotificationModeSheet(
+                        parentContext,
+                        channel.muteKey,
+                      );
+                    }
+                  },
+                ),
+              if (channel.storageId != null)
+                Consumer<AppSettingsService>(
+                  builder: (context, settings, _) {
+                    final id = channel.storageId!;
+                    final visible = settings.gameNoticesVisible(id);
+                    final overridden = settings
+                        .settings
+                        .channelGameNoticeOverrides
+                        .containsKey(id);
+                    final l10n = context.l10n;
+                    final subtitle = overridden
+                        ? (visible
+                              ? l10n.channels_gameNoticesShown
+                              : l10n.channels_gameNoticesHidden)
+                        : l10n.channels_gameNoticesDefault;
+                    return SwitchListTile(
+                      secondary: const Icon(Icons.extension_outlined),
+                      title: Text(l10n.channels_gameNotices),
+                      subtitle: Text(subtitle),
+                      value: visible,
+                      onChanged: (value) =>
+                          settings.setChannelGameNotices(id, value),
                     );
-                  }
-                },
-              ),
+                  },
+                ),
               ListTile(
                 enabled: !readOnly,
                 leading: Icon(
@@ -687,6 +775,46 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
         ),
       ),
     );
+  }
+
+  void _markChannelRead(MeshCoreConnector connector, Channel channel) {
+    final unread = connector.getUnreadCountForChannel(channel);
+    connector.markChannelRead(channel.index);
+    showDismissibleSnackBar(
+      context,
+      content: Text(context.l10n.channels_markedRead),
+      action: SnackBarAction(
+        label: context.l10n.common_undo,
+        // Messages that arrived since stay unread.
+        onPressed: () => connector.setChannelUnreadCount(
+          channel.index,
+          connector.getUnreadCountForChannel(channel) + unread,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _markAllChannelsRead(MeshCoreConnector connector) async {
+    final l10n = context.l10n;
+    final confirmed = await showConfirmClearDialog(
+      context,
+      title: l10n.channels_markAllRead,
+      message: l10n.channels_markAllReadConfirm,
+      confirmLabel: l10n.channels_markRead,
+      warning: true,
+    );
+    if (!confirmed || !mounted) return;
+    // Until a channel sync ends, it copies the saved unread counts back.
+    if (connector.isConnected && !connector.hasLoadedChannels) {
+      showDismissibleSnackBar(
+        context,
+        content: Text(l10n.channels_waitForSync),
+      );
+      return;
+    }
+    for (final channel in connector.channels) {
+      connector.markChannelRead(channel.index);
+    }
   }
 
   void _handleQuickSwitch(int index, BuildContext context) {
@@ -751,56 +879,100 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     MeshCoreConnector connector,
     UiViewStateService viewState,
   ) {
-    var filtered = channels.where((channel) {
-      if (viewState.channelsSearchText.isEmpty) return true;
-      final label = _normalizeChannelName(channel);
-      return label.toLowerCase().contains(
-        viewState.channelsSearchText.toLowerCase(),
-      );
+    final query = viewState.channelsSearchText;
+    final indexed = [
+      for (var i = 0; i < channels.length; i++)
+        (index: i, channel: channels[i]),
+    ];
+    var filtered = indexed.where((entry) {
+      if (query.isEmpty) return true;
+      return fuzzyMatch(
+            _normalizeChannelName(entry.channel),
+            query,
+            typos: true,
+            loosest: FuzzyRank.typo,
+          ) !=
+          null;
     }).toList();
 
-    int compareByName(Channel a, Channel b) {
-      final nameA = _normalizeChannelName(a);
-      final nameB = _normalizeChannelName(b);
+    int compareByName(
+      ({int index, Channel channel}) a,
+      ({int index, Channel channel}) b,
+    ) {
+      final nameA = _normalizeChannelName(a.channel);
+      final nameB = _normalizeChannelName(b.channel);
       return nameA.toLowerCase().compareTo(nameB.toLowerCase());
     }
 
-    switch (viewState.channelsSortOption) {
-      case ChannelSortOption.manual:
-        break;
-      case ChannelSortOption.latestMessages:
-        // Filtered messages don't bump a channel, matching the preview.
-        // Ordered by local arrival time: sender clocks can be far off.
-        // Looked up once per channel: the lookup can scan back through
-        // filtered messages, and the comparator runs O(n log n) times.
-        final epoch = DateTime(1970);
-        final latest = <Channel, DateTime>{
-          for (final channel in filtered)
-            channel:
-                connector.latestVisibleChannelMessage(channel)?.receivedAt ??
-                epoch,
-        };
-        filtered.sort((a, b) {
-          final timeCompare = latest[b]!.compareTo(latest[a]!);
-          if (timeCompare != 0) return timeCompare;
-          return compareByName(a, b);
-        });
-        break;
-      case ChannelSortOption.unread:
-        filtered.sort((a, b) {
-          final aUnread = connector.getUnreadCountForChannel(a);
-          final bUnread = connector.getUnreadCountForChannel(b);
-          final unreadCompare = bUnread.compareTo(aUnread);
-          if (unreadCompare != 0) return unreadCompare;
-          return compareByName(a, b);
-        });
-        break;
-      case ChannelSortOption.name:
-        filtered.sort(compareByName);
-        break;
+    // Looked up once per channel: the lookup can scan back through filtered
+    // messages, and the comparator runs O(n log n) times. A binary image
+    // counts as the channel's latest message too.
+    final epoch = DateTime(1970);
+    DateTime latestFor(Channel channel) {
+      final text =
+          connector.latestVisibleChannelMessage(channel)?.receivedAt ?? epoch;
+      final image = _latestImage(connector, channel)?.receivedAt ?? epoch;
+      return image.isAfter(text) ? image : text;
     }
 
-    return filtered;
+    final latest =
+        viewState.channelsSortOption == ChannelSortOption.latestMessages
+        ? <Channel, DateTime>{
+            for (final entry in filtered)
+              entry.channel: latestFor(entry.channel),
+          }
+        : const <Channel, DateTime>{};
+
+    int tie(
+      ({int index, Channel channel}) a,
+      ({int index, Channel channel}) b,
+    ) {
+      switch (viewState.channelsSortOption) {
+        case ChannelSortOption.manual:
+          return a.index.compareTo(b.index);
+        case ChannelSortOption.latestMessages:
+          // Filtered messages don't bump a channel, matching the preview.
+          // Ordered by local arrival time: sender clocks can be far off.
+          final timeCompare = latest[b.channel]!.compareTo(latest[a.channel]!);
+          if (timeCompare != 0) return timeCompare;
+          return compareByName(a, b);
+        case ChannelSortOption.unread:
+          final unreadCompare = connector
+              .getUnreadCountForChannel(b.channel)
+              .compareTo(connector.getUnreadCountForChannel(a.channel));
+          if (unreadCompare != 0) return unreadCompare;
+          return compareByName(a, b);
+        case ChannelSortOption.name:
+          return compareByName(a, b);
+      }
+    }
+
+    if (query.isEmpty) {
+      if (viewState.channelsSortOption != ChannelSortOption.manual) {
+        filtered.sort(tie);
+      }
+    } else {
+      filtered.sort((a, b) {
+        final byRank = compareFuzzyMatches(
+          fuzzyMatch(
+            _normalizeChannelName(a.channel),
+            query,
+            typos: true,
+            loosest: FuzzyRank.typo,
+          ),
+          fuzzyMatch(
+            _normalizeChannelName(b.channel),
+            query,
+            typos: true,
+            loosest: FuzzyRank.typo,
+          ),
+        );
+        if (byRank != 0) return byRank;
+        return tie(a, b);
+      });
+    }
+
+    return [for (final entry in filtered) entry.channel];
   }
 
   String _normalizeChannelName(Channel channel) {
@@ -1318,39 +1490,45 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
                                       connector,
                                     );
                                     if (nextIndex == null) return;
-                                    final String channelName;
-
-                                    final Uint8List psk;
-                                    if (isRegularHashtag) {
-                                      channelName = '#$hashtag';
-                                      // Regular hashtag - public derivation using SHA256
-                                      psk = Channel.derivePskFromHashtag(
-                                        hashtag,
+                                    if (!isRegularHashtag &&
+                                        selectedCommunity == null) {
+                                      showDismissibleSnackBar(
+                                        sheetContext,
+                                        content: Text(
+                                          sheetContext
+                                              .l10n
+                                              .community_selectCommunity,
+                                        ),
                                       );
-                                    } else {
-                                      // Community hashtag - HMAC derivation from community secret
-                                      if (selectedCommunity == null) {
-                                        showDismissibleSnackBar(
-                                          sheetContext,
-                                          content: Text(
-                                            sheetContext
-                                                .l10n
-                                                .community_selectCommunity,
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      channelName =
-                                          '${selectedCommunity!.name} #$hashtag';
-                                      psk = selectedCommunity!
-                                          .deriveCommunityHashtagPsk(hashtag);
+                                      return;
+                                    }
+                                    final spec = HashtagChannelSpec.fromTag(
+                                      hashtag,
+                                      community: isRegularHashtag
+                                          ? null
+                                          : selectedCommunity,
+                                    );
+                                    if (spec == null) {
+                                      showDismissibleSnackBar(
+                                        context,
+                                        content: Text(
+                                          sheetContext
+                                              .l10n
+                                              .channels_enterChannelName,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (!isRegularHashtag) {
                                       // Track in community's hashtag list
                                       await _communityStore.addHashtagChannel(
                                         selectedCommunity!.id,
-                                        hashtag,
+                                        spec.tag,
                                       );
                                       _loadCommunities();
                                     }
+                                    final channelName = spec.name;
+                                    final psk = spec.psk;
 
                                     if (sheetContext.mounted) {
                                       Navigator.pop(sheetContext);
@@ -1653,33 +1831,11 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
     );
   }
 
-  /// Picks a free channel slot at the moment the user commits, or shows why
-  /// none can be used. Slots are only trusted after a complete channel sync:
-  /// while syncing, a slot that hasn't been fetched yet looks empty and
-  /// writing to it would overwrite the channel stored on the radio.
   int? _resolveFreeChannelSlot(
     BuildContext context,
     MeshCoreConnector connector,
   ) {
-    if (connector.isSyncingChannels || !connector.hasLoadedChannels) {
-      showDismissibleSnackBar(
-        context,
-        content: Text(context.l10n.channels_waitForSync),
-      );
-      return null;
-    }
-    final index = _findNextAvailableIndex(
-      connector.channels,
-      connector.maxChannels,
-      connector.unconfirmedChannelSlots,
-    );
-    if (index == null) {
-      showDismissibleSnackBar(
-        context,
-        content: Text(context.l10n.channels_noFreeSlots),
-      );
-    }
-    return index;
+    return resolveFreeChannelSlot(context, connector);
   }
 
   void _addPublicChannel(BuildContext context, MeshCoreConnector connector) {
@@ -1692,18 +1848,6 @@ class _ChannelsScreenState extends State<ChannelsScreen> {
       context,
       content: Text(context.l10n.channels_publicChannelAdded),
     );
-  }
-
-  int? _findNextAvailableIndex(
-    List<Channel> channels,
-    int maxChannels,
-    Set<int> unconfirmedSlots,
-  ) {
-    final usedIndices = {...channels.map((c) => c.index), ...unconfirmedSlots};
-    for (int i = 0; i < maxChannels; i++) {
-      if (!usedIndices.contains(i)) return i;
-    }
-    return null;
   }
 
   void _showManageCommunitiesDialog(BuildContext context) {

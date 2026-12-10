@@ -59,7 +59,7 @@ In a mesh network, every message hops through one or more repeaters on its way t
 4. **Vote and filter inconsistencies**: Each observed path contributes one vote for the anchor it ended on. Two anchors more than `2 × max link range` apart cannot both be in range of the same node, so outliers are removed; if no anchors agree, the most-voted anchor wins.
 
 5. **Compute the estimated position**:
-   - **Single anchor**: The contact is placed on a small circle (330m radius) around the repeater. The angle on the circle is deterministic — derived from an FNV-1a hash of the contact's public key — so the same contact always appears at the same offset, preventing markers from stacking on top of each other.
+   - **Single anchor**: The contact is placed on a small circle (330m radius) around the repeater. The angle on the circle is deterministic: it is derived from a 31-bit variant of the FNV-1a hash of the contact's public key, so the same contact always appears at the same offset on every platform, preventing markers from stacking on top of each other.
    - **Two or more anchors**: The position is the average of the anchor coordinates weighted by their vote counts, with a smaller offset radius (120m for 2 anchors, 80m for 3+) applied for visual separation.
 
 6. **Assign confidence level**:
@@ -88,6 +88,7 @@ Opens a card at the bottom of the map showing the node's status, type, last-seen
 - **Rooms**: "Join Room" and "Manage Server"
 - **Chat nodes and sensors in your contacts**: "Update location" (see below)
 - **All nodes**: "Details" opens the full node info sheet
+- **Saved contacts** (chat, repeater, room, or sensor): **Remove from contacts** sits under **Details**, right-aligned, as a compact red text button with a delete icon. The same action is in the **⋮** menu beside the center and close buttons. Both use the same confirmation as the contacts list: the contact is removed from the radio, and chat history is deleted unless you choose to keep it. If auto-add is on for that type, the dialog warns that the radio will add it back the next time it advertises. After the radio confirms, the card closes, the marker leaves the map, and a snackbar names the contact. While the radio is disconnected the button and the menu item stay visible but disabled and grey. Discovered contacts, and nodes that appear only on the online map, do not offer it. The contact stays in Discovered contacts; with discovery contacts shown, it can appear on the map again the next time you open the map.
 
 ### Update Location
 **Update location** asks the node for its telemetry. If the reply includes a GPS position, the marker moves there right away and the last-seen time updates; a snackbar confirms it. You can also refresh a node's position from its Telemetry screen: any telemetry reply with a GPS position updates the map the same way.
@@ -102,7 +103,7 @@ If the node doesn't answer before the request times out, the app says there was 
 A telemetry position stays on the map until the node sends a newer advert, which then replaces it. Refreshing or re-syncing the contact list from the radio keeps it.
 
 ### Long-Press on Empty Map Area
-Shows a bottom sheet with:
+Shows a bottom sheet (also on right-click in a desktop app or desktop browser) with:
 - **Share marker here**: Prompts for a label (default: "Point of interest"), then pick a DM contact or channel to send the location to. Wire format: `m:<lat>,<lon>|<label>|poi`; a `|` in the label is replaced with `/` and line breaks with spaces. The label field shows a live byte counter so the whole pin fits in one message, and a hint that reusing a previous label updates that marker for MeshCore Open recipients. To share your radio's own position, use **Share my location** from the ⊕ menu in chat (see [Chat & Messaging](chat-and-messaging.md#input-bar))
 - **Set as my location**: Updates your device's advertised location
 
@@ -177,7 +178,7 @@ A full-screen map with a draggable bottom sheet containing:
 - **Options section** (collapsible): Node toggles, endpoint dropdowns, antenna height sliders (0–400 ft), Run LOS button
 
 ### Key Interactions
-- **Long-press the map** to add custom endpoints (pushpin markers, renameable/deleteable)
+- **Long-press the map** (or right-click in a desktop app or desktop browser) to add custom endpoints (pushpin markers, renameable/deleteable)
 - **Tap a marker** to select it as Point A or B; LOS runs automatically when both are set
 - **Antenna heights** are adjustable for both endpoints
 - **Map line** between endpoints is colored green (clear), amber (marginal), or red (blocked)
@@ -221,15 +222,16 @@ Settings → App Settings → Map Display → Offline Map Cache
 ## GPX Export
 
 ### How to Access
-Settings → Export section
+Settings → Export Data → Contact locations
 
 ### What It Does
-Exports contacts with GPS coordinates to a `.gpx` file via the OS share sheet. Three export options:
-- **Export Repeaters**: Repeater and Room contacts with locations
-- **Export Contacts**: Chat contacts with locations
-- **Export All**: All contacts with locations
+Exports contacts with GPS coordinates to a `.gpx` file: the share sheet on phones, a save dialog on desktop, and a download on web. Three export options:
+- **Repeaters and Rooms**: Repeater and Room contacts with locations
+- **Users / Companions**: Chat contacts with locations
+- **All contacts**: All contacts with locations
 
 Each waypoint includes: name, lat/lon, type label, and public key hex.
+Some map apps, such as Organic Maps, show the export's title (for example **All contacts**) as the list name.
 
 ---
 
@@ -237,7 +239,7 @@ Each waypoint includes: name, lat/lon, type label, and public key hex.
 
 The phone's own GPS is **never used**. All location data comes from the mesh:
 
-1. **Device self-location**: Read from firmware device-info response. Set manually in Settings → Location, or updated automatically if the device has a GPS module.
+1. **Device self-location**: Read from firmware device-info response. Set manually in Settings → Location (type the coordinates or pick them on a map), or updated automatically if the device has a GPS module.
 2. **Remote node locations**: Extracted from advertisement packets received over the mesh. Encoded as integer lat/lon × 1,000,000.
 3. **Telemetry replies**: A GPS position in a node's telemetry (from **Update location** or the Telemetry screen) replaces its advert position until the node adverts again. Telemetry positions have about 11 m precision (Cayenne LPP).
 

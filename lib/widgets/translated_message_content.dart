@@ -10,6 +10,8 @@ class TranslatedMessageContent extends StatelessWidget {
   final Color? backgroundColor;
   final bool showOriginalFirst;
   final VoidCallback? onSecondaryTap;
+  final ValueChanged<String>? onHashtagTap;
+  final bool selectable;
 
   const TranslatedMessageContent({
     super.key,
@@ -20,6 +22,8 @@ class TranslatedMessageContent extends StatelessWidget {
     this.backgroundColor,
     this.showOriginalFirst = true,
     this.onSecondaryTap,
+    this.onHashtagTap,
+    this.selectable = true,
   });
 
   @override
@@ -42,6 +46,8 @@ class TranslatedMessageContent extends StatelessWidget {
                 ),
             backgroundColor: backgroundColor,
             onSecondaryTap: onSecondaryTap,
+            onHashtagTap: onHashtagTap,
+            selectable: selectable,
           )
         : null;
     final translatedWidget = LinkHandler.buildLinkifyText(
@@ -50,6 +56,8 @@ class TranslatedMessageContent extends StatelessWidget {
       style: style,
       backgroundColor: backgroundColor,
       onSecondaryTap: onSecondaryTap,
+      onHashtagTap: onHashtagTap,
+      selectable: selectable,
     );
 
     if (!shouldShowOriginal) {
