@@ -183,6 +183,75 @@ Add emoji reactions to incoming messages (not your own):
 5. Pending reactions show at 50% opacity with a spinner
 6. Failed reactions show a red retry icon (tap to retry)
 
+### Receiving MeshCore One (MC1) messages
+
+Incoming MC1 text reactions
+use `@[target author]emoji\nhash`, the older `emoji@[target author]\nhash`, or
+`emoji\nhash` in a direct conversation. The hash is the first five bytes of
+SHA-256 over UTF-8 message text followed by the sender's four-byte little-endian
+timestamp, encoded as eight Crockford Base32 characters. The target author is
+matched separately for channel messages.
+
+Receive support covers ordinary channel text, direct conversations, room
+posts and binary channel datagrams. It does not change our outgoing reaction or reply format.
+
+- MC1 replies with a ten-grapheme preview and `..` are resolved against local
+  history. If several messages from the mentioned author match, the newest
+  matching message is used. Existing quote display settings still apply. If the
+  original is missing, its excerpt remains available without a jump target.
+- Reaction matching uses the original decoded body before quote presentation
+  removes the mention/preview. Crockford alternate spellings (`O` for `0`,
+  `I`/`L` for `1`) are normalized.
+- Reactions that arrive before their target are hidden from the chat and wait
+  in a session-local queue. The queue holds at most 512 reactions across chats,
+  expires entries after 24 hours, and is cleared on radio/session history reset.
+  Unmatched reactions are not restored after restarting the app. Matching is
+  limited to loaded messages; an original outside that window must be loaded
+  before it can be matched.
+- Applied reactions are saved on their target message, and repeated delivery of
+  the same MC1 reaction does not increase its count. A failed target write keeps
+  the waiting reaction available for another attempt.
+- Room-post reactions match the author's four-byte public-key prefix and the
+  timestamp-free hash `SHA-256(0x01 + UTF-8(post text))`, rather than the server's
+  timestamp or the author's contact name. Unknown reacting room authors are
+  represented by their prefix.
+- Binary channel reactions use `SHA-256(0x01 + data)`: the complete original
+  data field, including the sender-name envelope and format bytes, without the
+  packet timestamp, route or data-type field. This covers MCOimg (`0x0120`) and
+  MeshSeq (`0x0180`), including reactions received before the datagram. MeshSeq
+  is retained as an unsupported-content card; it is not played by this client.
+  Old history rows without original binary bytes cannot be matched reliably.
+- Direct reactions may target either participant's messages. Native reaction
+  targeting rules remain unchanged. Room targets require an eight-digit hex
+  author prefix and the mention-first form. Channel reactions accept both
+  mention-first and legacy emoji-first forms; direct reactions omit the target
+  author. Emoji recognition follows MC1's single-grapheme/first-scalar rule
+  using a pinned Unicode 17.0 Emoji property table, without Unicode property
+  regex escapes. The Unicode data license is in `third_party/unicode_emoji/LICENSE.txt`.
+
+The simplified-mentions preference controls chip appearance. MC1 uses the same
+reply rendering path and does not need a separate performance toggle. Ordinary
+messages are rejected by cheap prefix/suffix checks before reaction/reply work.
+Target authors are checked before decoding and SHA-256. A pending-reaction replay
+shares a temporary cache keyed by message object, discarded after that replay;
+there is no persistent/global message-hash cache. Reaction-only copies inherit
+that replay's cached hash; changing hash inputs requires a new calculation.
+Per-chat queue counts skip empty chats without walking other chats' pending
+entries or allocating a result list. Expiration and sender blocking are checked
+before an existing queue is used. Quote fragments are prepared
+once per history search and the reply regex is reused.
+
+For an owner-run comparison on a fixed synthetic corpus:
+`flutter test test/benchmarks/mc1_receive_benchmark_test.dart --dart-define=MC1_RUN_BENCHMARK=true --reporter expanded`.
+It checks output equivalence and prints timings for the frozen old matcher and
+the current matcher, plus old/current reply detection and empty-chat queue checks. It excludes BLE, SQL,
+rendering and energy consumption; no measured speedup is claimed without results.
+
+Regression coverage: `test/helpers/mc1_receive_baseline_test.dart` preserves the
+owner-validated native contracts and updates the former gap cases;
+`test/helpers/mc1_reception_test.dart` covers matching, waiting and persistence
+boundaries. The existing reaction and exact-quote suites remain applicable.
+
 ## Context Actions (Long-Press / Right-Click)
 
 | Action | Availability | Description |

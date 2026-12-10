@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:characters/characters.dart';
+
 import '../models/channel_message.dart';
 import 'cyr2lat.dart';
 
@@ -407,10 +409,23 @@ class ExactQuoteHelper {
     String? Function(T message) authorOf,
     String Function(T message) textOf,
   ) {
+    if (history.isEmpty) {
+      return null;
+    }
+    final literalDots = fragment.endsWith('..') && !fragment.endsWith(_ellipsis);
+    final mc1Cut = literalDots &&
+        fragment.substring(0, fragment.length - 2).characters.take(11).length == 10;
+    final needle = fragment.endsWith(_ellipsis)
+        ? fragment.substring(0, fragment.length - _ellipsis.length)
+        : mc1Cut ? fragment.substring(0, fragment.length - 2) : fragment;
+    if (needle.isEmpty) {
+      return null;
+    }
+    final charMaps = _builtInCharMaps.followedBy(extraCharMaps);
     for (var i = history.length - 1; i >= 0; i--) {
       final candidate = history[i];
       if (authorOf(candidate) != mentionedNode) continue;
-      if (_matches(textOf(candidate), fragment, extraCharMaps)) {
+      if (_matches(textOf(candidate), fragment, needle, literalDots, charMaps)) {
         return candidate;
       }
     }
@@ -427,15 +442,16 @@ class ExactQuoteHelper {
   static bool _matches(
     String candidateText,
     String fragment,
-    List<Map<String, String>> extraCharMaps,
+    String needle,
+    bool literalDots,
+    Iterable<Map<String, String>> charMaps,
   ) {
-    final needle = fragment.endsWith(_ellipsis)
-        ? fragment.substring(0, fragment.length - _ellipsis.length)
-        : fragment;
-    if (needle.isEmpty) return false;
     final candidate = _normalize(candidateText);
+    if (literalDots && candidate.startsWith(fragment)) {
+      return true;
+    }
     if (candidate.startsWith(needle)) return true;
-    for (final charMap in [..._builtInCharMaps, ...extraCharMaps]) {
+    for (final charMap in charMaps) {
       if (_transliterate(candidate, charMap).startsWith(needle)) return true;
     }
     return false;

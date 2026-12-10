@@ -665,9 +665,15 @@ class ChannelMessage {
     return true;
   }
 
+  static final _replyMentionPattern = RegExp(
+    r'^@\[([^\]]+)\]\s+(.+)$', dotAll: true,
+  );
+
   static ReplyInfo? parseReplyMention(String text) {
-    final regex = RegExp(r'^@\[([^\]]+)\]\s+(.+)$', dotAll: true);
-    final match = regex.firstMatch(text);
+    if (!text.startsWith('@[')) {
+      return null;
+    }
+    final match = _replyMentionPattern.firstMatch(text);
     if (match == null) return null;
     return ReplyInfo(
       mentionedNode: match.group(1)!,

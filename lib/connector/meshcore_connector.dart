@@ -56,6 +56,7 @@ import '../helpers/channel_history_deduplication_store.dart';
 import '../helpers/channel_post_identity.dart';
 import '../helpers/chat_route_registry.dart';
 import '../helpers/reaction_helper.dart';
+import '../helpers/mc1_reception.dart';
 import '../helpers/room_message_timeline_helper.dart';
 import '../helpers/shared_marker_deletions.dart';
 import '../helpers/channel_binary_data_helper.dart';
@@ -211,6 +212,7 @@ import 'pending_command_replies.dart';
 import 'raw_packet.dart';
 
 part '../helpers/mco_d0.dart';
+part '../helpers/mc1_connector_reception.dart';
 
 class OfflineHistorySource {
   final String scope;
@@ -480,6 +482,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   // Later SELF_INFO replies (refreshDeviceInfo after a settings change) skip
   // the reload while it still matches.
   String? _persistedStateLoadedKey;
+  final _mc1Pending = Mc1PendingReactions();
   final Map<int, Set<String>> _processedChannelReactions =
       {}; // channelIndex -> Set of "targetHash_emoji"
   final Map<String, Set<String>> _processedContactReactions =
@@ -1770,6 +1773,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _discoveredContacts.clear();
     _channels.clear();
     _cachedChannels.clear();
+    _mc1Pending.clear();
     _conversations.clear();
     _channelMessages.clear();
     _loadedConversationKeys.clear();
@@ -2436,6 +2440,10 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           : mergedMessages;
 
       _conversations[contactKeyHex] = windowedMergedMessages;
+      if (_mc1Pending.hasScope('d:$contactKeyHex')) {
+        await _replayMc1Contact(contactKeyHex);
+      }
+      if (generation != _conversationLoadGeneration) return;
       notifyListeners();
     }
   }
@@ -2786,6 +2794,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           expanded.sort(RoomMessageTimelineHelper.compare);
         }
         _conversations[contactKeyHex] = expanded;
+        _retryMc1LoadedHistory(_replayMc1Contact(contactKeyHex));
         notifyListeners();
       },
     );
@@ -2825,6 +2834,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           expanded.sort(RoomMessageTimelineHelper.compare);
         }
         _conversations[contactKeyHex] = expanded;
+        _retryMc1LoadedHistory(_replayMc1Contact(contactKeyHex));
         notifyListeners();
       },
     );
@@ -4814,6 +4824,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       _channelMessages[channelIndex] = windowedMessages;
       // A stored or shared-history row may predate receive-time stamping.
       await applyBlockedSenderRules(channelIndex: channelIndex);
+      if (_mc1Pending.hasScope('c:$channelIndex')) {
+        await _replayMc1Channel(channelIndex);
+      }
       if (notify) notifyListeners();
       return true;
     } else {
@@ -4864,6 +4877,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         final live = _channelMessages[channelIndex]!;
         final expanded = <ChannelMessage>[...page, ...live];
         _channelMessages[channelIndex] = _orderedChannelMessages(expanded);
+        _retryMc1LoadedHistory(_replayMc1Channel(channelIndex));
         notifyListeners();
       },
     );
@@ -4900,6 +4914,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         final live = _channelMessages[channelIndex]!;
         final expanded = <ChannelMessage>[...live, ...page];
         _channelMessages[channelIndex] = _orderedChannelMessages(expanded);
+        _retryMc1LoadedHistory(_replayMc1Channel(channelIndex));
         notifyListeners();
       },
     );
@@ -8567,6 +8582,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     _unscopedSendUnsupported = false;
     _contacts.clear();
     _discoveredContacts.clear();
+    _mc1Pending.clear();
     _conversations.clear();
     _loadedConversationKeys.clear();
     _markerScannedContactKeys.clear();
@@ -15364,6 +15380,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       );
       _channelMessages.remove(index);
       _processedChannelReactions.remove(index);
+      _mc1Pending.clearScope('c:$index');
     }
     try {
       if (selfPublicKeyHex == deletion.nodeKey) {
@@ -17608,6 +17625,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       return Message(
         senderKey: contact.publicKey,
         text: decodedText,
+        rawText: msgText,
         timestamp: timestamp,
         receivedAt: DateTime.now(),
         isOutgoing: false,
@@ -19638,7 +19656,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           )
         : null;
     if (decoded == null && appDecoded == null) {
-      final unknown = ChannelBinaryDataHelper.tryDescribeUnknownAppData(
+      final unknown = Mc1ReactionMatching.describeDatagram(
+        dataFrame.dataType, dataFrame.payload,
+      ) ?? ChannelBinaryDataHelper.tryDescribeUnknownAppData(
         dataType: dataFrame.dataType,
         payload: dataFrame.payload,
       );
@@ -21878,6 +21898,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         .firstOrNull;
     if (oldChannel != null && !oldChannel.isEmpty &&
         (channel.isEmpty || !listEquals(oldChannel.psk, channel.psk))) {
+      _mc1Pending.clearScope('c:${channel.index}');
       _showNotificationInBackground(
         _notificationService.clearChannelNotification(
           channel.index,
@@ -21893,6 +21914,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     if (channel.isEmpty) {
+      _mc1Pending.clearScope('c:${channel.index}');
       _confirmedEmptyChannelSlots.add(channel.index);
       _registerChannelStorageBinding(channel);
       _channelMessages.remove(channel.index);
@@ -22264,11 +22286,22 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     final messages = _conversations[pubKeyHex]!;
 
     // Parse reaction info
-    final reactionInfo = Message.parseReaction(message.text);
+    final reactionInfo = Mc1ReactionMatching.contactReaction(
+      message.text, isRoom: _isRoomConversation(pubKeyHex),
+    );
     if (reactionInfo != null) {
+      if (message.wasBlocked) {
+        return;
+      }
       // Check if we've already processed this exact reaction
       _processedContactReactions.putIfAbsent(pubKeyHex, () => {});
-      reactionInfo.senderName = _resolveContactSenderName(message, null, false);
+      final contact = getContactByPubKeyHex(pubKeyHex);
+      final isRoom = contact?.type == advTypeRoom;
+      reactionInfo.senderName = reactionInfo.hashType == HashType.mc1 &&
+          isRoom && message.fourByteRoomContactKey.length == 4
+          ? pubKeyToHex(message.fourByteRoomContactKey).toUpperCase()
+          : _resolveContactSenderName(message, contact, isRoom) ??
+              (message.isOutgoing ? selfName : contact?.name ?? '???');
       final reactionIdentifier = reactionInfo.identifier();
       final isDuplicate = _processedContactReactions[pubKeyHex]!.contains(
         reactionIdentifier,
@@ -22303,17 +22336,16 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
         // Mark as processed
         _processedContactReactions[pubKeyHex]!.add(reactionIdentifier);
+        _mc1Pending.remove('d:$pubKeyHex', reactionInfo);
 
         notifyListeners();
         return; // Don't add reaction as a visible message
       }
 
-      // Looks like a reaction, but didn't match any message we have.
-      // for reactions matching our own format, because those are not very
-      // informative on their own, but the MC1 format is useful even if
-      // in raw form, so we'll let those through.
-      appLogger.info('No match for reaction, id: $reactionIdentifier');
-      if (reactionInfo.hashType == HashType.ours) return;
+      if (reactionInfo.hashType == HashType.mc1 && !message.isOutgoing) {
+        _mc1Pending.remember('d:$pubKeyHex', reactionInfo);
+      }
+      return;
     }
 
     // A retained message whose history write fails must not look like a
@@ -22326,10 +22358,14 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     if (_isRoomConversation(pubKeyHex)) {
       messages.sort(RoomMessageTimelineHelper.compare);
     }
+    if (canApply == null) await history.saveMessage(pubKeyHex, message);
+    if (canApply?.call() == false) return;
+    if (_mc1Pending.hasScope('d:$pubKeyHex')) {
+      await _replayMc1Contact(pubKeyHex, canApply: canApply);
+    }
     if (_activeContactKey != pubKeyHex) {
       _trimContactHistoryWindow(pubKeyHex);
     }
-    if (canApply == null) await history.saveMessage(pubKeyHex, message);
     notifyListeners();
   }
 
@@ -22343,22 +22379,18 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     final isRoomServer = contact?.type == advTypeRoom;
 
     Message? changedMessage;
-    ReactionHelper.applyReaction<Message>(
-      messages: messages,
-      reactionInfo: reactionInfo,
-      // Incoming reactions in 1:1: match against outgoing messages only
-      shouldSkip: (msg) => isRoomServer != true && !msg.isOutgoing,
-      getTimestampSecs: (msg) => msg.timestamp.millisecondsSinceEpoch ~/ 1000,
-      getSenderName: (msg) =>
-          _resolveContactSenderName(msg, contact, isRoomServer == true),
-      getMessageText: (msg) => msg.text,
-      getReactions: (msg) => msg.reactions,
-      updateMessage: (i, reactions) {
-        final updated = messages[i].copyWith(reactions: reactions);
-        if (publish) messages[i] = updated;
-        changedMessage = updated;
-      },
+    changedMessage = Mc1ReactionMatching.contact(
+      messages, reactionInfo, isRoom: isRoomServer == true,
+      targetOutgoing: true, selfKey: selfPublicKeyHex,
+      nativeAuthor: (m) => _resolveContactSenderName(m, contact, isRoomServer == true),
     );
+    if (publish && changedMessage != null) {
+      final id = changedMessage.messageId;
+      final index = messages.indexWhere((m) => m.messageId == id);
+      if (index >= 0) {
+        messages[index] = changedMessage;
+      }
+    }
     return changedMessage;
   }
 
@@ -22698,7 +22730,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     );
 
     // Parse reaction info
-    final reactionInfo = message.parseReaction();
+    final reactionInfo = Mc1ReactionMatching.channelReaction(
+      message.text, message.senderName,
+    );
     if (reactionInfo != null) {
       // A blocked sender's text never acts. A reaction has no body to hide —
       // it lands on somebody else's message — so it is dropped outright and
@@ -22735,15 +22769,19 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
         // Mark as processed
         _processedChannelReactions[channelIndex]!.add(reactionIdentifier);
+        _mc1Pending.remove('c:$channelIndex', reactionInfo);
         return false; // Don't add reaction as a visible message
       }
-      // Looks like a reaction, but didn't match any message we have.
-      // Old behavior is to silently drop these. We'll continue doing that
-      // for reactions matching our own format, because those are not very
-      // informative on their own, but the MC1 format is useful even if
-      // in raw form, so we'll let those through.
-      appLogger.info('No match for reaction, id: $reactionIdentifier');
-      if (reactionInfo.hashType == HashType.ours) return false;
+      if (reactionInfo.hashType == HashType.mc1) {
+        _mc1Pending.remember(
+          'c:$channelIndex', reactionInfo,
+          allowed: () => !BlockedSenders.instance.isSenderBlocked(
+            message, _channelDisplayName(channelIndex),
+          ),
+        );
+        claim?.settle(const HeardAsReaction());
+      }
+      return false;
     }
 
     // Parse reply info from message text
@@ -22969,10 +23007,6 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       claim?.settle(HeardAsMessage(storedMessage.messageId));
     }
     messages.sort(_compareChannelMessages);
-    if (_activeChannelIndex != channelIndex) {
-      _trimChannelHistoryWindow(channelIndex);
-    }
-
     // Save only the row that was inserted or merged. An outgoing radio send
     // must not wait behind an unrelated history-write backlog: its in-memory
     // state is already complete, so persist it in the background and let the
@@ -23005,6 +23039,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         storedMessage.text,
       );
     }
+    if (_mc1Pending.hasScope('c:$channelIndex')) {
+      await _replayMc1Channel(channelIndex, canApply: canApply);
+    }
+    if (_activeChannelIndex != channelIndex) {
+      _trimChannelHistoryWindow(channelIndex);
+    }
     return isNew && !storedMessage.isFiltered;
   }
 
@@ -23026,20 +23066,15 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     ReactionInfo reactionInfo,
   ) {
     ChannelMessage? changedMessage;
-    ReactionHelper.applyReaction<ChannelMessage>(
-      messages: messages,
-      reactionInfo: reactionInfo,
-      shouldSkip: (_) => false,
-      getTimestampSecs: (msg) => msg.timestamp.millisecondsSinceEpoch ~/ 1000,
-      getSenderName: (msg) => msg.senderName,
-      getMessageText: (msg) => msg.text,
-      getReactions: (msg) => msg.reactions,
-      updateMessage: (i, reactions) {
-        messages[i] = messages[i].copyWith(reactions: reactions);
-        changedMessage = messages[i];
-        notifyListeners();
-      },
-    );
+    changedMessage = Mc1ReactionMatching.channel(messages, reactionInfo);
+    if (changedMessage != null) {
+      final id = changedMessage.messageId;
+      final index = messages.indexWhere((m) => m.messageId == id);
+      if (index >= 0) {
+        messages[index] = changedMessage;
+      }
+      notifyListeners();
+    }
     return changedMessage;
   }
 
@@ -23355,6 +23390,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// different radio never shows or persists another radio's messages.
   void _clearSessionMessageState() {
     unawaited(flushChannelRuleVerdicts());
+    _mc1Pending.clear();
     _conversations.clear();
     _loadedConversationKeys.clear();
     _channelMessages.clear();
@@ -24640,6 +24676,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   void clearMessagesForContact(Contact contact) {
     _conversationLoadGeneration++;
     final contactKeyHex = contact.publicKeyHex;
+    _mc1Pending.clearScope('d:$contactKeyHex');
     final messages = _conversations.putIfAbsent(
       contactKeyHex,
       () => <Message>[],
@@ -24658,6 +24695,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// with [allNodes], clears those copies as well.
   void clearMessagesForChannel(int channelIndex, {bool allNodes = false}) {
     _conversationLoadGeneration++;
+    _mc1Pending.clearScope('c:$channelIndex');
     final messages = _channelMessages.putIfAbsent(
       channelIndex,
       () => <ChannelMessage>[],

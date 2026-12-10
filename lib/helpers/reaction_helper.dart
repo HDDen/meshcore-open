@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 import 'dart:convert';
-import 'package:characters/characters.dart';
 import 'package:crypto/crypto.dart';
 import 'package:base32/base32.dart';
 import 'package:base32/encodings.dart';
 import '../widgets/emoji_picker.dart';
+import 'mc1_emoji.dart';
 
 enum HashType { ours, mc1 }
 
@@ -31,7 +31,7 @@ class ReactionHelper {
     r'^r:([0-9a-f]{4}):([0-9a-f]{2})$',
   );
   static final RegExp _mc1Pattern = RegExp(
-    r'^(?:@\[(.*)])?(.+?)\n([a-tv-zA-TV-Z0-9]{8})$',
+    r'^(?:@\[([^\]]+)])?(.+?)\n([a-tv-zA-TV-Z0-9]{8})$',
   );
   static final RegExp _mc1LegacyPattern = RegExp(
     r'^(.+?)(?:@\[(.*)])?\n([a-tv-zA-TV-Z0-9]{8})$',
@@ -45,6 +45,7 @@ class ReactionHelper {
   /// [getSenderName] - extract sender name for hash (null for 1:1 implicit)
   /// [getMessageText] - extract message text
   /// [getReactions] - extract current reactions map
+  /// [getMc1Target] - optional transport-specific MC1 hash and author key
   /// [shouldSkip] - filter function to skip messages (e.g., skip outgoing for incoming reactions)
   /// [updateMessage] - callback to update the message at index with new reactions
   ///
@@ -57,6 +58,7 @@ class ReactionHelper {
     required String Function(T) getMessageText,
     required Map<String, List<String?>> Function(T) getReactions,
     required bool Function(T) shouldSkip,
+    String? Function(T)? getMc1Target,
     required void Function(
       int index,
       Map<String, List<String?>> newReactions,
@@ -75,7 +77,9 @@ class ReactionHelper {
       final msg = messages[i];
       if (shouldSkip(msg)) continue;
 
-      final msgHash = hashFunc(
+      final msgHash = reactionInfo.hashType == HashType.mc1 && getMc1Target != null
+          ? getMc1Target(msg)
+          : hashFunc(
         getTimestampSecs(msg),
         getSenderName(msg),
         getMessageText(msg),
@@ -84,9 +88,11 @@ class ReactionHelper {
         final currentReactions = getReactions(msg).map(
           (emoji, senders) => MapEntry(emoji, List<String?>.from(senders)),
         );
-        (currentReactions[reactionInfo.emoji] ??= []).add(
-          reactionInfo.senderName,
-        );
+        final senders = currentReactions[reactionInfo.emoji] ??= [];
+        if (reactionInfo.hashType != HashType.mc1 ||
+            !senders.contains(reactionInfo.senderName)) {
+          senders.add(reactionInfo.senderName);
+        }
         updateMessage(i, currentReactions);
         return true;
       }
@@ -179,11 +185,6 @@ class ReactionHelper {
     return base32
         .encode(Uint8List.fromList(hash), encoding: Encoding.crockford)
         .toLowerCase();
-    // Note: Crockford32 defines permissive decoding and allows some
-    // substitutions (e.g. I, i, l -> 1) but we never decode the hashes, we
-    // just compare them. If someone sends a miscoded hash that should be
-    // equivalent, we won't match it and it won't work. But it's not worth
-    // accommodating, because no one is going to be hand copying hashes.
   }
 
   // MeshCoreOne-style reaction hashes don't depend on the sender name,
@@ -206,27 +207,6 @@ class ReactionHelper {
     return parseReactionMC1(text) ?? parseReactionMC1Legacy(text);
   }
 
-  static bool _looksLikeEmoji(String emoji) {
-    // Make sure it's a single grapheme.
-    if (Characters(emoji).length > 1) return false;
-
-    // Below are some emoji-validating tests, copied from MeshTrax.
-    // https://github.com/venamartin/meshtrax/
-    // It's nice to avoid false positives just to save us some processing,
-    // but it's not crucial, as we will either apply a reaction or show it
-    // as a message. Text that is not actually a hash is unlikely to match
-    // a message.
-    if (emoji.isEmpty) return false;
-    // Emoji, not prose: nearly all emoji start at U+2000 or above; the
-    // exceptions (keycaps, ©/®) carry a variation selector U+FE0F or a
-    // combining keycap U+20E3. Ordinary ASCII text fails both tests.
-    if (!(emoji.runes.first >= 0x2000 ||
-        emoji.runes.any((r) => r == 0xFE0F || r == 0x20E3))) {
-      return false;
-    }
-    return true;
-  }
-
   static ReactionInfo? parseReactionMC1(String text) {
     // See https://github.com/Avi0n/MeshCoreOne/blob/main/docs/Reactions.md
     // This regex matches both the channel format, which includes the sender name,
@@ -236,8 +216,8 @@ class ReactionHelper {
 
     final senderName = match.group(1);
     final emoji = match.group(2)!;
-    final hash = match.group(3)?.toLowerCase();
-    if (!_looksLikeEmoji(emoji)) return null;
+    final hash = match.group(3)?.toLowerCase().replaceAll('o', '0').replaceAll('i', '1').replaceAll('l', '1');
+    if (!isMc1ReactionEmoji(emoji)) return null;
 
     return ReactionInfo(
       targetHash: _concatenateHashAndSender(hash!, senderName),
@@ -253,10 +233,10 @@ class ReactionHelper {
     final match = _mc1LegacyPattern.firstMatch(text);
     if (match == null) return null;
 
-    final hash = match.group(3)?.toLowerCase();
+    final hash = match.group(3)?.toLowerCase().replaceAll('o', '0').replaceAll('i', '1').replaceAll('l', '1');
     final senderName = match.group(2);
     final emoji = match.group(1)!;
-    if (!_looksLikeEmoji(emoji)) return null;
+    if (!isMc1ReactionEmoji(emoji)) return null;
 
     return ReactionInfo(
       targetHash: _concatenateHashAndSender(hash!, senderName),
