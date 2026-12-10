@@ -65,6 +65,8 @@ dependencies:
   latlong2: ^0.9.1
   geolocator: ^13.0.2
   flutter_local_notifications: ^22.3.1
+  chess: ^0.8.1
+  chess_vectors_flutter: ^1.1.0
   crypto: ^3.0.3
   pointycastle: ^4.0.0
   cryptography: ^2.9.0 # Ed25519 verification of MCMP v3 signatures

@@ -66,6 +66,8 @@ class AdditionalIdentityInbox extends ChangeNotifier {
     : _storage = storage ?? MessageHistoryStorage.instance;
 
   final MessageHistoryStorage _storage;
+  final _receipts = StreamController<AdditionalIdentityReceipt>.broadcast();
+  Stream<AdditionalIdentityReceipt> get receipts => _receipts.stream;
   final _recipients = <int, List<_Recipient>>{};
   final _ownKeys = <String>{};
   final _recentAcks = <(String, String, String), DateTime>{};
@@ -666,13 +668,15 @@ class AdditionalIdentityInbox extends ChangeNotifier {
     }
     if (_recentAcks.length >= 256) _recentAcks.remove(_recentAcks.keys.first);
     _recentAcks[packetKey] = DateTime.now();
-    return (
+    final receipt = (
       contact: match.contact,
       recipientKey: recipientKey,
       plaintext: match.plaintext,
       isCurrent: () => revision == _revision && isCurrent(),
       roomRecipientKey: match.roomRecipientKey,
     );
+    _receipts.add(receipt);
+    return receipt;
   }
 
   static DirectEchoPlaintext? _parseRoomPost(Uint8List bytes) {
@@ -697,6 +701,7 @@ class AdditionalIdentityInbox extends ChangeNotifier {
     endRadioSession();
     _replaceEntries(const []);
     _visibleChats.clear();
+    unawaited(_receipts.close());
     super.dispose();
   }
 }

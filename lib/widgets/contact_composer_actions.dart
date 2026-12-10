@@ -15,6 +15,7 @@ import '../helpers/mcoimg_codec.dart';
 import '../helpers/quick_answers_helper.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../l10n/l10n.dart';
+import '../games/chess/ui/chess_games_sheet.dart';
 import '../models/contact.dart';
 import '../models/mco_image_gallery_item.dart';
 import '../screens/canvas_editor_screen.dart';
@@ -109,6 +110,9 @@ class _ContactComposerActionsState extends State<ContactComposerActions> {
         focusNode: _textFieldFocusNode,
         send: (text) => widget.onSend(quickAnswerText: text),
       )),
+      onOpenChess: widget.contact.type == advTypeChat
+          ? () => unawaited(showChessGamesSheet(context, null, contact: widget.contact, identityKey: widget.identityKey))
+          : null,
       onSendGif: _showGifPicker,
       onSendIpfs: settings.uploadIpfsEndpoint.trim().isNotEmpty && !_ipfsUploading
           ? () => unawaited(_attachIpfsLink(connector))

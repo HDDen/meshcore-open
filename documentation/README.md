@@ -16,6 +16,8 @@ section; historical reports are not required startup reading.
 For the optional Linux development environment and profiling tools, see
 [Linux builds and profiling with Nix](linux-nix.md).
 
+[Chess over channels](games.md) — games, challenges, spectators and upstream compatibility.
+
 ## Table of Contents
 
 1. [Scanner & Connection](scanner-and-connection.md) - BLE scanning, USB serial, and TCP connection with automatic reconnect

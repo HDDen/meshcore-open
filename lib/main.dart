@@ -20,6 +20,8 @@ import 'screens/chat_screen.dart';
 import 'utils/platform_info.dart';
 
 import 'connector/meshcore_connector.dart';
+import 'games/chess/chess_link.dart';
+import 'games/chess/chess_service.dart';
 import 'helpers/message_url_image_helper.dart';
 import 'helpers/legacy_sender_blocker_binding.dart';
 import 'models/image_codec_support.dart';
@@ -467,6 +469,10 @@ Future<void> _startApplication() async {
         : null,
   );
 
+  final chessService = ChessService(
+    link: ConnectorChessLink(connector, settings: appSettingsService),
+  );
+
   // Upstream's network map uploader; see network_map_availability.dart.
   final networkMapUploadService = networkMapAvailable
       ? NetworkMapUploadService(
@@ -500,6 +506,7 @@ Future<void> _startApplication() async {
       receivedImageStore: receivedImageStore,
       imageReassembler: imageReassembler,
       networkMapUploadService: networkMapUploadService,
+      chessService: chessService,
     ),
   );
   if (StartupTiming.enabled) {
@@ -664,6 +671,7 @@ class MeshCoreApp extends StatefulWidget {
   final ReceivedImageStore receivedImageStore;
   final ImageStreamReassembler imageReassembler;
   final NetworkMapUploadService? networkMapUploadService;
+  final ChessService? chessService;
 
   const MeshCoreApp({
     super.key,
@@ -686,6 +694,7 @@ class MeshCoreApp extends StatefulWidget {
     required this.receivedImageStore,
     required this.imageReassembler,
     this.networkMapUploadService,
+    this.chessService,
   });
 
   @override
@@ -1257,6 +1266,8 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
         ChangeNotifierProvider.value(value: widget.wardriveService),
         ChangeNotifierProvider.value(value: widget.imageCodecService),
         ChangeNotifierProvider.value(value: widget.receivedImageStore),
+        if (widget.chessService case final chess?)
+          ChangeNotifierProvider<ChessService>.value(value: chess),
         if (widget.networkMapUploadService case final uploads?)
           ChangeNotifierProvider<NetworkMapUploadService>.value(
             value: uploads,

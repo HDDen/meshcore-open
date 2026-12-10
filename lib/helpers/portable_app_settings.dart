@@ -65,6 +65,8 @@ class PortableAppSettings {
     'route_weight_failure_decrement',
     'route_weight_success_increment',
     'selected_cyr2lat_profile_id',
+    'show_channel_game_notices',
+    'channel_game_notice_overrides',
     'show_link_images_by_default',
     'theme_mode',
     'translation_enabled',

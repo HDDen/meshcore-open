@@ -429,3 +429,8 @@ was reached. See [Telemetry](repeater-management.md#telemetry) for sensor detail
 Transport-routed raw packets include four transport-code bytes before packed path metadata. For transport floods, the app matches the first two code bytes against locally known region candidates using HMAC-SHA256 over `[payloadType][payload]`. Region scope keys are the first 16 bytes of SHA256 of `#<region>`. The radio's default flood scope is also a candidate, matched on the key the radio reports (it may have been set by another client). The name itself is not carried as plain text. Unknown or ambiguous matches remain null; see [regions](regions.md).
 
 Image chunks use `CMD_SEND_CHANNEL_DATA` (62), `RESP_CODE_CHANNEL_DATA_RECV` (27), and application data type `0xAE1C`. The framing, capacities, metadata byte, and XOR recovery algorithm are defined in [image_chunk_transport.dart](../lib/services/image_chunk_transport.dart), which is the source of truth. See [image messages](image-messages.md) for user requirements and limitations.
+
+
+## Channel chess payloads
+
+Chess v1 uses GRP_DATA data type `0x0100` and app nibble `1`. The 5-byte game header and all packet kinds are preserved from the upstream dev implementation. See [game packet layouts](../lib/games/chess/chess_packets.dart) and [gameplay and authentication](games.md#how-moves-are-sent). The existing companion command 62 and response 27 carry the bytes unchanged. No firmware command or existing message format is changed.

@@ -11275,6 +11275,465 @@ class AppLocalizationsPt extends AppLocalizations {
   String channels_routeWidth(int width) {
     return 'Bytes per hop ID: $width';
   }
+
+  @override
+  String get chess_menuGames => 'Jogos de xadrez';
+
+  @override
+  String chess_menuGamesCount(int count) {
+    return 'Jogos de xadrez ($count)';
+  }
+
+  @override
+  String get chess_sheetTitle => 'Xadrez';
+
+  @override
+  String get chess_sectionNewGame => 'Novo jogo';
+
+  @override
+  String get chess_sectionYourGames => 'Seus jogos';
+
+  @override
+  String get chess_sectionInvites => 'Convites abertos';
+
+  @override
+  String get chess_sectionLive => 'Jogos em andamento';
+
+  @override
+  String get chess_sectionFinished => 'Encerrados';
+
+  @override
+  String get chess_newChallenge => 'Desafiar alguém';
+
+  @override
+  String get chess_newChallengeSubtitle =>
+      'Escolha alguém ouvido recentemente neste canal';
+
+  @override
+  String get chess_newOpenInvite => 'Publicar um convite aberto';
+
+  @override
+  String get chess_newOpenInviteSubtitle =>
+      'Qualquer pessoa neste canal pode aceitar';
+
+  @override
+  String get chess_emptyTitle => 'Nenhum jogo ainda';
+
+  @override
+  String get chess_emptySubtitle =>
+      'Desafie alguém ou publique um convite aberto. Qualquer pessoa no canal pode assistir.';
+
+  @override
+  String chess_vs(String white, String black) {
+    return '$white vs $black';
+  }
+
+  @override
+  String get chess_unknownPlayer => 'Desconhecido';
+
+  @override
+  String chess_rowChallenge(String inviter, String target) {
+    return '$inviter desafiou $target';
+  }
+
+  @override
+  String get chess_rowYourOpenInvite => 'Seu convite aberto';
+
+  @override
+  String chess_rowYourChallenge(String name) {
+    return 'Você desafiou $name';
+  }
+
+  @override
+  String chess_rowInviteFrom(String name) {
+    return 'Jogo com $name';
+  }
+
+  @override
+  String get chess_rowStarting => 'Aguardando o início do jogo';
+
+  @override
+  String chess_rowMoveTurn(int number, String turn) {
+    return 'Lance $number · $turn';
+  }
+
+  @override
+  String chess_rowOpenInvite(String name) {
+    return '$name está procurando um jogo';
+  }
+
+  @override
+  String chess_rowChallengedYou(String name) {
+    return '$name desafiou você';
+  }
+
+  @override
+  String chess_rowInviteDetails(String deadline) {
+    return 'Tempo por lance: $deadline';
+  }
+
+  @override
+  String get chess_accept => 'Aceitar';
+
+  @override
+  String get chess_decline => 'Recusar';
+
+  @override
+  String get chess_remove => 'Remover';
+
+  @override
+  String get chess_cancelInvite => 'Cancelar convite';
+
+  @override
+  String get chess_cancelInviteTitle => 'Cancelar este convite?';
+
+  @override
+  String get chess_sendFailed =>
+      'Não foi possível enviar. Verifique a conexão com o rádio.';
+
+  @override
+  String chess_challengeSent(String name) {
+    return 'Desafio enviado para $name';
+  }
+
+  @override
+  String get chess_inviteSent => 'Convite aberto publicado';
+
+  @override
+  String get chess_pickOpponent => 'Quem desafiar';
+
+  @override
+  String get chess_noRecentSenders =>
+      'Ninguém publicou neste canal recentemente.';
+
+  @override
+  String get chess_deadlineLabel => 'Tempo por lance';
+
+  @override
+  String get chess_deadlineNone => 'Sem limite';
+
+  @override
+  String get chess_deadline15m => '15 minutos';
+
+  @override
+  String get chess_deadline1h => '1 hora';
+
+  @override
+  String get chess_deadline6h => '6 horas';
+
+  @override
+  String get chess_deadline1d => '1 dia';
+
+  @override
+  String get chess_deadline3d => '3 dias';
+
+  @override
+  String get chess_colourLabel => 'Sua cor';
+
+  @override
+  String get chess_colourRandom => 'Aleatória';
+
+  @override
+  String get chess_colourWhite => 'Brancas';
+
+  @override
+  String get chess_colourBlack => 'Pretas';
+
+  @override
+  String get chess_sendChallenge => 'Enviar desafio';
+
+  @override
+  String get chess_postInvite => 'Publicar convite';
+
+  @override
+  String get chess_gameGone => 'Este jogo não está mais disponível.';
+
+  @override
+  String chess_playerYou(String name) {
+    return '$name (você)';
+  }
+
+  @override
+  String get chess_toMoveChip => 'Na vez';
+
+  @override
+  String get chess_statusYourMove => 'Sua vez';
+
+  @override
+  String chess_statusWaiting(String name) {
+    return 'Aguardando $name';
+  }
+
+  @override
+  String chess_statusToMove(String name) {
+    return 'Vez de $name';
+  }
+
+  @override
+  String chess_statusTimeLeft(String time) {
+    return '$time restantes para este lance';
+  }
+
+  @override
+  String get chess_statusOverdue => 'O tempo para este lance acabou';
+
+  @override
+  String chess_statusDrawOffered(String name) {
+    return '$name oferece empate';
+  }
+
+  @override
+  String get chess_statusUnknownPosition =>
+      'O tabuleiro aparecerá com o próximo lance.';
+
+  @override
+  String get chess_statusUnverified =>
+      'Jogadores ainda não confirmados. Peça uma atualização para verificá-los.';
+
+  @override
+  String get chess_statusPlayersUnchecked =>
+      'Jogadores não confirmados: este telefone não ouviu o convite.';
+
+  @override
+  String get chess_statusMoveUnconfirmed =>
+      'Sua jogada pode não ter sido enviada. Toque em “Pedir atualização” para enviá-la novamente.';
+
+  @override
+  String get chess_actionResign => 'Desistir';
+
+  @override
+  String get chess_actionOfferDraw => 'Oferecer empate';
+
+  @override
+  String get chess_actionAcceptDraw => 'Aceitar empate';
+
+  @override
+  String get chess_actionClaimTimeout => 'Reivindicar vitória por tempo';
+
+  @override
+  String get chess_actionNudge => 'Pedir atualização';
+
+  @override
+  String get chess_actionNudgeTooltip =>
+      'Pedir aos jogadores que reenviem o último lance';
+
+  @override
+  String get chess_resignConfirmTitle => 'Desistir deste jogo?';
+
+  @override
+  String get chess_resignConfirmBody => 'Seu oponente vence.';
+
+  @override
+  String get chess_movesTitle => 'Lances';
+
+  @override
+  String get chess_noMovesYet => 'Nenhum lance ainda';
+
+  @override
+  String get chess_movesMissed => '(perdido)';
+
+  @override
+  String get chess_promoteTitle => 'Promover a';
+
+  @override
+  String get chess_pieceQueen => 'Dama';
+
+  @override
+  String get chess_pieceRook => 'Torre';
+
+  @override
+  String get chess_pieceBishop => 'Bispo';
+
+  @override
+  String get chess_pieceKnight => 'Cavalo';
+
+  @override
+  String get chess_pieceKing => 'Rei';
+
+  @override
+  String get chess_piecePawn => 'Peão';
+
+  @override
+  String chess_squareWhitePiece(String square, String piece) {
+    return '$square: $piece, brancas';
+  }
+
+  @override
+  String chess_squareBlackPiece(String square, String piece) {
+    return '$square: $piece, pretas';
+  }
+
+  @override
+  String get chess_resultDraw => 'Empate';
+
+  @override
+  String chess_resultWon(String name) {
+    return '$name venceu';
+  }
+
+  @override
+  String chess_resultWithReason(String result, String reason) {
+    return '$result · $reason';
+  }
+
+  @override
+  String get chess_endCheckmate => 'Xeque-mate';
+
+  @override
+  String get chess_endResignation => 'Desistência';
+
+  @override
+  String get chess_endTimeout => 'Por tempo';
+
+  @override
+  String get chess_endDrawAgreed => 'Empate por acordo';
+
+  @override
+  String get chess_endStalemate => 'Afogamento';
+
+  @override
+  String get chess_endInsufficient => 'Material insuficiente para o mate';
+
+  @override
+  String get chess_endFiftyMoves => 'Regra dos 50 lances';
+
+  @override
+  String get chess_endRepetition => 'Repetição';
+
+  @override
+  String get chess_endCancelled => 'Convite cancelado';
+
+  @override
+  String get chess_endDeclined => 'Desafio recusado';
+
+  @override
+  String get chess_endExpired => 'Convite expirado';
+
+  @override
+  String get chess_endTaken => 'Outra pessoa aceitou primeiro';
+
+  @override
+  String chess_timeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String chess_timeHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String chess_timeDays(int days, int hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String get chess_notificationSender => 'Xadrez';
+
+  @override
+  String chess_notifyChallenge(String name) {
+    return '$name desafiou você para um jogo';
+  }
+
+  @override
+  String chess_notifyAccepted(String name) {
+    return '$name aceitou seu jogo';
+  }
+
+  @override
+  String chess_notifyAcceptedYourMove(String name) {
+    return '$name aceitou seu jogo. Você joga com as brancas, é a sua vez.';
+  }
+
+  @override
+  String chess_notifyDeclined(String name) {
+    return '$name recusou seu desafio';
+  }
+
+  @override
+  String get chess_notifyTaken => 'Outra pessoa aceitou esse jogo primeiro';
+
+  @override
+  String get chess_notifyGameStartedYourMove =>
+      'Seu jogo começou. Você joga com as brancas, é a sua vez.';
+
+  @override
+  String chess_notifyYourMove(String name, String move) {
+    return '$name jogou $move. Sua vez.';
+  }
+
+  @override
+  String chess_notifyGameOver(String name) {
+    return 'Seu jogo com $name terminou';
+  }
+
+  @override
+  String chess_notifyResigned(String name) {
+    return '$name desistiu. Você venceu.';
+  }
+
+  @override
+  String chess_notifyDrawOffered(String name) {
+    return '$name oferece empate';
+  }
+
+  @override
+  String chess_notifyDrawAccepted(String name) {
+    return '$name aceitou o empate';
+  }
+
+  @override
+  String chess_notifyTimeout(String name) {
+    return '$name reivindicou vitória por tempo';
+  }
+
+  @override
+  String chess_noticeStarted(String name, String opponent) {
+    return '$name começou uma partida de xadrez com $opponent';
+  }
+
+  @override
+  String chess_noticePlayed(String name, String move) {
+    return '$name jogou $move';
+  }
+
+  @override
+  String chess_noticeResigned(String name) {
+    return '$name abandonou';
+  }
+
+  @override
+  String get chess_noticeWatch => 'Assistir';
+
+  @override
+  String get appSettings_gameNotices => 'Avisos de jogos nos canais';
+
+  @override
+  String get appSettings_gameNoticesSubtitle =>
+      'Mostra as partidas de xadrez no bate-papo do canal. Você pode ocultá-las em um canal pelo menu dele. Ocultar não interrompe o jogo.';
+
+  @override
+  String get channels_gameNotices => 'Avisos de jogos';
+
+  @override
+  String get channels_gameNoticesShown => 'Visíveis neste canal';
+
+  @override
+  String get channels_gameNoticesHidden => 'Ocultos neste canal';
+
+  @override
+  String get channels_gameNoticesDefault => 'Conforme o ajuste do aplicativo';
+
+  @override
+  String get chess_moveConfirmTitle => 'Jogar este lance?';
+
+  @override
+  String chess_moveConfirmBody(String move) {
+    return 'Tem certeza de que quer jogar $move?';
+  }
+
+  @override
+  String get chess_moveConfirmPlay => 'Jogar';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -18329,4 +18788,463 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String get chat_composerOffline =>
       'Ligue-se a um rádio para enviar mensagens';
+
+  @override
+  String get chess_menuGames => 'Jogos de xadrez';
+
+  @override
+  String chess_menuGamesCount(int count) {
+    return 'Jogos de xadrez ($count)';
+  }
+
+  @override
+  String get chess_sheetTitle => 'Xadrez';
+
+  @override
+  String get chess_sectionNewGame => 'Novo jogo';
+
+  @override
+  String get chess_sectionYourGames => 'Os seus jogos';
+
+  @override
+  String get chess_sectionInvites => 'Convites abertos';
+
+  @override
+  String get chess_sectionLive => 'Jogos a decorrer';
+
+  @override
+  String get chess_sectionFinished => 'Terminados';
+
+  @override
+  String get chess_newChallenge => 'Desafiar alguém';
+
+  @override
+  String get chess_newChallengeSubtitle =>
+      'Escolha alguém ouvido recentemente neste canal';
+
+  @override
+  String get chess_newOpenInvite => 'Publicar um convite aberto';
+
+  @override
+  String get chess_newOpenInviteSubtitle =>
+      'Qualquer pessoa neste canal pode aceitar';
+
+  @override
+  String get chess_emptyTitle => 'Ainda sem jogos';
+
+  @override
+  String get chess_emptySubtitle =>
+      'Desafie alguém ou publique um convite aberto. Qualquer pessoa no canal pode assistir.';
+
+  @override
+  String chess_vs(String white, String black) {
+    return '$white vs $black';
+  }
+
+  @override
+  String get chess_unknownPlayer => 'Desconhecido';
+
+  @override
+  String chess_rowChallenge(String inviter, String target) {
+    return '$inviter desafiou $target';
+  }
+
+  @override
+  String get chess_rowYourOpenInvite => 'O seu convite aberto';
+
+  @override
+  String chess_rowYourChallenge(String name) {
+    return 'Desafiou $name';
+  }
+
+  @override
+  String chess_rowInviteFrom(String name) {
+    return 'Jogo com $name';
+  }
+
+  @override
+  String get chess_rowStarting => 'A aguardar o início do jogo';
+
+  @override
+  String chess_rowMoveTurn(int number, String turn) {
+    return 'Lance $number · $turn';
+  }
+
+  @override
+  String chess_rowOpenInvite(String name) {
+    return '$name procura um jogo';
+  }
+
+  @override
+  String chess_rowChallengedYou(String name) {
+    return '$name desafiou-o';
+  }
+
+  @override
+  String chess_rowInviteDetails(String deadline) {
+    return 'Tempo por lance: $deadline';
+  }
+
+  @override
+  String get chess_accept => 'Aceitar';
+
+  @override
+  String get chess_decline => 'Recusar';
+
+  @override
+  String get chess_remove => 'Remover';
+
+  @override
+  String get chess_cancelInvite => 'Cancelar convite';
+
+  @override
+  String get chess_cancelInviteTitle => 'Cancelar este convite?';
+
+  @override
+  String get chess_sendFailed =>
+      'Não foi possível enviar. Verifique a ligação ao rádio.';
+
+  @override
+  String chess_challengeSent(String name) {
+    return 'Desafio enviado a $name';
+  }
+
+  @override
+  String get chess_inviteSent => 'Convite aberto publicado';
+
+  @override
+  String get chess_pickOpponent => 'Quem desafiar';
+
+  @override
+  String get chess_noRecentSenders =>
+      'Ninguém publicou neste canal recentemente.';
+
+  @override
+  String get chess_deadlineLabel => 'Tempo por lance';
+
+  @override
+  String get chess_deadlineNone => 'Sem limite';
+
+  @override
+  String get chess_deadline15m => '15 minutos';
+
+  @override
+  String get chess_deadline1h => '1 hora';
+
+  @override
+  String get chess_deadline6h => '6 horas';
+
+  @override
+  String get chess_deadline1d => '1 dia';
+
+  @override
+  String get chess_deadline3d => '3 dias';
+
+  @override
+  String get chess_colourLabel => 'A sua cor';
+
+  @override
+  String get chess_colourRandom => 'Aleatória';
+
+  @override
+  String get chess_colourWhite => 'Brancas';
+
+  @override
+  String get chess_colourBlack => 'Pretas';
+
+  @override
+  String get chess_sendChallenge => 'Enviar desafio';
+
+  @override
+  String get chess_postInvite => 'Publicar convite';
+
+  @override
+  String get chess_gameGone => 'Este jogo já não está disponível.';
+
+  @override
+  String chess_playerYou(String name) {
+    return '$name (eu)';
+  }
+
+  @override
+  String get chess_toMoveChip => 'Vez de jogar';
+
+  @override
+  String get chess_statusYourMove => 'É a sua vez';
+
+  @override
+  String chess_statusWaiting(String name) {
+    return 'A aguardar $name';
+  }
+
+  @override
+  String chess_statusToMove(String name) {
+    return 'Vez de $name';
+  }
+
+  @override
+  String chess_statusTimeLeft(String time) {
+    return 'Restam $time para este lance';
+  }
+
+  @override
+  String get chess_statusOverdue => 'O tempo para este lance esgotou-se';
+
+  @override
+  String chess_statusDrawOffered(String name) {
+    return '$name oferece empate';
+  }
+
+  @override
+  String get chess_statusUnknownPosition =>
+      'O tabuleiro aparece com o próximo lance.';
+
+  @override
+  String get chess_statusUnverified =>
+      'Jogadores ainda não confirmados. Peça uma atualização para os verificar.';
+
+  @override
+  String get chess_statusPlayersUnchecked =>
+      'Jogadores não confirmados: este telemóvel não ouviu o convite.';
+
+  @override
+  String get chess_statusMoveUnconfirmed =>
+      'A sua jogada pode não ter sido enviada. Toque em “Pedir atualização” para a enviar de novo.';
+
+  @override
+  String get chess_actionResign => 'Desistir';
+
+  @override
+  String get chess_actionOfferDraw => 'Oferecer empate';
+
+  @override
+  String get chess_actionAcceptDraw => 'Aceitar empate';
+
+  @override
+  String get chess_actionClaimTimeout => 'Reclamar vitória por tempo';
+
+  @override
+  String get chess_actionNudge => 'Pedir atualização';
+
+  @override
+  String get chess_actionNudgeTooltip =>
+      'Pedir aos jogadores que reenviem o último lance';
+
+  @override
+  String get chess_resignConfirmTitle => 'Desistir deste jogo?';
+
+  @override
+  String get chess_resignConfirmBody => 'O seu adversário vence.';
+
+  @override
+  String get chess_movesTitle => 'Lances';
+
+  @override
+  String get chess_noMovesYet => 'Ainda sem lances';
+
+  @override
+  String get chess_movesMissed => '(perdido)';
+
+  @override
+  String get chess_promoteTitle => 'Promover a';
+
+  @override
+  String get chess_pieceQueen => 'Dama';
+
+  @override
+  String get chess_pieceRook => 'Torre';
+
+  @override
+  String get chess_pieceBishop => 'Bispo';
+
+  @override
+  String get chess_pieceKnight => 'Cavalo';
+
+  @override
+  String get chess_pieceKing => 'Rei';
+
+  @override
+  String get chess_piecePawn => 'Peão';
+
+  @override
+  String chess_squareWhitePiece(String square, String piece) {
+    return '$square: $piece, brancas';
+  }
+
+  @override
+  String chess_squareBlackPiece(String square, String piece) {
+    return '$square: $piece, pretas';
+  }
+
+  @override
+  String get chess_resultDraw => 'Empate';
+
+  @override
+  String chess_resultWon(String name) {
+    return '$name venceu';
+  }
+
+  @override
+  String chess_resultWithReason(String result, String reason) {
+    return '$result · $reason';
+  }
+
+  @override
+  String get chess_endCheckmate => 'Xeque-mate';
+
+  @override
+  String get chess_endResignation => 'Desistência';
+
+  @override
+  String get chess_endTimeout => 'Por tempo';
+
+  @override
+  String get chess_endDrawAgreed => 'Empate por acordo';
+
+  @override
+  String get chess_endStalemate => 'Rei afogado';
+
+  @override
+  String get chess_endInsufficient => 'Material insuficiente para dar mate';
+
+  @override
+  String get chess_endFiftyMoves => 'Regra dos 50 lances';
+
+  @override
+  String get chess_endRepetition => 'Repetição';
+
+  @override
+  String get chess_endCancelled => 'Convite cancelado';
+
+  @override
+  String get chess_endDeclined => 'Desafio recusado';
+
+  @override
+  String get chess_endExpired => 'Convite expirado';
+
+  @override
+  String get chess_endTaken => 'Outra pessoa aceitou primeiro';
+
+  @override
+  String chess_timeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String chess_timeHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String chess_timeDays(int days, int hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String get chess_notificationSender => 'Xadrez';
+
+  @override
+  String chess_notifyChallenge(String name) {
+    return '$name desafiou-o para um jogo';
+  }
+
+  @override
+  String chess_notifyAccepted(String name) {
+    return '$name aceitou o seu jogo';
+  }
+
+  @override
+  String chess_notifyAcceptedYourMove(String name) {
+    return '$name aceitou o seu jogo. Joga com as brancas, é a sua vez.';
+  }
+
+  @override
+  String chess_notifyDeclined(String name) {
+    return '$name recusou o seu desafio';
+  }
+
+  @override
+  String get chess_notifyTaken => 'Outra pessoa aceitou esse jogo primeiro';
+
+  @override
+  String get chess_notifyGameStartedYourMove =>
+      'O seu jogo começou. Joga com as brancas, é a sua vez.';
+
+  @override
+  String chess_notifyYourMove(String name, String move) {
+    return '$name jogou $move. É a sua vez.';
+  }
+
+  @override
+  String chess_notifyGameOver(String name) {
+    return 'O seu jogo com $name terminou';
+  }
+
+  @override
+  String chess_notifyResigned(String name) {
+    return '$name desistiu. A vitória é sua.';
+  }
+
+  @override
+  String chess_notifyDrawOffered(String name) {
+    return '$name oferece empate';
+  }
+
+  @override
+  String chess_notifyDrawAccepted(String name) {
+    return '$name aceitou o empate';
+  }
+
+  @override
+  String chess_notifyTimeout(String name) {
+    return '$name reclamou vitória por tempo';
+  }
+
+  @override
+  String chess_noticeStarted(String name, String opponent) {
+    return '$name começou uma partida de xadrez com $opponent';
+  }
+
+  @override
+  String chess_noticePlayed(String name, String move) {
+    return '$name jogou $move';
+  }
+
+  @override
+  String chess_noticeResigned(String name) {
+    return '$name desistiu';
+  }
+
+  @override
+  String get chess_noticeWatch => 'Ver';
+
+  @override
+  String get appSettings_gameNotices => 'Avisos de jogos nos canais';
+
+  @override
+  String get appSettings_gameNoticesSubtitle =>
+      'Mostra as partidas de xadrez na conversa do canal. Pode ocultá-las num canal no menu desse canal. Ocultar não interrompe o jogo.';
+
+  @override
+  String get channels_gameNotices => 'Avisos de jogos';
+
+  @override
+  String get channels_gameNoticesShown => 'Visíveis neste canal';
+
+  @override
+  String get channels_gameNoticesHidden => 'Ocultos neste canal';
+
+  @override
+  String get channels_gameNoticesDefault => 'Conforme a definição da aplicação';
+
+  @override
+  String get chess_moveConfirmTitle => 'Jogar este lance?';
+
+  @override
+  String chess_moveConfirmBody(String move) {
+    return 'Tem a certeza de que quer jogar $move?';
+  }
+
+  @override
+  String get chess_moveConfirmPlay => 'Jogar';
 }

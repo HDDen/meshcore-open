@@ -92,6 +92,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
   final VoidCallback onSendContact;
   final VoidCallback onPickLocationFromMap;
   final VoidCallback onOpenQuickAnswers;
+  final VoidCallback? onOpenChess;
   final VoidCallback onSendGif;
   final VoidCallback? onSendImage;
   final bool sendImageEnabled;
@@ -108,6 +109,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
     required this.onSendContact,
     required this.onPickLocationFromMap,
     required this.onOpenQuickAnswers,
+    this.onOpenChess,
     required this.onSendGif,
     this.onSendImage,
     this.sendImageEnabled = true,
@@ -160,6 +162,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
           Navigator.pop(sheetContext);
           onSendGif();
         },
+        onOpenChess: onOpenChess == null ? null : () => Navigator.pop(sheetContext, 'chess'),
         showSendImage: onSendImage != null,
         onSendImage: onSendImage == null || !sendImageEnabled
             ? null
@@ -185,6 +188,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
     // still being dismissed. Wait for the route to finish closing first.
     await route.completed;
     if (!context.mounted) return;
+    if (action == 'chess') onOpenChess?.call();
     if (action == 'aeic') onSendImage?.call();
     if (action == 'ipfs') onSendIpfs?.call();
   }
@@ -198,6 +202,7 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
   final VoidCallback onSendContact;
   final VoidCallback onPickLocationFromMap;
   final VoidCallback onOpenQuickAnswers;
+  final VoidCallback? onOpenChess;
   final VoidCallback onSendGif;
   final bool showSendImage;
   final VoidCallback? onSendIpfs;
@@ -214,6 +219,7 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
     required this.onSendContact,
     required this.onPickLocationFromMap,
     required this.onOpenQuickAnswers,
+    this.onOpenChess,
     required this.onSendGif,
     this.showSendImage = false,
     this.onSendIpfs,
@@ -261,6 +267,12 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
                     title: Text(context.l10n.settings_quickAnswersTitle),
                     onTap: onOpenQuickAnswers,
                   ),
+                  if (onOpenChess != null)
+                    ListTile(
+                      leading: const Icon(Icons.sports_esports_outlined),
+                      title: Text(context.l10n.chess_menuGames),
+                      onTap: offlineMode ? null : onOpenChess,
+                    ),
                   ListTile(
                     leading: const Icon(Icons.gif_box_outlined),
                     title: Text(context.l10n.chat_sendGif),

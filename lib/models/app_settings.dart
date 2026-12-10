@@ -445,6 +445,12 @@ class AppSettings {
       silencedChannels.contains(name) ? ChannelNotificationMode.muted :
       mutedChannels.contains(name) ? ChannelNotificationMode.mentionsOnly :
       ChannelNotificationMode.all;
+  /// Default for chess cards in a channel chat. A channel can override it.
+  final bool showChannelGameNotices;
+
+  /// Per-channel override of [showChannelGameNotices], keyed by the channel's
+  /// storage id. A missing key follows the default.
+  final Map<String, bool> channelGameNoticeOverrides;
   final bool mapShowDiscoveryContacts;
   final String tcpServerAddress;
   final int tcpServerPort;
@@ -908,6 +914,8 @@ class AppSettings {
     this.telemetryPressureUnit = TelemetryPressureUnit.hPa,
     Set<String>? mutedChannels,
     Set<String>? silencedChannels,
+    this.showChannelGameNotices = true,
+    Map<String, bool>? channelGameNoticeOverrides,
     this.mapShowDiscoveryContacts = true,
     this.tcpServerAddress = '',
     this.tcpServerPort = 0,
@@ -952,6 +960,7 @@ class AppSettings {
        batteryChemistryByRepeaterId = batteryChemistryByRepeaterId ?? {},
        batteryCustomMinVoltsByDeviceId = batteryCustomMinVoltsByDeviceId ?? {},
        batteryCustomMaxVoltsByDeviceId = batteryCustomMaxVoltsByDeviceId ?? {},
+       channelGameNoticeOverrides = channelGameNoticeOverrides ?? {},
        mutedChannels = mutedChannels ?? {},
        silencedChannels = silencedChannels ?? {},
        tcpConnectionBookmarks = tcpConnectionBookmarks ?? const [],
@@ -980,6 +989,13 @@ class AppSettings {
          cyr2latProfiles, restoreMissing: restoreStandardCyr2LatProfiles,
        ),
        selectedCyr2latProfileId = selectedCyr2latProfileId ?? 'default';
+
+  /// Whether [storageId]'s channel chat shows chess cards. A channel with no
+  /// storage id, and one with no override, follows the app default.
+  bool showGameNoticesFor(String? storageId) {
+    if (storageId == null) return showChannelGameNotices;
+    return channelGameNoticeOverrides[storageId] ?? showChannelGameNotices;
+  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -1107,6 +1123,8 @@ class AppSettings {
       'telemetry_pressure_unit': telemetryPressureUnit.name,
       'muted_channels': mutedChannels.toList(),
       'silenced_channels': silencedChannels.toList(),
+      'show_channel_game_notices': showChannelGameNotices,
+      'channel_game_notice_overrides': channelGameNoticeOverrides,
       'map_show_discovery_contacts': mapShowDiscoveryContacts,
       'tcp_server_address': tcpServerAddress,
       'tcp_server_port': tcpServerPort,
@@ -1388,6 +1406,13 @@ class AppSettings {
               ?.map((e) => e.toString())
               .toSet()) ??
           {},
+      showChannelGameNotices:
+          json['show_channel_game_notices'] as bool? ?? true,
+      channelGameNoticeOverrides:
+          (json['channel_game_notice_overrides'] as Map?)?.map(
+            (key, value) => MapEntry(key.toString(), value == true),
+          ) ??
+          {},
       mapShowDiscoveryContacts:
           json['map_show_discovery_contacts'] as bool? ?? true,
       tcpServerAddress: json['tcp_server_address'] as String? ?? '',
@@ -1613,6 +1638,8 @@ class AppSettings {
     TelemetryPressureUnit? telemetryPressureUnit,
     Set<String>? mutedChannels,
     Set<String>? silencedChannels,
+    bool? showChannelGameNotices,
+    Map<String, bool>? channelGameNoticeOverrides,
     bool? mapShowDiscoveryContacts,
     String? tcpServerAddress,
     int? tcpServerPort,
@@ -1846,6 +1873,8 @@ class AppSettings {
       telemetryPressureUnit: telemetryPressureUnit ?? this.telemetryPressureUnit,
       mutedChannels: mutedChannels ?? this.mutedChannels,
       silencedChannels: silencedChannels ?? this.silencedChannels,
+      showChannelGameNotices: showChannelGameNotices ?? this.showChannelGameNotices,
+      channelGameNoticeOverrides: channelGameNoticeOverrides ?? this.channelGameNoticeOverrides,
       mapShowDiscoveryContacts:
           mapShowDiscoveryContacts ?? this.mapShowDiscoveryContacts,
       tcpServerAddress: tcpServerAddress ?? this.tcpServerAddress,

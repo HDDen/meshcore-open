@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../connector/meshcore_protocol.dart';
+import '../games/chess/chess_packets.dart';
 import 'channel_app_data_helper.dart';
 import 'contact_share_helper.dart';
 import 'mcoimg_codec.dart';
@@ -18,7 +19,7 @@ enum ChannelBinaryDataKind { mcoImage, mcoImageV3, mcoImageV4, mcmp, mcotxt }
 /// A channel data packet from a namespace this app knows the owner of but
 /// could not read: MCO Advanced's own `0x0120` with a subtype this build does
 /// not know (or a version of a known one that its codec refused), or MeshCore
-/// Open's `0x0100`, whose internal layout is that app's business. What is
+/// Open's `0x0100` when it is not a recognized chess packet. What is
 /// readable is kept; the payload itself stays on the message as `rawPayload`
 /// for a build that can decode it.
 class UnknownChannelAppData {
@@ -653,6 +654,10 @@ class ChannelBinaryDataHelper {
     required Uint8List payload,
   }) {
     if (!enabled || !knownNamespaceOwners.containsKey(dataType)) return null;
+    // Recognized game packets are delivered by the game link, not chat sentinels.
+    if (dataType == meshCoreOpenDataType && ChessPacket.decode(payload) != null) {
+      return null;
+    }
     final envelope = dataType == appDataType
         ? ChannelAppDataHelper.tryDecodeEnvelope(payload)
         : null;

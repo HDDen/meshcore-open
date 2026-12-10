@@ -259,8 +259,9 @@ class _SenderPickerNode extends _PagedNode {
   Future<int> sendAdditionalIdentityMessage(
     String identityKey,
     Contact peer,
-    String text,
-  ) async {
+    String text, {
+    bool preserveChessText = false,
+  }) async {
     sent.add((identityKey, peer.publicKeyHex, text));
     return 0x12345678; // Synthetic ACK hash; this fake performs no radio send.
   }

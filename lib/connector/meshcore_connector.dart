@@ -206,6 +206,7 @@ import '../utils/lora_airtime.dart';
 import '../utils/platform_info.dart';
 import 'meshcore_uuids.dart';
 import 'meshcore_protocol.dart';
+import '../games/chess/chess_direct.dart';
 import 'pending_command_replies.dart';
 import 'raw_packet.dart';
 
@@ -1991,6 +1992,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       isSyncingQueuedMessages ? _queuedNotificationAlert : null;
   bool get isShowingQueuedMessageSyncProgress =>
       _isInitialBacklogDrain && _isSyncingQueuedMessages;
+  bool get channelMapConfirmed =>
+      _hasLoadedChannels && _loadedChannelCapacity != null &&
+      !_isSyncingChannels && !_isLoadingChannels;
   bool get isSyncingChannels => _isSyncingChannels;
   int get channelSyncProgress =>
       _isSyncingChannels && _totalChannelsToRequest > 0
@@ -5620,6 +5624,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     Object? powerOwner,
     bool Function()? canSend,
     bool sendWithoutBoost = true,
+    bool preserveText = false,
     void Function(bool withLna)? onSendingBoosted,
   }) async {
     if (!isConnected) throw StateError('Not connected');
@@ -5648,7 +5653,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           }
           if (canSend?.call() == false) return null;
         }
-        final outboundText = prepareContactOutboundText(
+        final outboundText = preserveText ? text : prepareContactOutboundText(
           contact,
           text,
           estimateSignatureOverhead: false,
@@ -9598,6 +9603,20 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     await sendFrame(buildGetContactByKeyFrame(pubKey));
   }
 
+  Future<bool> sendChessDirect(Contact contact, String text) async {
+    if (!isSessionReady || !isConnected || contact.type != advTypeChat ||
+        ChessDirect.decode(text) == null || utf8.encode(text).length > maxTextPayloadBytes) {
+      return false;
+    }
+    final session = txPowerSession;
+    final sent = await _sendMessageDirect(contact, text, 0,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      useFlood: resolvePathSelection(contact).useFlood,
+      preserveText: true,
+      canSend: () => isSessionReady && isConnected && txPowerSession == session);
+    return sent != null;
+  }
+
   Future<void> sendMessage(
     Contact contact,
     String rawText, {
@@ -11477,6 +11496,28 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   static const int _minFirmwareVerCodeForChannelData = 11;
 
   /// True when the connected device can send/receive GRP_DATA blobs.
+  /// Sends one application GRP_DATA payload using the channel's flood scope.
+  Future<bool> sendChannelData({required int channelIndex, required int dataType,
+    required Uint8List payload}) async {
+    if (!supportsChannelData || !channelMapConfirmed) { return false; }
+    final nodeKey = storageKeyHex;
+    final channelId = channelIdForSlot(channelIndex);
+    if (channelId == null) { return false; }
+    bool current() => supportsChannelData && channelMapConfirmed &&
+        storageKeyHex == nodeKey && channelIdForSlot(channelIndex) == channelId;
+    var sent = false;
+    await _runScopedChannelSend(() async {
+      if (!current()) { return; }
+      await _waitForRadioQuiet(lastInboundRxTime: _lastChannelMsgRxTime);
+      if (!current()) { return; }
+      await _sendFrameAndWaitForCommandAck(
+        buildSendChannelDataFrame(channelIndex, dataType, payload),
+      );
+      sent = true;
+    }, region: _channelSendScope(channelIndex));
+    return sent;
+  }
+
   bool get supportsChannelData =>
       isConnected &&
       (_firmwareVerCode ?? 0) >= _minFirmwareVerCodeForChannelData;
@@ -17532,6 +17573,11 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         appLogger.warn('Received message with empty text, ignoring');
         return null;
       }
+      if (type == txtTypePlain && ChessDirect.decode(msgText) != null) {
+        final peers = _contacts.where((c) => c.type == advTypeChat && c.publicKey.length >= 6 &&
+            listEquals(c.publicKey.sublist(0, 6), senderPrefix)).toList();
+        if (peers.length == 1) { return null; }
+      }
       final decodedDetails = isCli
           ? null
           : MessageTextCodec.tryDecodeKnownCompressionDetails(
@@ -20441,8 +20487,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   Future<int> sendAdditionalIdentityMessage(
     String identityKey,
     Contact peer,
-    String text,
-  ) async {
+    String text, {
+    bool preserveChessText = false,
+  }) async {
+    if (preserveChessText && (peer.type != advTypeChat || ChessDirect.decode(text) == null)) {
+      throw const FormatException('Invalid chess identity payload');
+    }
     final inbox = additionalIdentityInbox;
     final isCurrent = _captureAdditionalIdentitySession();
     final currentPeer = getContactByPubKeyHex(peer.publicKeyHex) ?? peer;
@@ -20468,13 +20518,13 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
         route: target.route,
         pathHashWidth: target.width,
         region: target.region,
-        encode: (activeEntry, timestamp) => _encodeAdditionalIdentityOutboundText(
+        encode: (activeEntry, timestamp) => preserveChessText ? text : _encodeAdditionalIdentityOutboundText(
           currentPeer,
           activeEntry,
           text,
           timestamp,
         ),
-        cyr2Lat: isContactCyr2LatEnabled(currentPeer.publicKeyHex),
+        cyr2Lat: !preserveChessText && isContactCyr2LatEnabled(currentPeer.publicKeyHex),
         estimateAirtime: _estimateTextPacketAirtime,
         isCurrent: isCurrent,
         write: (frame, canSend) {

@@ -19,6 +19,10 @@ import 'package:provider/provider.dart';
 
 import '../config/build_features.dart';
 import '../connector/meshcore_connector.dart';
+import '../games/chess/chess_channel_notices.dart';
+import '../games/chess/chess_service.dart';
+import '../games/chess/ui/chess_channel_card.dart';
+import '../games/chess/ui/chess_games_sheet.dart';
 import '../widgets/offline_composer_bar.dart';
 import '../utils/radio_guard.dart';
 import '../models/community.dart';
@@ -1251,6 +1255,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
               icon: const Icon(Icons.more_vert),
               onSelected: (value) {
                 switch (value) {
+                  case 'games':
+                    unawaited(showChessGamesSheet(context, widget.channel));
+                  case 'gameNotices':
+                    final settings = context.read<AppSettingsService>();
+                    final id = widget.channel.storageId;
+                    if (id != null) {
+                      unawaited(settings.setChannelGameNotices(id, !settings.gameNoticesVisible(id)));
+                    }
                   case 'regionFilter':
                     unawaited(_configureRegionFilter(context.read<MeshCoreConnector>()));
                   case 'showBookmarks':
@@ -1305,6 +1317,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                 }
               },
               itemBuilder: (context) => [
+                if (widget.channel.storageId != null)
+                  PopupMenuItem(value: 'gameNotices', child: PopupMenuRow(
+                    icon: context.read<AppSettingsService>().gameNoticesVisible(widget.channel.storageId)
+                        ? Icons.check_box : Icons.check_box_outline_blank,
+                    text: context.l10n.channels_gameNotices,
+                  )),
                 PopupMenuItem(
                   value: 'regionFilter',
                   child: PopupMenuRow(
@@ -1336,6 +1354,10 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     value: 'channelRoute',
                     child: PopupMenuRow(icon: Icons.route,
                       text: context.l10n.channels_setRoute)),
+                PopupMenuItem(value: 'games', child: PopupMenuRow(
+                  icon: Icons.sports_esports_outlined,
+                  text: chessMenuLabel(context, widget.channel),
+                )),
                 if (ChatBackgroundService.channelKey(widget.channel).isNotEmpty &&
                     context.read<ChatBackgroundService?>() != null)
                   PopupMenuItem(
@@ -1611,7 +1633,11 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                                                 double
                                               >((service) => service.scale);
                                           final message = row.message;
-                                          final body = group != null
+                                          final notice = row.notice;
+                                          final game = notice == null ? null : context.read<ChessService>().game(notice.channelId, notice.gameId);
+                                          final body = notice != null
+                                              ? game == null ? const SizedBox.shrink() : ChessChannelNoticeTile(game: game, kind: notice.kind)
+                                              : group != null
                                               ? FilteredChannelGroup(
                                                   messages: group,
                                                   channel: widget.channel,
@@ -3950,14 +3976,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     }
     if (!groupFiltered) {
       _filteredRowsMemo.clear();
-      return order.rows(messages);
+      return _withChessRows(context, order.rows(messages));
     }
 
     final channelName = connector.channelDisplayName(widget.channel.index);
     final blocked = BlockedSenders.instance;
     final unreadAnchor = _unreadDividerMessageId;
     final key = (order, unreadAnchor, blocked.revision, channelName);
-    return _filteredRowsMemo.of(
+    return _withChessRows(context, _filteredRowsMemo.of(
       key,
       () => groupAdjacentFilteredRows(
         key.$1.rows(messages),
@@ -3976,7 +4002,24 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
           filteredGroup: [for (final member in members) member.message!],
         ),
       ),
-    );
+    ));
+  }
+
+  List<_ChannelChatRow> _withChessRows(BuildContext context, List<_ChannelChatRow> rows) {
+    final service = context.watch<ChessService?>();
+    final id = widget.channel.storageId;
+    final visible = context.select<AppSettingsService, bool>((s) => s.gameNoticesVisible(id));
+    if (service == null || id == null || !visible || _showBookmarkedOnly) { return rows; }
+    final notices = chessChannelNotices(service.gamesForChannel(id));
+    if (notices.isEmpty) { return rows; }
+    return [
+      for (final slot in mergeChannelTimeline(
+        rows: [for (final row in rows) ChannelTimelineRow(at: row.receivedAt, id: row.id)],
+        notices: notices,
+      ))
+        if (slot.notice case final notice?) _ChannelChatRow(notice: notice)
+        else rows[slot.layoutIndex!],
+    ];
   }
 
   List<Key> _indexTranscriptRows(List<_ChannelChatRow> rows) {
@@ -6746,14 +6789,16 @@ class _ChannelChatRow {
   final ChannelMessage? message;
   final ReceivedImageEntry? image;
   final List<ChannelMessage>? filteredGroup;
+  final ChessChannelNotice? notice;
 
-  const _ChannelChatRow({this.message, this.image, this.filteredGroup});
+  const _ChannelChatRow({this.message, this.image, this.filteredGroup, this.notice});
 
-  DateTime get receivedAt => message?.receivedAt ?? image!.firstSeen;
+  DateTime get receivedAt => notice?.at ?? message?.receivedAt ?? image!.firstSeen;
 
   /// Stable identity for the scroll-to-message [GlobalKey] map. The `aeic:`
   /// prefix keeps a stream id from ever colliding with a message id.
-  String get id => message?.messageId ?? 'aeic:${image!.streamId}';
+  String get id => notice == null ? message?.messageId ?? 'aeic:${image!.streamId}'
+      : '${notice!.id}:${notice!.at.millisecondsSinceEpoch}';
 }
 
 /// Memoised ordering of a channel transcript, newest first. Rows hold

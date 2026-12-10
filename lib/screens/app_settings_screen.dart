@@ -377,6 +377,13 @@ class AppSettingsScreen extends StatelessWidget {
     return Column(
       children: [
         SwitchListTile(
+          secondary: const Icon(Icons.extension_outlined),
+          title: Text(context.l10n.appSettings_gameNotices),
+          subtitle: Text(context.l10n.appSettings_gameNoticesSubtitle),
+          value: settingsService.settings.showChannelGameNotices,
+          onChanged: settingsService.setShowChannelGameNotices,
+        ),
+        SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 4,
