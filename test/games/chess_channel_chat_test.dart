@@ -34,6 +34,7 @@ import 'package:meshcore_open/services/translation_service.dart';
 import 'package:meshcore_open/services/ui_view_state_service.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
 import 'package:meshcore_open/theme/mesh_theme.dart';
+import 'package:meshcore_open/widgets/chat_additional_actions_menu.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
@@ -238,6 +239,7 @@ void main() {
       // Hide game notices from the overflow menu.
       await tester.tap(find.byIcon(Icons.more_vert));
       await _settle(tester);
+      expect(find.text(_l10n.chess_menuGamesCount(1)), findsNothing);
       await tester.tap(find.text(_l10n.channels_gameNotices));
       await _settle(tester);
 
@@ -260,6 +262,13 @@ void main() {
       expect(find.text(_l10n.chess_noticeWatch), findsOneWidget);
       expect(env.settings.gameNoticesVisible(channelId), isTrue);
 
+      // Chess is in composer actions, with the current game's count.
+      await tester.tap(find.byType(ChatAdditionalActionsButton));
+      await _settle(tester);
+      expect(find.text(_l10n.chess_menuGamesCount(1)), findsOneWidget);
+      final menuContext = tester.element(find.byType(ChatAdditionalActionsMenu));
+      Navigator.of(menuContext).pop();
+      await _settle(tester);
       await _tearDown(tester);
     },
   );

@@ -89,6 +89,18 @@ Future<void> _drain() async {
   for (var i = 0; i < 12; i++) { await Future<void>.delayed(Duration.zero); }
 }
 
+// The generic Ed25519 generator also produces keys reserved by MeshCore.
+Future<MCKeyPair> _usableKeyPair({Future<MCKeyPair> Function()? generate}) async {
+  final next = generate ?? generateKeyPair;
+  for (var attempt = 0; attempt < 64; attempt++) {
+    final pair = await next();
+    if (pair.public.first != 0 && pair.public.first != 0xff) {
+      return pair;
+    }
+  }
+  throw StateError('Could not generate a non-reserved test identity');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() async {
@@ -97,9 +109,30 @@ void main() {
   });
   tearDown(PrefsManager.reset);
 
+  test('test identities reject reserved prefixes before import', () async {
+    final prefixes = [0, 0xff, 0x31].iterator;
+    var attempts = 0;
+    final pair = await _usableKeyPair(generate: () async {
+      attempts++;
+      expect(prefixes.moveNext(), isTrue);
+      return MCKeyPair(Uint8List(32)..[0] = prefixes.current, Uint8List(64));
+    });
+    expect(pair.public.first, 0x31);
+    expect(attempts, 3);
+  });
+
+  test('reserved-only fixture generation fails instead of hanging', () async {
+    var attempts = 0;
+    await expectLater(_usableKeyPair(generate: () async {
+      attempts++;
+      return MCKeyPair(Uint8List(32), Uint8List(64));
+    }), throwsStateError);
+    expect(attempts, 64);
+  });
+
   test('identity games use their own sender, receive route and persistent scope', () async {
-    final pair = await generateKeyPair();
-    final otherPair = await generateKeyPair();
+    final pair = await _usableKeyPair();
+    final otherPair = await _usableKeyPair();
     final entry = await AdditionalIdentityEntry.parse('Extra Alice', pubKeyToHex(pair.private));
     final other = await AdditionalIdentityEntry.parse('Other Alice', pubKeyToHex(otherPair.private));
     final ia = _Inbox()..unlock([entry, other]);

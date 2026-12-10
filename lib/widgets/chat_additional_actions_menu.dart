@@ -93,6 +93,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
   final VoidCallback onPickLocationFromMap;
   final VoidCallback onOpenQuickAnswers;
   final VoidCallback? onOpenChess;
+  final String Function()? chessLabelBuilder;
   final VoidCallback onSendGif;
   final VoidCallback? onSendImage;
   final bool sendImageEnabled;
@@ -110,6 +111,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
     required this.onPickLocationFromMap,
     required this.onOpenQuickAnswers,
     this.onOpenChess,
+    this.chessLabelBuilder,
     required this.onSendGif,
     this.onSendImage,
     this.sendImageEnabled = true,
@@ -164,6 +166,7 @@ class ChatAdditionalActionsButton extends StatelessWidget {
           onSendGif();
         },
         onOpenChess: onOpenChess == null ? null : () => Navigator.pop(sheetContext, 'chess'),
+        chessLabelBuilder: chessLabelBuilder,
         showSendImage: onSendImage != null,
         onSendImage: onSendImage == null || !sendImageEnabled
             ? null
@@ -211,6 +214,7 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
   final VoidCallback onPickLocationFromMap;
   final VoidCallback onOpenQuickAnswers;
   final VoidCallback? onOpenChess;
+  final String Function()? chessLabelBuilder;
   final VoidCallback onSendGif;
   final bool showSendImage;
   final VoidCallback? onSendIpfs;
@@ -228,6 +232,7 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
     required this.onPickLocationFromMap,
     required this.onOpenQuickAnswers,
     this.onOpenChess,
+    this.chessLabelBuilder,
     required this.onSendGif,
     this.showSendImage = false,
     this.onSendIpfs,
@@ -278,7 +283,7 @@ class ChatAdditionalActionsMenu extends StatelessWidget {
                   if (onOpenChess != null)
                     ListTile(
                       leading: const Icon(Icons.sports_esports_outlined),
-                      title: Text(context.l10n.chess_menuGames),
+                      title: Text(chessLabelBuilder?.call() ?? context.l10n.chess_menuGames),
                       onTap: offlineMode ? null : onOpenChess,
                     ),
                   ListTile(

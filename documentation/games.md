@@ -9,7 +9,7 @@ Play chess with someone on a channel, or watch other people's games. Moves go ov
 
 ## Start a game
 
-Open a channel, open the top-right menu, then **Chess games**. The entry shows how many games and invites are open on that channel.
+Open a channel, open the **+** actions menu, then **Chess games**. The entry shows how many games and invites are open on that channel.
 
 - **Challenge someone**: pick a person recently heard on this channel. Only a radio with that name can accept. Their phone shows a notification.
 - **Post an open invite**: anyone on the channel can accept. If two people accept at the same time, the inviter's phone picks the first one it heard and tells everyone; the other person keeps watching.
@@ -77,7 +77,7 @@ Your secret values stay on your phone, stored per radio with the rest of the gam
 ## Personal games in MCO Advanced
 
 For an ordinary node contact, open **+ → Chess games** after Quick answers.
-Channel games remain in the channel header menu only. The personal game uses
+Channel games are also available from the channel **+** actions menu. The personal game uses
 `TXT_MSG` containing `chs:` followed by standard basE91 of the same chess v1
 payload. Text compression, translation and Cyr2Lat do not change these packets.
 Both peers need a client implementing this personal transport; the imported
@@ -125,3 +125,7 @@ Chess invitations and accepts use the effective sender name displayed in the
 channel header, including an active per-channel override. Direct games keep
 the sending identity name. Changing the override applies to new invitations;
 player names already recorded in a started game remain unchanged.
+
+Personal chat timelines always show pending chess invitations for the selected
+sending identity, even when there are no ordinary messages. Channel game-notice
+preferences do not hide these personal invitation rows.

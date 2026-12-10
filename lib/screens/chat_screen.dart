@@ -55,6 +55,10 @@ import '../models/channel_message.dart';
 import '../models/contact.dart';
 import '../models/message.dart';
 import '../models/message_compression.dart';
+import '../widgets/direct_chess_timeline.dart';
+import '../games/chess/chess_channel_notices.dart';
+import '../games/chess/chess_service.dart';
+import '../games/chess/ui/chess_channel_card.dart';
 import '../models/translation_support.dart';
 import '../services/app_settings_service.dart';
 import '../services/chat_background_service.dart';
@@ -1303,9 +1307,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           chatKey: ChatBackgroundService.contactKey(widget.contact),
                         ),
                       ),
-                      messages.isEmpty
-                          ? _buildEmptyState()
-                          : _buildMessageList(messages, connector),
+                      _buildMessageList(messages, connector),
                       JumpToBottomButton(scrollController: _scrollController),
                     ],
                   ),
@@ -1428,16 +1430,42 @@ class _ChatScreenState extends State<ChatScreen> {
     List<Message> messages,
     MeshCoreConnector connector,
   ) {
+    return DirectChessTimeline(
+      messages: messages,
+      contactKey: widget.contact.publicKeyHex,
+      identityKey: _additionalSenderKey,
+      builder: (slots, chess) => messages.isEmpty && slots.isEmpty
+          ? _buildEmptyState()
+          : _buildMessageTimeline(messages, connector, slots, chess),
+    );
+  }
+
+  Widget _buildMessageTimeline(List<Message> messages, MeshCoreConnector connector,
+      List<ChannelTimelineSlot> slots, ChessService? chess) {
     final listData = _prepareMessageListData(messages, connector.uiRevision);
     final reversedMessages = listData.reversedMessages;
-    final itemCount = reversedMessages.length + (_isLoadingOlder ? 1 : 0);
+    final itemCount = slots.length + (_isLoadingOlder ? 1 : 0);
+    final messagePositions = <int, int>{};
+    final noticePositions = <Key, int>{};
+    for (var i = 0; i < slots.length; i++) {
+      final slot = slots[i];
+      if (slot.layoutIndex case final index?) {
+        messagePositions[index] = i + 1;
+      }
+      if (slot.notice case final notice?) {
+        noticePositions[ValueKey('direct-chess:${notice.id}')] = i + 1;
+      }
+    }
 
     // Auto-scroll to bottom if user is already at bottom. Schedule it once
     // per data revision so layout-only rebuilds do not create a callback
     // chain while the window is being resized.
     _scheduleAutoScrollIfNeeded(
-      connector.uiRevision,
-      reversedMessages.isEmpty ? null : reversedMessages.first.messageId,
+      slots.any((slot) => slot.notice != null)
+          ? Object.hash(connector.uiRevision, slots.length, slots.first.notice?.id)
+          : connector.uiRevision,
+      slots.isNotEmpty && slots.first.notice != null ? slots.first.notice!.id
+          : reversedMessages.isEmpty ? null : reversedMessages.first.messageId,
     );
 
     return Listener(
@@ -1455,8 +1483,12 @@ class _ChatScreenState extends State<ChatScreen> {
               // Rows move by key: a new or deleted message shifts every
               // index, and each visible row would otherwise take its
               // neighbour's subtree instead of just moving.
-              findChildIndexCallback: (key) =>
-                  _messageListIndexForKey(listData, key),
+              findChildIndexCallback: (key) {
+                final noticeIndex = noticePositions[key];
+                if (noticeIndex != null) return noticeIndex;
+                final old = _messageListIndexForKey(listData, key);
+                return old == null ? null : messagePositions[old - 1];
+              },
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return JumpToBottomReservedSpacer(
@@ -1478,7 +1510,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   );
                 }
-                final messageIndex = adjustedIndex;
+                final slot = slots[adjustedIndex];
+                if (slot.notice case final notice?) {
+                  final game = chess?.game(notice.channelId, notice.gameId);
+                  return game == null ? const SizedBox.shrink()
+                      : ChessChannelNoticeTile(
+                          key: ValueKey('direct-chess:${notice.id}'),
+                          game: game, kind: notice.kind);
+                }
+                final messageIndex = slot.layoutIndex!;
                 Contact contact = _resolveContact(connector);
                 final message = reversedMessages[messageIndex];
                 final Key messageKey =

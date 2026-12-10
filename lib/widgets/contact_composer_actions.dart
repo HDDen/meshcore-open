@@ -113,6 +113,8 @@ class _ContactComposerActionsState extends State<ContactComposerActions> {
         focusNode: _textFieldFocusNode,
         send: (text) => widget.onSend(quickAnswerText: text),
       )),
+      chessLabelBuilder: () => chessMenuLabel(chatContext, null,
+          contact: chessContact, identityKey: chessIdentity),
       onOpenChess: widget.contact.type == advTypeChat
           ? () {
               if (chatContext.mounted) {

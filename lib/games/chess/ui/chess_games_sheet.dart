@@ -19,14 +19,17 @@ import 'chess_game_screen.dart';
 import 'chess_new_game_sheet.dart';
 import 'chess_text.dart';
 
-/// Label of the channel menu entry: "Chess games", with the number of open
+/// Label of the conversation menu entry: "Chess games", with the number of open
 /// games and invites when there are any.
-String chessMenuLabel(BuildContext context, Channel channel) {
-  final id = channel.storageId;
+String chessMenuLabel(BuildContext context, Channel? channel,
+    {Contact? contact, String? identityKey}) {
+  final id = contact == null ? channel?.storageId : ChessDirect.address(contact.publicKeyHex);
   var count = 0;
   try {
     if (id != null) {
-      count = context.read<ChessService>().openCountForChannel(id);
+      final root = context.read<ChessService>();
+      final service = identityKey == null ? root : root.identityService(identityKey);
+      count = service?.openCountForChannel(id) ?? 0;
     }
   } on ProviderNotFoundException {
     // Hosts without chess (some tests) just show the plain label.

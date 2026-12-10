@@ -1256,8 +1256,6 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
               icon: const Icon(Icons.more_vert),
               onSelected: (value) {
                 switch (value) {
-                  case 'games':
-                    unawaited(showChessGamesSheet(context, widget.channel));
                   case 'gameNotices':
                     final settings = context.read<AppSettingsService>();
                     final id = widget.channel.storageId;
@@ -1356,10 +1354,6 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     value: 'channelRoute',
                     child: PopupMenuRow(icon: Icons.route,
                       text: context.l10n.channels_setRoute)),
-                PopupMenuItem(value: 'games', child: PopupMenuRow(
-                  icon: Icons.sports_esports_outlined,
-                  text: chessMenuLabel(context, widget.channel),
-                )),
                 if (widget.channel.storageId != null)
                   PopupMenuItem(value: 'gameNotices', child: PopupMenuRow(
                     icon: context.read<AppSettingsService>().gameNoticesVisible(widget.channel.storageId)
@@ -4983,6 +4977,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                     onPickLocationFromMap: () =>
                         unawaited(_pickAndInsertLocationFromMap()),
                     onOpenQuickAnswers: _showQuickAnswersPicker,
+                    chessLabelBuilder: () => chessMenuLabel(context, widget.channel),
+                    onOpenChess: () {
+                      if (mounted) {
+                        unawaited(showChessGamesSheet(context, widget.channel));
+                      }
+                    },
                     onSendGif: () => _showGifPicker(context),
                     onSendIpfs: settings.uploadIpfsEndpoint.trim().isNotEmpty && !_ipfsUploading
                         ? () => unawaited(_attachIpfsLink(connector))
