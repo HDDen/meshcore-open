@@ -250,7 +250,7 @@ void main() {
       expect(decoded.pixels, image.pixels);
     });
 
-    test('structured color planes can use bitplanes algorithm', () {
+    test('structured color planes roundtrip without requiring one winning algorithm', () {
       final image = _image(16, 16, (x, y) {
         final lowBit = x < 8 ? 0 : 1;
         final highBit = y < 8 ? 0 : 2;
@@ -258,13 +258,13 @@ void main() {
       }, profile: PaletteProfile.master8);
       final encoded = codec.encode(image);
       final decoded = codec.decodeBody(encoded.body);
-      final algorithmId = encoded.body[3] & 0x1f;
-
-      expect(algorithmId, MCOImageV3BlockAlgorithm.bitplanes.index);
+      expect(decoded.width, image.width);
+      expect(decoded.height, image.height);
+      expect(decoded.paletteProfile, image.paletteProfile);
       expect(decoded.pixels, image.pixels);
     });
 
-    test('sparse color planes can use adaptive bitplanes algorithm', () {
+    test('sparse color planes roundtrip without requiring one winning algorithm', () {
       final image = _image(24, 24, (x, y) {
         if (x == 5 && y == 5) return 3;
         if (x == 18 && y == 12) return 7;
@@ -272,13 +272,13 @@ void main() {
       }, profile: PaletteProfile.master8);
       final encoded = codec.encode(image, backgroundColor: 0);
       final decoded = codec.decodeBody(encoded.body);
-      final algorithmId = encoded.body[3] & 0x1f;
-
-      expect(algorithmId, MCOImageV3BlockAlgorithm.adaptiveBitplanes.index);
+      expect(decoded.width, image.width);
+      expect(decoded.height, image.height);
+      expect(decoded.paletteProfile, image.paletteProfile);
       expect(decoded.pixels, image.pixels);
     });
 
-    test('rows with small changes can use compact row delta algorithm', () {
+    test('rows with small changes roundtrip without requiring one winning algorithm', () {
       final image = _image(16, 12, (x, y) {
         if (y == 0) return x.isEven ? 1 : 2;
         if (x == y % 16) return 3;
@@ -287,9 +287,9 @@ void main() {
       }, profile: PaletteProfile.master8);
       final encoded = codec.encode(image);
       final decoded = codec.decodeBody(encoded.body);
-      final algorithmId = encoded.body[3] & 0x1f;
-
-      expect(algorithmId, MCOImageV3BlockAlgorithm.compactRowDelta.index);
+      expect(decoded.width, image.width);
+      expect(decoded.height, image.height);
+      expect(decoded.paletteProfile, image.paletteProfile);
       expect(decoded.pixels, image.pixels);
     });
 

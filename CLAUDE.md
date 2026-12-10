@@ -43,6 +43,7 @@ with `rg --files test`; the list below is a starting point, not a dependency lis
 | Radio polling and quick actions | [Radio statistics](documentation/radio-statistics.md), [quick actions](documentation/quick-actions.md) | polling helpers, `lib/helpers/quick_actions_header_access.dart`, radio widgets, settings-target helpers |
 | Background lifecycle and power saving | [Power saving](documentation/power-saving.md), [background activity](documentation/background-activity.md) | lifecycle/background helpers and services, synchronous frame/ACK admission; read only relevant platform sections |
 | Builds and dependency issues | [Development workflow](documentation/development-workflow.md), [ONNX builds](documentation/onnx-offline-release-build.md), [Linux/Nix](documentation/linux-nix.md) | platform runners, pubspec/lockfiles; release tooling belongs to its owning module |
+| Windows MCOimg Shell extension (separate repository) | [Standalone project](../MCOimg-Windows-shell-extension/README.md) | Native sources/build/package in `../MCOimg-Windows-shell-extension/`; application reference exporters remain in `test/tools/` and `tool/` |
 | Localization | [Development workflow](documentation/development-workflow.md) | `lib/l10n/*.arb`, `l10n.yaml`; owner runs generation |
 | Updates | [App updates](documentation/app-updates.md) | update service and release-selection helpers |
 
