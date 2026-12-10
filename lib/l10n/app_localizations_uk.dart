@@ -9252,6 +9252,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Партнерське посилання: кожна покупка підтримує MeshCore Open.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => 'Карта мережі';
 
   @override

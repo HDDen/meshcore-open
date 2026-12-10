@@ -9206,6 +9206,9 @@ class AppLocalizationsSl extends AppLocalizations {
       'Partnerska povezava: vsak nakup podpira MeshCore Open.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => 'Omrežni zemljevid';
 
   @override

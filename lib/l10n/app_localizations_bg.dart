@@ -9269,6 +9269,9 @@ class AppLocalizationsBg extends AppLocalizations {
       'Партньорска връзка: всяка покупка подкрепя MeshCore Open.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => 'Мрежова карта';
 
   @override

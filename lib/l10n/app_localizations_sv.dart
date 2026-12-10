@@ -9200,6 +9200,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Affiliatelänk: varje köp stöder MeshCore Open.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => 'Nätverkskarta';
 
   @override

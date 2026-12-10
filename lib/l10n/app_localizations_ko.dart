@@ -8863,6 +8863,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '제휴 링크: 구매할 때마다 MeshCore Open을 후원하게 됩니다.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => '네트워크 지도';
 
   @override

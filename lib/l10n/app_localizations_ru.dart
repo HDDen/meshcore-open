@@ -9229,14 +9229,17 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scanner_getNodeBody =>
-      'Размером с кошелёк, работает на MeshCore, двухдиапазонный GPS, водонепроницаемая, батареи хватает на 5 дней.';
+      'nRF, e-ink дисплей 2,9″-4,28″ с подсветкой, джойстик + экранная клавиатура, визуальная работа с чатами, поддержка MCOimg, MCOtxt, Cyr2Lat, автономная работа без смартфона, аккумулятор от 2000 mAh - хватает на ~5 дней автономной работы, карманный формат.';
 
   @override
-  String get scanner_getNodeAction => 'Купить здесь';
+  String get scanner_getNodeAction => 'Узнать подробнее';
 
   @override
   String get scanner_getNodeDisclosure =>
-      'Партнёрская ссылка: каждая покупка поддерживает MeshCore Open.';
+      'Партнёрская ссылка: каждая покупка поддерживает разработку.';
+
+  @override
+  String get scanner_getNodeHide => 'Больше не показывать';
 
   @override
   String get networkMap_settingsSection => 'Карта сети';

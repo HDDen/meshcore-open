@@ -8698,6 +8698,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanner_getNodeDisclosure => '推广链接：每次购买都会支持 MeshCore Open。';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => '网络地图';
 
   @override

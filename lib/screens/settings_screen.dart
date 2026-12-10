@@ -38,6 +38,7 @@ import 'mod_settings_screen.dart';
 import 'message_filter_settings_screen.dart';
 import '../widgets/radio_stats_entry.dart';
 import '../widgets/app_update_controls.dart';
+import '../widgets/settings_node_banner.dart';
 import '../utils/app_build_info.dart';
 import '../widgets/sync_progress_overlay.dart';
 import '../helpers/settings_navigation_target.dart';
@@ -270,6 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const AppUpdateSettingsTile(),
+                const SettingsNodeBanner(),
               ],
             );
           },

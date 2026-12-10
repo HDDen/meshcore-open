@@ -8,6 +8,8 @@
 Node changes require a connected device. Local app-settings backup and restore
 are also available from the scanner menu.
 
+After **Check for updates**, a node information card opens [Luchik](https://luchik.mcoadvanced.ru?from=mcoapp) in the external browser. Its text and link are bundled with the app; displaying the card does not load remote advertising configuration. Purchases through the partner link support development. **Don’t show again** below the disclosure hides the card immediately after saving the `settingsLuchikHide` preference, including on subsequent launches. The same card also appears on **Support development**, after the upstream donation link; there it always remains visible and has no dismissal action, regardless of this preference.
+
 ## MCOa defaults
 
 Defaults apply to new or absent settings. Explicitly saved values are retained;

@@ -9112,14 +9112,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanner_getNodeBody =>
-      'Wallet-sized, runs MeshCore, dual-band GPS, waterproof, 5-day battery.';
+      'nRF, backlit 2.9″–4.28″ e-ink display, joystick + on-screen keyboard, visual chat interface, MCOimg, MCOtxt and Cyr2Lat support, standalone operation without a smartphone, battery from 2000 mAh lasting about 5 days, pocket-sized.';
 
   @override
-  String get scanner_getNodeAction => 'Get one here';
+  String get scanner_getNodeAction => 'Learn more';
 
   @override
   String get scanner_getNodeDisclosure =>
-      'Affiliate link: each purchase supports MeshCore Open.';
+      'Affiliate link: each purchase supports development.';
+
+  @override
+  String get scanner_getNodeHide => 'Don\'t show again';
 
   @override
   String get networkMap_settingsSection => 'Network map';

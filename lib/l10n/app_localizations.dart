@@ -15284,20 +15284,26 @@ abstract class AppLocalizations {
   /// No description provided for @scanner_getNodeBody.
   ///
   /// In en, this message translates to:
-  /// **'Wallet-sized, runs MeshCore, dual-band GPS, waterproof, 5-day battery.'**
+  /// **'nRF, backlit 2.9″–4.28″ e-ink display, joystick + on-screen keyboard, visual chat interface, MCOimg, MCOtxt and Cyr2Lat support, standalone operation without a smartphone, battery from 2000 mAh lasting about 5 days, pocket-sized.'**
   String get scanner_getNodeBody;
 
   /// No description provided for @scanner_getNodeAction.
   ///
   /// In en, this message translates to:
-  /// **'Get one here'**
+  /// **'Learn more'**
   String get scanner_getNodeAction;
 
   /// No description provided for @scanner_getNodeDisclosure.
   ///
   /// In en, this message translates to:
-  /// **'Affiliate link: each purchase supports MeshCore Open.'**
+  /// **'Affiliate link: each purchase supports development.'**
   String get scanner_getNodeDisclosure;
+
+  /// No description provided for @scanner_getNodeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get scanner_getNodeHide;
 
   /// No description provided for @networkMap_settingsSection.
   ///

@@ -12,14 +12,15 @@ import '../theme/mesh_theme.dart';
 // without importing UI code.
 export '../helpers/node_banner_availability.dart' show getNodeBannerAvailable;
 
-/// Bottom banner on the connect screen pointing new users at a node to buy.
+/// Node promotion shared by the retained scanner and local settings entry.
 /// Its link (and optionally its text) comes from the `_banner` DNS TXT
 /// record; it stays hidden until that loads, and when the lookup fails or the
 /// record turns it off.
 class GetNodeBanner extends StatefulWidget {
   final Future<NodeBannerConfig?> Function()? loadConfig;
+  final Widget? footer;
 
-  const GetNodeBanner({super.key, this.loadConfig});
+  const GetNodeBanner({super.key, this.loadConfig, this.footer});
 
   @override
   State<GetNodeBanner> createState() => _GetNodeBannerState();
@@ -44,7 +45,7 @@ class _GetNodeBannerState extends State<GetNodeBanner> {
         setState(() => _config = config);
       }
     } catch (_) {
-      // Loading a nonessential banner must not break the connection screen.
+      // Loading a nonessential banner must not break its host screen.
     }
   }
 
@@ -61,7 +62,7 @@ class _GetNodeBannerState extends State<GetNodeBanner> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: Material(
           color: scheme.primaryContainer,
           shape: RoundedRectangleBorder(
@@ -109,7 +110,7 @@ class _GetNodeBannerState extends State<GetNodeBanner> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       onPressed: open,
-                      icon: const Icon(Icons.shopping_cart_outlined, size: 22),
+                      icon: const Icon(Icons.info_outline, size: 22),
                       label: Text(config.action ?? l10n.scanner_getNodeAction),
                     ),
                   ),
@@ -123,6 +124,10 @@ class _GetNodeBannerState extends State<GetNodeBanner> {
                       ),
                     ),
                   ),
+                  if (widget.footer != null) ...[
+                    const SizedBox(height: 6),
+                    Center(child: widget.footer),
+                  ],
                 ],
               ),
             ),

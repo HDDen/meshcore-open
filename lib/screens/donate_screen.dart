@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../helpers/link_handler.dart';
 import '../l10n/l10n.dart';
+import '../widgets/settings_node_banner.dart';
 
 class DonateScreen extends StatelessWidget {
   const DonateScreen({super.key});
@@ -57,6 +58,8 @@ class DonateScreen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               _DonateLink(url: upstreamUrl),
+              const SizedBox(height: 24),
+              const SettingsNodeBanner(dismissible: false),
             ],
           ),
         ),

@@ -9252,6 +9252,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enlace de afiliado: cada compra apoya a MeshCore Open.';
 
   @override
+  String get scanner_getNodeHide => 'Don\'t show again';
+
+  @override
   String get networkMap_settingsSection => 'Mapa de la red';
 
   @override
