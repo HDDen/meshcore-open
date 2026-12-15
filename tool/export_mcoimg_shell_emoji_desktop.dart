@@ -65,7 +65,7 @@ Future<void> _capture() async {
         throw StateError('Frozen desktop reference differs: ${entry.key}');
       }
     }
-    print('Verified existing desktop reference; nothing regenerated.');
+    stdout.writeln('Verified existing desktop reference; nothing regenerated.');
     return;
   }
   final loader = FontLoader(MCOImageV4TextRendering.fontFamily)
@@ -129,7 +129,7 @@ Future<void> _capture() async {
   })}\n', flush: true);
   if (destination.existsSync()) { throw StateError('Refusing to overwrite desktop reference'); }
   stage.renameSync(destination.path);
-  print('Captured 18 desktop emoji references in ../MCOimg-Windows-shell-extension/tests/fixtures/v4-emoji-desktop.');
+  stdout.writeln('Captured 18 desktop emoji references in ../MCOimg-Windows-shell-extension/tests/fixtures/v4-emoji-desktop.');
 }
 
 Future<void> main() async {

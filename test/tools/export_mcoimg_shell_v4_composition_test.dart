@@ -156,7 +156,7 @@ void main() {
       final m = jsonDecode(File('${destination.path}/manifest.json').readAsStringSync()) as Map<String, dynamic>;
       expect(m['schema'], 1); expect(m['cases'], _count); expect(m['sources'], hashes);
       expect(sha256.convert(File('${destination.path}/cases.bin').readAsBytesSync()).toString(), m['binarySha256']);
-      print('Verified existing immutable composition corpus; no pixels regenerated.');
+      stdout.writeln('Verified existing immutable composition corpus; no pixels regenerated.');
       return;
     }
     final loader = FontLoader(MCOImageV4TextRendering.fontFamily)..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
@@ -212,6 +212,6 @@ void main() {
     File('${stage.path}/manifest.json').writeAsStringSync(manifest, flush: true);
     if (destination.existsSync()) { throw StateError('Refusing to replace existing composition baseline'); }
     stage.renameSync(destination.path);
-    print('Captured $_count composition references; native renderer and existing baselines unchanged.');
+    stdout.writeln('Captured $_count composition references; native renderer and existing baselines unchanged.');
   }, skip: !_enabled);
 }

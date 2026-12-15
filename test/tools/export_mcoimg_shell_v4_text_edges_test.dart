@@ -23,7 +23,7 @@ class _Layer {
   final String text;
   final int stroke, font, align, width, x, y;
   const _Layer(this.text, {this.stroke = 1, this.font = 16, this.align = 1,
-    this.width = 96, this.x = 8, this.y = 0});
+    this.width = 96, this.x = 8}) : y = 0;
 }
 
 class _Case {
@@ -230,7 +230,7 @@ void main() {
       for (final (file, key) in [('cases.bin', 'binarySha256'), ('layout.json', 'layoutSha256')]) {
         expect(sha256.convert(File('${destination.path}/$file').readAsBytesSync()).toString(), manifest[key]);
       }
-      print('Verified existing immutable text-edge bundle; no rendering or writes performed.');
+      stdout.writeln('Verified existing immutable text-edge bundle; no rendering or writes performed.');
       return;
     }
     final loader = FontLoader(MCOImageV4TextRendering.fontFamily)..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
@@ -314,6 +314,6 @@ void main() {
     File('${stage.path}/manifest.json').writeAsStringSync(manifest, flush: true);
     if (destination.existsSync()) { throw StateError('Refusing to replace existing text-edge baseline'); }
     stage.renameSync(destination.path);
-    print('Captured $_count supplemental text references; existing corpora and native renderer unchanged.');
+    stdout.writeln('Captured $_count supplemental text references; existing corpora and native renderer unchanged.');
   }, skip: !_enabled);
 }

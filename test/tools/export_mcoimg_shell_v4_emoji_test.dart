@@ -68,7 +68,7 @@ void main() {
       for (final entry in previews.entries) {
         expect(sha256.convert(File('$_directory/${entry.key}').readAsBytesSync()).toString(), entry.value);
       }
-      print('Verified immutable emoji reference; no files regenerated.');
+      stdout.writeln('Verified immutable emoji reference; no files regenerated.');
       return;
     }
     final loader = FontLoader(MCOImageV4TextRendering.fontFamily)
@@ -132,6 +132,6 @@ void main() {
     })}\n', flush: true);
     if (destination.existsSync()) { throw StateError('Refusing to overwrite emoji reference'); }
     stage.renameSync(destination.path);
-    print('Captured 18 three-layer emoji references and PNG previews. Inspect emoji-0-a0.png before native changes.');
+    stdout.writeln('Captured 18 three-layer emoji references and PNG previews. Inspect emoji-0-a0.png before native changes.');
   }, skip: !_enabled || !Platform.isWindows, timeout: const Timeout(Duration(minutes: 10)));
 }

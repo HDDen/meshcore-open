@@ -95,7 +95,7 @@ Future<void> _capture() async {
         throw StateError('Frozen scaling reference differs: ${entry.key}');
       }
     }
-    print('Verified existing scaled reference; nothing regenerated.');
+    stdout.writeln('Verified existing scaled reference; nothing regenerated.');
     return;
   }
   final loader = FontLoader(MCOImageV4TextRendering.fontFamily)..addFont(rootBundle.load('assets/fonts/Inter.ttf'));
@@ -158,7 +158,7 @@ Future<void> _capture() async {
   })}\n', flush: true);
   if (destination.existsSync()) { throw StateError('Refusing to overwrite scaled reference'); }
   stage.renameSync(destination.path);
-  print('Captured 21 scaled references and 7 PNGs in ../MCOimg-Windows-shell-extension/tests/fixtures/v4-scaled-desktop.');
+  stdout.writeln('Captured 21 scaled references and 7 PNGs in ../MCOimg-Windows-shell-extension/tests/fixtures/v4-scaled-desktop.');
 }
 
 Future<void> main() async {

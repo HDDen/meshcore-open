@@ -47,7 +47,7 @@ class _Program {
   final void Function(_Bits, int) emit;
   final bool preset;
   final List<int> tail;
-  _Program(this.name, this.emit, {this.preset = true, this.tail = const []});
+  _Program(this.name, this.emit) : preset = true, tail = const [];
 }
 
 List<_Program> _programs() => [
