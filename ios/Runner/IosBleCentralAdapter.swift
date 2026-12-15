@@ -157,9 +157,10 @@ final class IosBleCentralAdapter: NSObject, CBCentralManagerDelegate, CBPeripher
       result(FlutterError(code: "not_connected", message: "BLE central is not connected", details: nil))
       return
     }
-    let writeType: CBCharacteristicWriteType = rx.properties.contains(.writeWithoutResponse)
-      ? .withoutResponse
-      : .withResponse
+    guard let writeType = IosBleWritePolicy.type(for: data, properties: rx.properties) else {
+      result(FlutterError(code: "write_unsupported", message: "BLE RX characteristic does not support write", details: nil))
+      return
+    }
     let maxWriteLength = peripheral.maximumWriteValueLength(for: writeType)
     guard data.count <= maxWriteLength else {
       result(FlutterError(code: "frame_too_large", message: "BLE frame exceeds native write limit", details: maxWriteLength))

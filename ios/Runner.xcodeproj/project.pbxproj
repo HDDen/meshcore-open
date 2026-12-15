@@ -13,6 +13,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7C2A71042C0A100100123456 /* IosBleProxyAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2A71032C0A100100123456 /* IosBleProxyAdapter.swift */; };
 		7C2A71062C0A100100123456 /* IosBleCentralAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2A71052C0A100100123456 /* IosBleCentralAdapter.swift */; };
+		D02A4E1012344B12AABBCC01 /* IosBleWritePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D02A4E1012344B12AABBCC02 /* IosBleWritePolicy.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -84,6 +85,7 @@
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7C2A71032C0A100100123456 /* IosBleProxyAdapter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IosBleProxyAdapter.swift; sourceTree = "<group>"; };
 		7C2A71052C0A100100123456 /* IosBleCentralAdapter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IosBleCentralAdapter.swift; sourceTree = "<group>"; };
+		D02A4E1012344B12AABBCC02 /* IosBleWritePolicy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = IosBleWritePolicy.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7C2A71032C0A100100123456 /* IosBleProxyAdapter.swift */,
 				7C2A71052C0A100100123456 /* IosBleCentralAdapter.swift */,
+				D02A4E1012344B12AABBCC02 /* IosBleWritePolicy.swift */,
 				7C2A71102C0A100100123456 /* IosPresentationMonitor.swift */,
 				7C2A71122C0A100100123456 /* IosPresentationGpuGuard.swift */,
 				7C2A71202C0A100100123456 /* IosBackgroundExecution.swift */,
@@ -489,6 +492,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				7C2A71042C0A100100123456 /* IosBleProxyAdapter.swift in Sources */,
 				7C2A71062C0A100100123456 /* IosBleCentralAdapter.swift in Sources */,
+				D02A4E1012344B12AABBCC01 /* IosBleWritePolicy.swift in Sources */,
 				7C2A71112C0A100100123456 /* IosPresentationMonitor.swift in Sources */,
 				7C2A71132C0A100100123456 /* IosPresentationGpuGuard.swift in Sources */,
 				7C2A71212C0A100100123456 /* IosBackgroundExecution.swift in Sources */,

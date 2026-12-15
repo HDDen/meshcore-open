@@ -8,7 +8,7 @@ The app supports three transports, all sharing the same command/response protoco
 
 | Transport | Method | Implementation |
 |---|---|---|
-| Bluetooth LE | Nordic UART Service (NUS) GATT | `flutter_blue_plus` |
+| Bluetooth LE | Nordic UART Service (NUS) GATT | `flutter_blue_plus`; native CoreBluetooth on iOS |
 | USB Serial | Packet-framed serial | `MeshCoreUsbManager` |
 | TCP | Packet-framed socket | `MeshCoreTcpConnector` |
 
@@ -18,7 +18,19 @@ The app supports three transports, all sharing the same command/response protoco
 - **RX Characteristic** (write to device): `6e400002-b5a3-f393-e0a9-e50e24dcca9e`
 - **TX Characteristic** (notify from device): `6e400003-b5a3-f393-e0a9-e50e24dcca9e`
 
-Raw `Uint8List` payloads are written directly to the RX characteristic. Writes use "write without response" if supported, falling back to "write with response".
+Raw `Uint8List` payloads are written directly to the RX characteristic. Ordinary
+commands prefer "write without response" when supported. `CMD_SYNC_NEXT_MESSAGE`
+(`0x0A`), including its fragment-ACK variant, instead uses "write with response"
+whenever the RX characteristic supports it. A characteristic supporting only
+"write without response" keeps that fallback. Both the Dart BLE path and the
+native iOS CoreBluetooth path follow this rule; a characteristic with neither
+write property is rejected before sending.
+
+For acknowledged writes, the native iOS send Future completes on
+`didWriteValueFor`, propagating its error. A GATT write acknowledgement does not
+confirm receipt or durable storage of the queued message. Queue processing still
+awaits message handling/persistence before requesting the next item; foreground
+recovery does not forcibly cancel an in-progress history write.
 
 ### USB and TCP Framing
 

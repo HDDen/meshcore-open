@@ -1,9 +1,45 @@
+import CoreBluetooth
 import Flutter
 import UIKit
 import XCTest
 @testable import Runner
 
 class RunnerTests: XCTestCase {
+
+  func testQueueReadsPreferWriteAcknowledgement() {
+    let properties: CBCharacteristicProperties = [.write, .writeWithoutResponse]
+    for frame in [Data([0x0A]), Data([0x0A, 0x01, 0x34, 0x12, 0x02])] {
+      XCTAssertEqual(IosBleWritePolicy.type(for: frame, properties: properties), .withResponse)
+    }
+  }
+
+  func testOtherCommandsKeepWriteWithoutResponsePreference() {
+    let properties: CBCharacteristicProperties = [.write, .writeWithoutResponse]
+    for command in [UInt8(0x01), 0x04, 0x0B, 0x16] {
+      XCTAssertEqual(IosBleWritePolicy.type(for: Data([command]), properties: properties), .withoutResponse)
+    }
+    XCTAssertEqual(IosBleWritePolicy.type(for: Data(), properties: properties), .withoutResponse)
+  }
+
+  func testQueueReadsSupportCharacteristicsWithoutAcknowledgedWrites() {
+    for frame in [Data([0x0A]), Data([0x0A, 0x01, 0x34, 0x12, 0x02])] {
+      XCTAssertEqual(IosBleWritePolicy.type(for: frame, properties: [.writeWithoutResponse]), .withoutResponse)
+    }
+  }
+
+  func testWriteOnlyCharacteristicsUseAcknowledgedWritesForAllCommands() {
+    for command in [UInt8(0x01), 0x04, 0x0A, 0x0B] {
+      XCTAssertEqual(IosBleWritePolicy.type(for: Data([command]), properties: [.write]), .withResponse)
+    }
+  }
+
+  func testReadOnlyOrNotifyCharacteristicsRejectWrites() {
+    let cases: [CBCharacteristicProperties] = [[], [.read], [.notify], [.read, .notify]]
+    for properties in cases {
+      XCTAssertNil(IosBleWritePolicy.type(for: Data([0x0A]), properties: properties))
+      XCTAssertNil(IosBleWritePolicy.type(for: Data([0x01]), properties: properties))
+    }
+  }
 
   // Только публичный native API: этот engine не запускает Dart entrypoint.
   // Продолжение работающего Dart и отсутствие glyph corruption здесь не проверяются.
