@@ -3,19 +3,62 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/l10n/app_localizations.dart';
+import 'package:meshcore_open/meshseq/meshseq_codec.dart';
 import 'package:meshcore_open/meshseq/meshseq_message.dart';
 import 'package:meshcore_open/meshseq/meshseq_playback.dart';
 
 const sample = 'sq1:#fKAyc7W0pXd1Em&+"uJPY"';
 void main() {
-  testWidgets('remounting the playing melody restores Stop without closing audio', (tester) async {
+  testWidgets('loop can be changed before playing without opening audio', (tester) async {
+    final semantics = tester.ensureSemantics();
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final player = MeshseqPlayback.instance, song = MeshseqCodec.decodeText(sample);
+    final initial = player.loopFor(sample, song);
+    var audioCalls = 0;
+    const channel = MethodChannel('mco_advanced/meshseq_audio');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) {
+      audioCalls++; return SynchronousFuture<Object?>(null);
+    });
+    try {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: MeshseqMessage(text: sample, style: const TextStyle(fontSize: 14),
+          proseBuilder: (plain) => Text(plain)))));
+      final button = find.widgetWithIcon(IconButton, Icons.repeat_rounded);
+      final timeline = tester.widget<Semantics>(find.byKey(const ValueKey('meshseq-seek-semantics')));
+      expect(timeline.properties.value, isNotEmpty);
+      expect(timeline.properties.increasedValue, isNotEmpty);
+      expect(timeline.properties.decreasedValue, timeline.properties.value);
+      expect(timeline.properties.onIncrease, isNotNull);
+      expect(timeline.properties.onDecrease, isNotNull);
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<IconButton>(button).isSelected, initial);
+      await tester.tap(button); await tester.pump();
+      expect(tester.widget<IconButton>(button).isSelected, !initial);
+      expect(player.activeKey, isNull); expect(audioCalls, 0);
+      await tester.tap(button); await tester.pump();
+      expect(tester.widget<IconButton>(button).isSelected, initial);
+      expect(audioCalls, 0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      try {
+        if (player.loopFor(sample, song) != initial) { await player.toggleLoop(sample, song); }
+      } finally {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+        debugDefaultTargetPlatformOverride = null;
+        semantics.dispose();
+      }
+    }
+  });
+  testWidgets('remounting restores Pause and pausing preserves the current position', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance;
     const channel = MethodChannel('mco_advanced/meshseq_audio');
-    var audioCalls = 0;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (_) {
-      audioCalls++;
-      return SynchronousFuture<Object?>(null);
+    final audioCalls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) {
+      audioCalls.add(call.method);
+      return SynchronousFuture<Object?>(call.method == 'position' ? 0 : null);
     });
     Widget card() => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -25,19 +68,28 @@ void main() {
     // Widget lifecycle is tested with existing playback state; the real worker
     // and audio writes are covered by meshseq_playback_test.dart.
     player.activeKey = sample;
+    player.position = .25;
     try {
       await tester.pumpWidget(card());
-      expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       expect(player.activeKey, sample);
-      expect(audioCalls, 0);
+      expect(audioCalls, isEmpty);
       await tester.pumpWidget(card());
-      expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.stop_rounded));
+      expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.pause_rounded));
       await tester.pump();
-      expect(player.activeKey, isNull);
+      expect(player.activeKey, sample);
+      expect(player.isPaused, isTrue);
+      expect(player.position, .25);
       expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
-      expect(audioCalls, 1);
+      expect(audioCalls, ['pause', 'position']);
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pump();
+      expect(player.isPaused, isFalse);
+      expect(player.position, .25);
+      expect(find.byIcon(Icons.pause_rounded), findsOneWidget);
+      expect(audioCalls, ['pause', 'position', 'resume']);
       await tester.pumpWidget(const SizedBox.shrink());
     } finally {
       await player.stop();

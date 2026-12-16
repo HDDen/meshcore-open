@@ -12,6 +12,7 @@ extension type _Context._(JSObject _) implements JSObject {
   external _Buffer createBuffer(int channels, int length, double rate);
   external _Source createBufferSource();
   external JSPromise<JSAny?> resume();
+  external JSPromise<JSAny?> suspend();
   external JSPromise<JSAny?> close();
 }
 extension type _Buffer._(JSObject _) implements JSObject {
@@ -51,6 +52,7 @@ Future<void> write(int id, Uint8List pcm) async {
   final source = context.createBufferSource();
   source.buffer = buffer; source.connect(context.destination);
   source.onended = ((JSAny? event) { source.disconnect(); source.onended = null; }).toJS;
+  if (_written == 0) { _start = context.currentTime + .02; _next = _start; }
   _next = math.max(_next, context.currentTime);
   source.start(_next); _next += count / _rate; _written += count;
 }
@@ -58,6 +60,14 @@ Future<int> position(int id) async {
   final context = _context;
   if (id != _id || context == null) { return 0; }
   return ((context.currentTime - _start) * _rate).floor().clamp(0, _written).toInt();
+}
+Future<void> pause(int id) async {
+  final context = _context;
+  if (id == _id && context != null) { await context.suspend().toDart; }
+}
+Future<void> resume(int id) async {
+  final context = _context;
+  if (id == _id && context != null) { await context.resume().toDart; }
 }
 Future<void> close(int id) async {
   if (id != _id) { return; }

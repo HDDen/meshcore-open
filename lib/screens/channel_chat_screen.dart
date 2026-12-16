@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../meshseq/meshseq_codec.dart';
 import '../meshseq/meshseq_message.dart';
+import '../meshseq/meshseq_draft_preview.dart';
 import '../models/bookmarked_message.dart';
 import '../widgets/message_bookmark.dart';
 import 'dart:convert';
@@ -4933,6 +4934,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
             },
           ),
         if (_imageSendTotal > 0) _buildImageSendProgress(scheme),
+        MeshseqDraftPreview(controller: _textController),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(

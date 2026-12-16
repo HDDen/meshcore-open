@@ -11790,6 +11790,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get meshseq_play => 'Play melody';
 
   @override
+  String get meshseq_pause => 'Pause melody';
+
+  @override
+  String get meshseq_resume => 'Resume melody';
+
+  @override
+  String get meshseq_seek => 'Tap to seek in the melody';
+
+  @override
+  String get meshseq_loopOn => 'Repeat enabled';
+
+  @override
+  String get meshseq_loopOff => 'Repeat disabled';
+
+  @override
+  String get meshseq_draftPreview => 'Listen before sending';
+
+  @override
   String get meshseq_unavailable =>
       'Melody playback is not available on this platform yet';
 

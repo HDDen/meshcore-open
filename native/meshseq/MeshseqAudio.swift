@@ -11,6 +11,8 @@ final class MeshseqAudio {
   private var format: AVAudioFormat?
   private var id: Int64 = -1
   private var written: Int64 = 0
+  private var lastPosition: Int64 = 0
+  private var pausedPosition: Int64?
 
   static func register(messenger: FlutterBinaryMessenger) {
     let sink = MeshseqAudio()
@@ -20,8 +22,14 @@ final class MeshseqAudio {
   private func close() {
     player?.stop(); engine?.stop()
     player = nil; engine = nil; format = nil; id = -1; written = 0
+    lastPosition = 0; pausedPosition = nil
     // The application also owns background audio: do not deactivate or
     // reconfigure its shared AVAudioSession when this individual player stops.
+  }
+  private func framePosition() -> Int64? {
+    guard let p = player, let t = p.lastRenderTime,
+          let playback = p.playerTime(forNodeTime: t) else { return nil }
+    return min(written, max(0, playback.sampleTime))
   }
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     let args = call.arguments as? [String: Any] ?? [:]
@@ -54,12 +62,25 @@ final class MeshseqAudio {
         }
         p.scheduleBuffer(buffer, at: nil, options: [])
         written += Int64(buffer.frameLength)
-        if !p.isPlaying { p.play() }
+        if !p.isPlaying && pausedPosition == nil { p.play() }
         result(nil)
       case "position":
-        guard requested == id, let p = player, let t = p.lastRenderTime,
-              let playback = p.playerTime(forNodeTime: t) else { result(0); return }
-        result(min(written, max(0, playback.sampleTime)))
+        guard requested == id else { result(0); return }
+        lastPosition = pausedPosition ?? framePosition() ?? lastPosition
+        result(lastPosition)
+      case "pause":
+        if requested == id {
+          lastPosition = framePosition() ?? lastPosition
+          player?.pause()
+          pausedPosition = framePosition() ?? lastPosition
+        }
+        result(nil)
+      case "resume":
+        if requested == id {
+          pausedPosition = nil
+          if written > 0 { player?.play() }
+        }
+        result(nil)
       case "close":
         if requested == id { close() }
         result(nil)

@@ -60,6 +60,12 @@ MeshseqAudio::MeshseqAudio(flutter::BinaryMessenger* messenger) {
           : time.wType == TIME_BYTES ? static_cast<uint64_t>(time.u.cb) / 2
           : static_cast<uint64_t>(time.u.ms) * 32000 / 1000;
       Collect(); result->Success(Value(static_cast<int64_t>(std::min(written_, frames))));
+    } else if (call.method_name() == "pause" || call.method_name() == "resume") {
+      if (id == id_ && device_) {
+        const auto status = call.method_name() == "pause" ? waveOutPause(device_) : waveOutRestart(device_);
+        if (status != MMSYSERR_NOERROR) { error(); return; }
+      }
+      result->Success();
     } else if (call.method_name() == "close") {
       if (id == id_) Close();
       result->Success();

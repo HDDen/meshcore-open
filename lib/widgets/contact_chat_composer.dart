@@ -5,6 +5,7 @@ import '../connector/meshcore_protocol.dart';
 import '../helpers/gif_helper.dart';
 import '../helpers/inserted_text_limiter.dart';
 import '../l10n/l10n.dart';
+import '../meshseq/meshseq_draft_preview.dart';
 import '../theme/mesh_theme.dart';
 import '../theme/mcoa_theme_style.dart';
 import 'byte_count_input.dart';
@@ -70,7 +71,9 @@ class ContactChatComposer extends StatelessWidget {
         border: Border(top: BorderSide(color: theme.dividerColor)),
       ),
       child: SafeArea(
-        child: Row(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          MeshseqDraftPreview(controller: controller),
+          Row(
           children: [
             if (actions != null)
               ChatComposerSideAction(child: IconTheme.merge(
@@ -131,6 +134,7 @@ class ContactChatComposer extends StatelessWidget {
             ),
           ],
         ),
+        ]),
       ),
     );
   }

@@ -19601,6 +19601,42 @@ abstract class AppLocalizations {
   /// **'Play melody'**
   String get meshseq_play;
 
+  /// No description provided for @meshseq_pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause melody'**
+  String get meshseq_pause;
+
+  /// No description provided for @meshseq_resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume melody'**
+  String get meshseq_resume;
+
+  /// No description provided for @meshseq_seek.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to seek in the melody'**
+  String get meshseq_seek;
+
+  /// No description provided for @meshseq_loopOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat enabled'**
+  String get meshseq_loopOn;
+
+  /// No description provided for @meshseq_loopOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat disabled'**
+  String get meshseq_loopOff;
+
+  /// No description provided for @meshseq_draftPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen before sending'**
+  String get meshseq_draftPreview;
+
   /// No description provided for @meshseq_unavailable.
   ///
   /// In en, this message translates to:

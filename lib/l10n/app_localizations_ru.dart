@@ -11758,6 +11758,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get meshseq_play => 'Воспроизвести мелодию';
 
   @override
+  String get meshseq_pause => 'Приостановить мелодию';
+
+  @override
+  String get meshseq_resume => 'Продолжить мелодию';
+
+  @override
+  String get meshseq_seek => 'Нажмите для перемотки мелодии';
+
+  @override
+  String get meshseq_loopOn => 'Повтор включён';
+
+  @override
+  String get meshseq_loopOff => 'Повтор выключен';
+
+  @override
+  String get meshseq_draftPreview => 'Прослушать перед отправкой';
+
+  @override
   String get meshseq_unavailable =>
       'Воспроизведение мелодий пока недоступно на этой платформе';
 

@@ -45,6 +45,8 @@ class MeshseqAudio : FlutterPlugin {
                             result.success(null)
                         }
                         "position" -> result.success(if (requested == id) minOf(written, track?.playbackHeadPosition?.toLong()?.and(0xffffffffL) ?: 0L) else 0L)
+                        "pause" -> { if (requested == id) track?.pause(); result.success(null) }
+                        "resume" -> { if (requested == id) track?.play(); result.success(null) }
                         "close" -> { if (requested == id) close(); result.success(null) }
                         else -> result.notImplemented()
                     }
