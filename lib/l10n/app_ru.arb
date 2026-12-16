@@ -4434,5 +4434,14 @@
   "chatCompression_menuTitle": "Сжатие",
   "chatCompression_off": "Выключено",
   "chess_noticeInviteReceived": "{name} предлагает партию в шахматы",
-  "chess_noticeInviteSent": "Вы отправили запрос игры в шахматы"
+  "chess_noticeInviteSent": "Вы отправили запрос игры в шахматы",
+  "meshseq_play": "Воспроизвести мелодию",
+  "meshseq_unavailable": "Воспроизведение мелодий пока недоступно на этой платформе",
+  "meshseq_audioFailed": "Не удалось воспроизвести мелодию",
+  "meshseq_activity": "Активность мелодии (оценка уровней нот и ударных)",
+  "meshseq_unknownPacketSize": "Размер пакета неизвестен",
+  "meshseq_packetBytes": "{bytes} Б",
+  "meshseq_estimatedPacketBytes": "≈{bytes} Б",
+  "@meshseq_packetBytes": {"placeholders": {"bytes": {"type": "int"}}},
+  "@meshseq_estimatedPacketBytes": {"placeholders": {"bytes": {"type": "int"}}}
 }

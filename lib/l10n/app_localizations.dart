@@ -19594,6 +19594,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You sent a request to play chess'**
   String get chess_noticeInviteSent;
+
+  /// No description provided for @meshseq_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play melody'**
+  String get meshseq_play;
+
+  /// No description provided for @meshseq_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Melody playback is not available on this platform yet'**
+  String get meshseq_unavailable;
+
+  /// No description provided for @meshseq_audioFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play the melody'**
+  String get meshseq_audioFailed;
+
+  /// No description provided for @meshseq_activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Melody activity (estimated note and drum levels)'**
+  String get meshseq_activity;
+
+  /// No description provided for @meshseq_unknownPacketSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet size unknown'**
+  String get meshseq_unknownPacketSize;
+
+  /// No description provided for @meshseq_packetBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes} B'**
+  String meshseq_packetBytes(int bytes);
+
+  /// No description provided for @meshseq_estimatedPacketBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'≈{bytes} B'**
+  String meshseq_estimatedPacketBytes(int bytes);
 }
 
 class _AppLocalizationsDelegate

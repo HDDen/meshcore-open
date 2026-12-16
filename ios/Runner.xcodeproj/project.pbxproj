@@ -28,6 +28,7 @@
 		7C2A71252C0A100100123456 /* MCOImmortalizerBackend.m in Sources */ = {isa = PBXBuildFile; fileRef = 7C2A71242C0A100100123456 /* MCOImmortalizerBackend.m */; };
 		7C2A71282C0A100100123456 /* Immortalizer-LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 7C2A71272C0A100100123456 /* Immortalizer-LICENSE */; };
 		7C2A712A2C0A100100123456 /* Immortalizer-NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = 7C2A71292C0A100100123456 /* Immortalizer-NOTICE */; };
+		B02A4E1012344B12AABBCC11 /* MeshseqAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02A4E1012344B12AABBCC12 /* MeshseqAudio.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -109,6 +110,7 @@
 		7C2A71262C0A100100123456 /* MCOImmortalizerBackend.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ImmortalizerBackend/MCOImmortalizerBackend.h"; sourceTree = "<group>"; };
 		7C2A71272C0A100100123456 /* Immortalizer-LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Immortalizer-LICENSE"; path = "ImmortalizerBackend/LICENSE"; sourceTree = "<group>"; };
 		7C2A71292C0A100100123456 /* Immortalizer-NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "Immortalizer-NOTICE"; path = "ImmortalizerBackend/NOTICE.md"; sourceTree = "<group>"; };
+		B02A4E1012344B12AABBCC12 /* MeshseqAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../native/meshseq/MeshseqAudio.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -187,6 +189,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7C2A71032C0A100100123456 /* IosBleProxyAdapter.swift */,
 				7C2A71052C0A100100123456 /* IosBleCentralAdapter.swift */,
+				B02A4E1012344B12AABBCC12 /* MeshseqAudio.swift */,
 				D02A4E1012344B12AABBCC02 /* IosBleWritePolicy.swift */,
 				7C2A71102C0A100100123456 /* IosPresentationMonitor.swift */,
 				7C2A71122C0A100100123456 /* IosPresentationGpuGuard.swift */,
@@ -492,6 +495,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				7C2A71042C0A100100123456 /* IosBleProxyAdapter.swift in Sources */,
 				7C2A71062C0A100100123456 /* IosBleCentralAdapter.swift in Sources */,
+				B02A4E1012344B12AABBCC11 /* MeshseqAudio.swift in Sources */,
 				D02A4E1012344B12AABBCC01 /* IosBleWritePolicy.swift in Sources */,
 				7C2A71112C0A100100123456 /* IosPresentationMonitor.swift in Sources */,
 				7C2A71132C0A100100123456 /* IosPresentationGpuGuard.swift in Sources */,

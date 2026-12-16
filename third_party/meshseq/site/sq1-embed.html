@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sq1 player</title>
+<!--
+  sq1-embed.html: a drop-in sq1 player for apps. Bundle this file and sq1-player.js side by side, load this one in a
+  hidden web view, and call it from native code:
+
+    sq1.play("sq1:...")                  plays it (looping if the sequence's loop bit is set); returns a JSON string
+    sq1.play("sq1:...", {loop: true})    loop: true or false overrides the loop bit
+    sq1.playDatagram("RAx...")           the data of a 0x0180 channel datagram, in base64
+    sq1.stop()                           stops what's playing
+    sq1.info("sq1:...")                  what play would report, without playing (decodes and checks only)
+
+  play, playDatagram and info return a JSON string at once: {"ok":true,"seconds":12.5,"loops":true,"message":"hi",
+  "name":"bob"} (name for a datagram only; message only when the song has one), or {"ok":false,"error":"..."} for
+  text that isn't a valid sequence. They also accept a whole chat message and play its first sequence.
+
+  Events go to the app as JSON strings, through whichever bridge the web view has (all are optional):
+    Android WebView     addJavascriptInterface(obj, "SQ1Bridge"), with a @JavascriptInterface onEvent(String)
+    Flutter             a JavaScriptChannel named "SQ1Bridge"
+    iOS WKWebView       userContentController.add(handler, name: "sq1")
+    React Native        the WebView's onMessage
+    an iframe           window.parent receives them with postMessage
+  {"event":"ready","version":"1.0.0"}, {"event":"playing",...the play result}, {"event":"ended"} (a song that
+  doesn't loop, after its last notes ring out), {"event":"stopped"}, {"event":"error","error":"..."}
+
+  The web view must let audio start without a tap: on Android, settings.mediaPlaybackRequiresUserGesture = false; on
+  iOS, configuration.mediaTypesRequiringUserActionForPlayback = []. Everything runs locally: no network needed.
+-->
+<script src="sq1-player.js"></script>
+</head>
+<body>
+<script>
+(function () {
+  "use strict";
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, out = null, timer = null, endTimer = null, run = 0;
+
+  function send(ev) {
+    const json = JSON.stringify(ev);
+    try {
+      const b = window.SQ1Bridge;
+      if (b && typeof b.postMessage === "function") b.postMessage(json);   // Flutter
+      else if (b && typeof b.onEvent === "function") b.onEvent(json);     // Android addJavascriptInterface
+    } catch (e) {}
+    try { window.webkit.messageHandlers.sq1.postMessage(json); } catch (e) {}  // iOS
+    try { window.ReactNativeWebView.postMessage(json); } catch (e) {}        // React Native
+    try { if (window.parent !== window) window.parent.postMessage(json, "*"); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("sq1", { detail: ev })); } catch (e) {}
+  }
+
+  // a song from an sq1: string, or the first sequence in a chat message
+  function songOf(text) {
+    text = String(text == null ? "" : text).trim();
+    try { return SQ1.decodeText(text); } catch (e) {
+      const found = SQ1.findSequences(text);
+      if (found.length) return found[0].song;
+      throw e;
+    }
+  }
+  function report(song, loop, extra) {
+    const r = { ok: true, seconds: Math.round(SQ1.passSeconds(song) * 1000) / 1000, loops: loop };
+    if (song.message) r.message = song.message;
+    return Object.assign(r, extra || {});
+  }
+  function loopOf(song, opts) {
+    // a pass under a second never loops (SQ1.MIN_LOOP_SECONDS), whatever is asked
+    return opts && typeof opts.loop === "boolean" ? opts.loop && SQ1.passSeconds(song) >= SQ1.MIN_LOOP_SECONDS : SQ1.loops(song);
+  }
+  function fail(e) { const r = { ok: false, error: String((e && e.message) || e) }; return r; }
+
+  function halt(quiet) {
+    run++;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (out) { SQ1.stop(out); out = null; if (!quiet) send({ event: "stopped" }); }
+  }
+
+  async function start(song, loop, result) {
+    halt(true);
+    const mine = ++run;
+    try {
+      if (!ctx) ctx = new AC();
+      if (ctx.state !== "running") await ctx.resume();
+      const o = SQ1.output(ctx);
+      out = o;
+      await SQ1.fit(o, song);
+      if (mine !== run) return;                      // stopped, or something else started, while it was measuring
+      let end = SQ1.play(ctx, song, o);
+      send(Object.assign({ event: "playing" }, result));
+      if (loop) {
+        // the next pass starts exactly at the end of this one, scheduled a couple of seconds early so it's rendered ahead
+        timer = setInterval(() => { if (mine === run && ctx.currentTime > end - 2) end = SQ1.play(ctx, song, o, end); }, 100);
+      } else {
+        endTimer = setTimeout(() => {
+          if (mine !== run) return;
+          out = null; endTimer = null; send({ event: "ended" });
+        }, Math.max(0, (end - ctx.currentTime) * 1000) + 1500);  // the last notes ring out for a moment
+      }
+    } catch (e) {
+      if (mine === run) { halt(true); send({ event: "error", error: fail(e).error }); }
+    }
+  }
+
+  window.sq1 = {
+    version: SQ1.VERSION,
+    info(text, opts) {
+      try { const s = songOf(text); return JSON.stringify(report(s, loopOf(s, opts))); }
+      catch (e) { return JSON.stringify(fail(e)); }
+    },
+    play(text, opts) {
+      let song, r;
+      try { song = songOf(text); r = report(song, loopOf(song, opts)); }
+      catch (e) { const f = fail(e); send(Object.assign({ event: "error" }, { error: f.error })); return JSON.stringify(f); }
+      start(song, r.loops, r);
+      return JSON.stringify(r);
+    },
+    playDatagram(base64, opts) {
+      let song, r;
+      try {
+        const bin = atob(String(base64).replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const d = SQ1.unwrapDatagram(bytes);
+        if (!d) throw new Error("not an sq1 datagram.");
+        song = SQ1.decodeBytes(d.payload);
+        r = report(song, loopOf(song, opts), { name: d.name });
+      } catch (e) { const f = fail(e); send(Object.assign({ event: "error" }, { error: f.error })); return JSON.stringify(f); }
+      start(song, r.loops, r);
+      return JSON.stringify(r);
+    },
+    stop() { halt(false); return "{\"ok\":true}"; },
+  };
+  send({ event: "ready", version: SQ1.VERSION });
+})();
+</script>
+</body>
+</html>

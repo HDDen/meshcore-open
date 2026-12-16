@@ -69,6 +69,7 @@ import UserNotifications
       registrar?.viewController
     })
     if presentationMonitors[messengerId] == nil {
+      MeshseqAudio.register(messenger: binaryMessenger)
       let gpuGuard = IosPresentationGpuGuard(targetProvider: { [weak registrar] in
         // Registrar может ещё не иметь viewController при implicit launch.
         // Проверяем снова при watch/native-переходах, без глобального поиска окон.

@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../meshseq/meshseq_codec.dart';
+import '../meshseq/meshseq_message.dart';
 import '../models/bookmarked_message.dart';
 import '../widgets/message_bookmark.dart';
 import 'dart:convert';
@@ -2010,6 +2012,7 @@ class _ChatScreenState extends State<ChatScreen> {
     String? translationModelId;
     if (BuildFeatures.llmTranslationEnabled &&
         settings.translationEnabled &&
+        !MeshseqCodec.contains(text) &&
         !skipTranslation) {
       final targetLanguageCode = translationService.resolvedTargetLanguageCode(
         Localizations.localeOf(context).languageCode,
@@ -3387,6 +3390,10 @@ class ContactMessageBubble extends StatelessWidget {
                             textColor,
                             textScale,
                           )
+                        else if (MeshseqCodec.contains(bodyText))
+                          MeshseqMessage(text: bodyText, style: TextStyle(color: textColor, fontSize: bodyFontSize * textScale),
+                            packetSize: MeshseqPacketSize.direct(bodyText, hops: message.pathLength),
+                            proseBuilder: (plain) => TranslatedMessageContent(displayText: plain, style: TextStyle(color: textColor, fontSize: bodyFontSize * textScale)))
                         else if (gifId != null)
                           Stack(
                             children: [

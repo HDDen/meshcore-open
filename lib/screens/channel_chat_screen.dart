@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../meshseq/meshseq_codec.dart';
+import '../meshseq/meshseq_message.dart';
 import '../models/bookmarked_message.dart';
 import '../widgets/message_bookmark.dart';
 import 'dart:convert';
@@ -3141,6 +3143,14 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
         ? null
         : widget.previewMessageBodyBuilder?.call(message, textStyle, textScale);
     if (previewBody != null) return previewBody;
+    if (MeshseqCodec.contains(displayText)) {
+      return MeshseqMessage(text: displayText, style: textStyle,
+        packetSize: MeshseqPacketSize.channel(message.text, message.senderName,
+          binaryPayloadBytes: message.wasBinaryTransport ? message.binaryPacketBytes : null,
+          hops: message.pathLength, hashWidth: message.pathHashWidth,
+          scoped: message.packetRegionInfoAvailable ? message.packetRegion != null : null),
+        proseBuilder: (plain) => TranslatedMessageContent(displayText: plain, style: textStyle, textScaler: bodyTextScaler));
+    }
     if (replyMentionName == null || replyMentionName.isEmpty) {
       return TranslatedMessageContent(
         displayText: displayText,
@@ -5299,6 +5309,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
     String? translationModelId;
     if (BuildFeatures.llmTranslationEnabled &&
         settings.translationEnabled &&
+        !MeshseqCodec.contains(text) &&
         !skipTranslation) {
       final targetLanguageCode = translationService.resolvedTargetLanguageCode(
         Localizations.localeOf(context).languageCode,
@@ -5465,6 +5476,12 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
   int? _channelBinaryPayloadBytes(MeshCoreConnector connector, String text) {
     if (!ChannelBinaryDataHelper.canSend) return null;
     final senderName = connector.channelSendName(widget.channel.index);
+    final sequence = MeshseqCodec.standalone(text);
+    if (sequence != null) {
+      if (!connector.supportsChannelData) { return null; }
+      try { return MeshseqCodec.wrap(sequence.payload, senderName, 0).length; } on FormatException { return null; }
+    }
+    if (MeshseqCodec.contains(text)) { return null; }
     final imagePayloadBytes = ChannelBinaryDataHelper.mcoImagePayloadLength(
       text,
       senderName,

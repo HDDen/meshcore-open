@@ -11754,4 +11754,31 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get chess_noticeInviteSent => 'You sent a request to play chess';
+
+  @override
+  String get meshseq_play => 'Play melody';
+
+  @override
+  String get meshseq_unavailable =>
+      'Melody playback is not available on this platform yet';
+
+  @override
+  String get meshseq_audioFailed => 'Could not play the melody';
+
+  @override
+  String get meshseq_activity =>
+      'Melody activity (estimated note and drum levels)';
+
+  @override
+  String get meshseq_unknownPacketSize => 'Packet size unknown';
+
+  @override
+  String meshseq_packetBytes(int bytes) {
+    return '$bytes B';
+  }
+
+  @override
+  String meshseq_estimatedPacketBytes(int bytes) {
+    return '≈$bytes B';
+  }
 }

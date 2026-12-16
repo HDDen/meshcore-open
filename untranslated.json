@@ -508,7 +508,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "de": [
@@ -1020,7 +1027,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "es": [
@@ -1532,7 +1546,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "fr": [
@@ -2044,7 +2065,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "hu": [
@@ -2556,7 +2584,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "it": [
@@ -3068,7 +3103,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "ja": [
@@ -3580,7 +3622,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "ko": [
@@ -4092,7 +4141,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "nl": [
@@ -4604,7 +4660,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "pl": [
@@ -5116,7 +5179,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "pt": [
@@ -5628,7 +5698,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "pt_PT": [
@@ -6053,7 +6130,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "ru": [
@@ -6575,7 +6659,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "sl": [
@@ -7087,7 +7178,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "sv": [
@@ -7599,7 +7697,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "uk": [
@@ -8111,7 +8216,14 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ],
 
   "zh": [
@@ -8623,6 +8735,13 @@
     "channels_routeSaveFailed",
     "channels_routeHopLimit",
     "channels_routeHistoryConfirmed",
-    "channels_routeWidth"
+    "channels_routeWidth",
+    "meshseq_play",
+    "meshseq_unavailable",
+    "meshseq_audioFailed",
+    "meshseq_activity",
+    "meshseq_unknownPacketSize",
+    "meshseq_packetBytes",
+    "meshseq_estimatedPacketBytes"
   ]
 }

@@ -35,6 +35,7 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   RegisterWindowActivationChannel();
+  meshseq_audio_ = std::make_unique<MeshseqAudio>(flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([this]() {
@@ -93,6 +94,7 @@ void FlutterWindow::RestoreAndFocus() {
 void FlutterWindow::OnDestroy() {
   ::KillTimer(GetHandle(), kFirstFrameTimerId);
   if (flutter_controller_) {
+    meshseq_audio_.reset();
     window_activation_channel_.reset();
     flutter_controller_ = nullptr;
   }

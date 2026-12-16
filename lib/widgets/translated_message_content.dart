@@ -8,6 +8,8 @@ import '../helpers/message_markup.dart';
 import '../services/app_settings_service.dart';
 import '../services/chat_text_scale_service.dart';
 import 'formatted_message_text.dart';
+import '../meshseq/meshseq_codec.dart';
+import '../meshseq/meshseq_message.dart';
 
 class TranslatedMessageContent extends StatelessWidget {
   final String displayText;
@@ -50,6 +52,10 @@ class TranslatedMessageContent extends StatelessWidget {
     required String text,
     required TextStyle style,
   }) {
+    if (MeshseqCodec.contains(text)) {
+      return MeshseqMessage(text: text, style: style, packetSize: MeshseqPacketSize.direct(text),
+        proseBuilder: (plain) => _buildBody(context: context, text: plain, style: style));
+    }
     if (!MentionText.has(text) &&
         (!markupEnabled || !MessageMarkup.has(text)) &&
         !CoordinateText.has(text)) {

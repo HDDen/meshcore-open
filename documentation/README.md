@@ -18,6 +18,8 @@ For the optional Linux development environment and profiling tools, see
 
 [Chess over channels](games.md) — games, challenges, spectators and upstream compatibility.
 
+[Мелодии meshseq](meshseq.md) — sq1/GRP_DATA, нативное воспроизведение и проверки владельцем.
+
 ## Table of Contents
 
 1. [Scanner & Connection](scanner-and-connection.md) - BLE scanning, USB serial, and TCP connection with automatic reconnect

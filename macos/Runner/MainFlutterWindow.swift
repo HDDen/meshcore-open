@@ -9,6 +9,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    MeshseqAudio.register(messenger: flutterViewController.engine.binaryMessenger)
 
     let badgeChannel = FlutterMethodChannel(
       name: "meshcore_open/app_badge",

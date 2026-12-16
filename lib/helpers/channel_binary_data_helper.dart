@@ -13,8 +13,9 @@ import 'mcmp_app_codec.dart';
 import 'mcotxt_app_codec.dart';
 import 'mesh_compressor.dart';
 import 'shared_marker_deletions.dart';
+import '../meshseq/meshseq_codec.dart';
 
-enum ChannelBinaryDataKind { mcoImage, mcoImageV3, mcoImageV4, mcmp, mcotxt }
+enum ChannelBinaryDataKind { mcoImage, mcoImageV3, mcoImageV4, mcmp, mcotxt, meshseq }
 
 /// A channel data packet from a namespace this app knows the owner of but
 /// could not read: MCO Advanced's own `0x0120` with a subtype this build does
@@ -182,6 +183,7 @@ class ChannelBinaryDataHelper {
   /// other data type stays ignored, as before.
   static const int meshCoreOpenDataType = 0x0100;
   static const Map<int, String> knownNamespaceOwners = {
+    MeshseqCodec.dataType: 'meshseq',
     meshCoreOpenDataType: 'MeshCore Open',
     appDataType: 'MCO Advanced',
   };
@@ -221,10 +223,20 @@ class ChannelBinaryDataHelper {
     String? replyAuthorName,
     int? replyTimestamp,
     bool allowMarkerPayload = false,
+    bool meshseqEnabled = true,
   }) {
     if (!canSend) return null;
 
     try {
+      final sequence = MeshseqCodec.standalone(text);
+      if (sequence != null) {
+        if (!meshseqEnabled) { return null; }
+        final payload = MeshseqCodec.wrap(sequence.payload, senderName, timestamp ?? DateTime.now().millisecondsSinceEpoch ~/ 1000);
+        if (payload.length > maxChannelDataLength) { return null; }
+        return ChannelBinaryDataOutbound(dataType: MeshseqCodec.dataType, payload: payload,
+          kind: ChannelBinaryDataKind.meshseq, canonicalText: MeshseqCodec.textFromBytes(sequence.payload));
+      }
+      if (MeshseqCodec.contains(text)) { return null; }
       final trimmedLeft = text.trimLeft();
       if (MCOImageV4Codec.isTextPayload(trimmedLeft)) {
         final body = const MCOImageV4Codec().refreshPacketNonce(
@@ -447,7 +459,7 @@ class ChannelBinaryDataHelper {
     if (!canSend) return null;
     try {
       final trimmed = text.trim();
-      if (trimmed.startsWith('g:') ||
+      if (MeshseqCodec.contains(text) || trimmed.startsWith('g:') ||
           trimmed.startsWith('m:') ||
           trimmed.startsWith('V1|') ||
           trimmed.startsWith(MCOImageCodec.prefix) ||
@@ -478,7 +490,7 @@ class ChannelBinaryDataHelper {
     if (!canSend) return null;
     try {
       final trimmed = text.trim();
-      if (trimmed.startsWith('g:') ||
+      if (MeshseqCodec.contains(text) || trimmed.startsWith('g:') ||
           trimmed.startsWith('m:') ||
           trimmed.startsWith('V1|') ||
           trimmed.startsWith(MCOImageCodec.prefix) ||
@@ -507,7 +519,7 @@ class ChannelBinaryDataHelper {
     if (!canSend) return null;
     try {
       final trimmed = text.trim();
-      if (trimmed.startsWith('g:') ||
+      if (MeshseqCodec.contains(text) || trimmed.startsWith('g:') ||
           trimmed.startsWith('m:') ||
           trimmed.startsWith('V1|') ||
           trimmed.startsWith(MCOImageCodec.prefix) ||
@@ -590,6 +602,15 @@ class ChannelBinaryDataHelper {
     required Uint8List payload,
   }) {
     if (!enabled) return null;
+    if (dataType == MeshseqCodec.dataType) {
+      try {
+        final value = MeshseqCodec.unwrap(payload);
+        if (value == null) { return null; }
+        return ChannelBinaryDataInbound(senderName: value.name, text: MeshseqCodec.textFromBytes(value.song.payload),
+          timestamp: value.time == 0 ? DateTime.now() : DateTime.fromMillisecondsSinceEpoch(value.time * 1000),
+          wasMcmpCompressed: false, payloadLength: payload.length, kind: ChannelBinaryDataKind.meshseq);
+      } on FormatException { return null; }
+    }
     if (dataType == appDataType) return null;
     final kind = _kindForDataType(dataType);
     if (kind == null) return null;

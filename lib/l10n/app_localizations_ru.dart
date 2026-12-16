@@ -11753,4 +11753,31 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chess_noticeInviteSent => 'Вы отправили запрос игры в шахматы';
+
+  @override
+  String get meshseq_play => 'Воспроизвести мелодию';
+
+  @override
+  String get meshseq_unavailable =>
+      'Воспроизведение мелодий пока недоступно на этой платформе';
+
+  @override
+  String get meshseq_audioFailed => 'Не удалось воспроизвести мелодию';
+
+  @override
+  String get meshseq_activity =>
+      'Активность мелодии (оценка уровней нот и ударных)';
+
+  @override
+  String get meshseq_unknownPacketSize => 'Размер пакета неизвестен';
+
+  @override
+  String meshseq_packetBytes(int bytes) {
+    return '$bytes Б';
+  }
+
+  @override
+  String meshseq_estimatedPacketBytes(int bytes) {
+    return '≈$bytes Б';
+  }
 }

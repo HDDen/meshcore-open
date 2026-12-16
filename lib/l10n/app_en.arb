@@ -5998,5 +5998,14 @@
   "chatCompression_off": "Off",
   "chess_noticeInviteReceived": "{name} offers a game of chess",
   "chess_noticeInviteSent": "You sent a request to play chess",
-  "@chess_noticeInviteReceived": {"placeholders": {"name": {"type": "String"}}}
+  "@chess_noticeInviteReceived": {"placeholders": {"name": {"type": "String"}}},
+  "meshseq_play": "Play melody",
+  "meshseq_unavailable": "Melody playback is not available on this platform yet",
+  "meshseq_audioFailed": "Could not play the melody",
+  "meshseq_activity": "Melody activity (estimated note and drum levels)",
+  "meshseq_unknownPacketSize": "Packet size unknown",
+  "meshseq_packetBytes": "{bytes} B",
+  "meshseq_estimatedPacketBytes": "≈{bytes} B",
+  "@meshseq_packetBytes": {"placeholders": {"bytes": {"type": "int"}}},
+  "@meshseq_estimatedPacketBytes": {"placeholders": {"bytes": {"type": "int"}}}
 }

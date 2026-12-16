@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'meshseq/meshseq_license.dart';
 import 'l10n/locale_tag.dart';
 import 'helpers/legacy_offline_binding.dart';
 import 'helpers/startup_tcp_autoconnect.dart';
@@ -627,6 +628,7 @@ class ImageStreamReassembler extends MaintainedImageReassembler {
 }
 
 void _registerThirdPartyLicenses() {
+  registerMeshseqLicense();
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
       <String>['Open-Meteo Elevation API Data'],

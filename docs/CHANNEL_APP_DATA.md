@@ -96,6 +96,7 @@ value of its own before publishing.
 | `0x0110`–`0x011F` | Ripple | ignored |
 | `0x0120` | **MCO Advanced** | the envelope below |
 | `0x0130`–`0x013F` | StreamSensor | ignored |
+| `0x0180` | meshseq | revision 4 becomes `sq1:` text and a melody card; unrecognized data is retained as a placeholder |
 | other values in `0x0100`–`0xFEFF` | requested by pull request to the registry | ignored |
 | `0xFF00`–`0xFFFF` | development and proof of concept, no request needed | ignored, except the two legacy values below |
 
@@ -261,3 +262,11 @@ is kept, not dropped:
   the node does not know is left to the client untouched;
   `src/helpers/mcotxt/MCOtxtEncoder.h` builds the `0x03` envelope for text the
   node re-encodes on the app's behalf.
+
+## meshseq (`0x0180`)
+
+The separate meshseq namespace carries a varuint-prefixed sender name,
+`0x44`, a u32 LE send time and the original revision-4 `sq1:` payload bytes.
+It is not a subtype of namespace `0x0120`. See the [pinned meshseq format](../third_party/meshseq/SPEC.md)
+and [usage/verification guide](../documentation/meshseq.md). The exact envelope
+is retained as `rawPayload` for history, deduplication and MC1 reactions.

@@ -70,6 +70,9 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (!flutterEngine.plugins.has(MeshseqAudio::class.java)) {
+            flutterEngine.plugins.add(MeshseqAudio())
+        }
         if (!flutterEngine.plugins.has(CpuPolicyBridge::class.java)) {
             flutterEngine.plugins.add(CpuPolicyBridge())
         }

@@ -207,6 +207,7 @@ import '../utils/lora_airtime.dart';
 import '../utils/platform_info.dart';
 import 'meshcore_uuids.dart';
 import 'meshcore_protocol.dart';
+import '../meshseq/meshseq_codec.dart';
 import '../games/chess/chess_direct.dart';
 import 'pending_command_replies.dart';
 import 'raw_packet.dart';
@@ -10541,6 +10542,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
                 senderName: senderName,
               )
             : ChannelBinaryDataHelper.tryEncodeOutbound(
+                meshseqEnabled: supportsChannelData,
                 text: containerText,
                 senderName: senderName,
                 mcmpEnabled: isChannelMcmpEnabled(channel.index),
@@ -12258,6 +12260,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
             senderName: senderName,
           )
         : ChannelBinaryDataHelper.tryEncodeOutbound(
+                meshseqEnabled: supportsChannelData,
             text: containerText,
             senderName: senderName,
             mcmpEnabled: isChannelMcmpEnabled(channel.index),
@@ -17908,7 +17911,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   /// authenticated by its transport and a room post by the author key prefix
   /// the server attaches, so neither needs the envelope.
   bool _isMcmpSignableText(String text, {bool allowMarkerPayload = false}) {
-    if (text.isEmpty) return false;
+    if (text.isEmpty || MeshseqCodec.contains(text)) return false;
     final trimmedLeft = text.trimLeft();
     final trimmed = text.trim();
     return !MCOImageV4Codec.isTextPayload(trimmedLeft) &&
@@ -18240,6 +18243,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     String? replyToText,
     String? replyToMessageId,
   }) async {
+    if (MeshseqCodec.contains(text)) { return text; }
     final hasReplyPair = replyAuthorName != null && replyTimestamp != null;
     final effectiveReplyName = hasReplyPair ? replyAuthorName : null;
     final effectiveReplyTimestamp = hasReplyPair ? replyTimestamp : null;
@@ -18346,6 +18350,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   }) {
     // A reply anchor names its author in a room; in a direct chat both ends
     // are known and the author travels empty, as in the async variant.
+    if (MeshseqCodec.contains(text)) { return text; }
     final hasReplyPair = replyAuthorName != null && replyTimestamp != null;
     final anchorAuthor = !hasReplyPair
         ? null
@@ -18461,6 +18466,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     String text, {
     bool estimateSignatureOverhead = true,
   }) {
+    if (MeshseqCodec.contains(text)) { return text; }
     final trimmedLeft = text.trimLeft();
     final trimmed = text.trim();
     final isMarkerPayload = SharedMarkerDeletion.isMarkerPayload(trimmed);
@@ -19017,7 +19023,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     int? binaryPayloadBytes,
   }) {
     final trimmed = originalText.trim();
-    if (trimmed.startsWith('g:') || trimmed.startsWith('m:')) return null;
+    if (MeshseqCodec.contains(originalText) || trimmed.startsWith('g:') || trimmed.startsWith('m:')) return null;
     // MCMP v3: the ratio is computed over the compressed text segment only,
     // excluding container metadata (timestamp, signature, reply anchor). The
     // segment is identical for the binary and Base91 transports.
@@ -20448,6 +20454,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     String text,
     int timestamp,
   ) {
+    if (MeshseqCodec.contains(text)) { return text; }
     final key = peer.publicKeyHex;
     if (peer.type == advTypeRoom &&
         isContactMcmpEnabled(key) &&
