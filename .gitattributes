@@ -2,3 +2,4 @@
 *.aab filter=lfs diff=lfs merge=lfs -text
 *.so filter=lfs diff=lfs merge=lfs -text
 *.jar filter=lfs diff=lfs merge=lfs -text
+test/native/meshseq_linux/*.sh text eol=lf

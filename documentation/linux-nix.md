@@ -18,7 +18,7 @@ nix develop
 flutter --version
 dart --version
 command -v flutter dart clang clang++ cmake ninja pkg-config
-pkg-config --exists gtk+-3.0 glib-2.0 gio-2.0 sysprof-capture-4 libsecret-1
+pkg-config --exists gtk+-3.0 glib-2.0 gio-2.0 sysprof-capture-4 libsecret-1 libpulse libpulse-mainloop-glib
 ```
 
 Flutter supplies its matching Dart SDK. Linux uses wrapped Clang with the Nix
@@ -26,6 +26,15 @@ headers and linker environment. CMake, Ninja and pkg-config are native build
 tools; Sysprof capture headers and libsecret are included for Linux. The shell
 leaves pkg-config discovery and the bundle install prefix to their respective
 build tools.
+
+Meshseq playback additionally uses the asynchronous PulseAudio client and its
+GLib integration (`libpulse` and `libpulse-mainloop-glib`, Ubuntu build package
+`libpulse-dev`). The Nix shell includes `libpulseaudio`. At runtime a user-session
+PulseAudio server or PipeWire's PulseAudio-compatible server is required; the
+application does not start or bundle a server. ALSA-only playback is unsupported.
+The regular Flutter bundle expects these client libraries on the host; AppImage
+dependency collection handles their ELF dependencies. See [meshseq verification](meshseq.md)
+for the isolated null-sink test and manual playback acceptance procedure.
 
 Entering the shell prints Android SDK instructions if the SDK is missing. It
 does not execute those instructions, run Flutter commands, change the selected

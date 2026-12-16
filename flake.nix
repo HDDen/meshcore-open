@@ -43,6 +43,7 @@
           ] ++ pkgs.lib.optional hasPackagedFlutter pkgs.flutter
             ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
             pkgs.libsysprof-capture
+            pkgs.libpulseaudio
             # Optional private builds use flutter_secure_storage_linux.
             pkgs.libsecret
           ];

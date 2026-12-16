@@ -11,8 +11,9 @@ const sample = 'sq1:#fKAyc7W0pXd1Em&+"uJPY"';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('mco_advanced/meshseq_audio');
-  test('one-second writes keep a bounded reserve and reduce idle position polls', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+  for (final platform in [TargetPlatform.android, TargetPlatform.linux]) {
+  test('one-second writes keep a bounded reserve and reduce idle position polls on $platform', () async {
+    debugDefaultTargetPlatformOverride = platform;
     final player = MeshseqPlayback.instance, key = Object();
     final song = MeshseqCodec.decodeText(sample);
     final filled = Completer<void>(), refilled = Completer<void>();
@@ -56,6 +57,7 @@ void main() {
       }
     }
   });
+  }
   test('pause retains audio and position, and resume uses the same output', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance, key = Object();

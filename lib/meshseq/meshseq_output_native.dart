@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('mco_advanced/meshseq_audio');
 bool get supported => {
-  TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS, TargetPlatform.windows,
+  TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS, TargetPlatform.windows, TargetPlatform.linux,
 }.contains(defaultTargetPlatform);
 Future<void> open(int id, int rate) => _channel.invokeMethod<void>('open', {'id': id, 'rate': rate});
 Future<void> write(int id, Uint8List pcm) => _channel.invokeMethod<void>('write', {'id': id, 'pcm': pcm});

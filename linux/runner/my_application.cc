@@ -1,4 +1,5 @@
 #include "my_application.h"
+#include "meshseq_audio.h"
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -102,6 +103,10 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  auto* audio = new MeshseqAudio(fl_engine_get_binary_messenger(fl_view_get_engine(view)));
+  g_object_set_data_full(G_OBJECT(view), "meshseq-audio", audio, [](gpointer data) {
+    delete static_cast<MeshseqAudio*>(data);
+  });
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

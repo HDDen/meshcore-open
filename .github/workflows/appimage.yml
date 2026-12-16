@@ -63,7 +63,7 @@ jobs:
             librsvg2-dev libgirepository1.0-dev libgtk-3-bin libgdk-pixbuf2.0-bin \
             libgdk-pixbuf-2.0-dev dpkg-dev patchelf file desktop-file-utils xdg-user-dirs \
             shellcheck libssl-dev libunwind-dev libvulkan-dev libgl1-mesa-dev \
-            libasound2-dev libsecret-1-dev libgpg-error0
+            libasound2-dev libpulse-dev libsecret-1-dev libgpg-error0
       - uses: actions/cache@v4
         with:
           path: ~/.cache/mco-advanced/appimage
