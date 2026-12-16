@@ -32,6 +32,8 @@ class MeshseqPercussion {
   double _phase = 0, _clap = .0001;
   static final _sine = List<double>.generate(2048, (i) => math.sin(i * 2 * math.pi / 2048));
   bool get finished => _at >= length;
+  /// Remaining lifetime estimate, matching MC1's percussion allocation policy.
+  double get activity => math.max(0.0, 1 - _at / length);
   double next() {
     _noise ^= (_noise << 13) & 0x7fffffff;
     _noise ^= _noise >> 17;

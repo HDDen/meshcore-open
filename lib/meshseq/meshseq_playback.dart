@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'meshseq_output_native.dart' if (dart.library.js_interop) 'meshseq_output_web.dart' as output;
 
 import 'meshseq_codec.dart';
+import 'meshseq_audio_chunk.dart';
 import 'meshseq_render_start.dart';
 import 'meshseq_synth.dart';
 
@@ -16,12 +17,12 @@ void _renderWorker(List<Object> input) async {
     final synth = MeshseqSynth(MeshseqCodec.decode(input[1] as Uint8List), loop: input[2] as bool);
     await prepareMeshseqStart(synth, input[3] as int);
     reply.send(requests.sendPort);
-    requests.listen((message) {
+    requests.listen((message) async {
       try {
         final (frames, loop) = message as (int, bool);
         synth.loop = loop;
-        final bytes = synth.render(frames);
-        reply.send((TransferableTypedData.fromList([bytes]), synth.passStarts));
+        final chunk = (await renderMeshseqAudioChunk(synth, frames))!;
+        reply.send((TransferableTypedData.fromList([chunk.pcm]), chunk.passStarts));
       } catch (_) { reply.send(null); }
     });
   } catch (_) { reply.send(null); requests.close(); }
@@ -34,7 +35,9 @@ void _renderWorker(List<Object> input) async {
 class MeshseqPlayback extends ChangeNotifier {
   MeshseqPlayback._();
   static final instance = MeshseqPlayback._();
-  static const rate = 32000, chunkFrames = 3200;
+  static const rate = 32000, chunkFrames = rate;
+  static const lookaheadFrames = rate * 3 ~/ 2;
+  static const positionInterval = Duration(milliseconds: 250);
   int _epoch = 0;
   Isolate? _worker;
   ReceivePort? _port;
@@ -198,15 +201,18 @@ class MeshseqPlayback extends ChangeNotifier {
         final buffered = scheduled - played;
         if (buffered > 0 && progressClock.elapsed > const Duration(seconds: 5)) { throw StateError('meshseq audio stalled'); }
         if (ended && buffered <= 0) { break; }
-        if (buffered >= rate * .3 || ended) {
-          await Future<void>.delayed(const Duration(milliseconds: 80));
+        if (buffered >= lookaheadFrames || ended) {
+          await Future<void>.delayed(positionInterval);
           continue;
         }
         Uint8List pcm;
         if (browserSynth != null) {
           browserSynth.loop = _activeLoop;
-          pcm = browserSynth.render(chunkFrames);
-          _passStarts.addAll(browserSynth.passStarts);
+          final chunk = await renderMeshseqAudioChunk(browserSynth, chunkFrames,
+            yieldBetweenBatches: true, isCancelled: () => id != _epoch);
+          if (chunk == null) { return; }
+          pcm = chunk.pcm;
+          _passStarts.addAll(chunk.passStarts);
         } else {
           final replies = messages!;
           request!.send((chunkFrames, _activeLoop));

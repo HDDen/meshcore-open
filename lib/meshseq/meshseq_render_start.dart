@@ -12,9 +12,9 @@ Future<bool> prepareMeshseqStart(MeshseqSynth synth, int frames, {
   var remaining = frames;
   while (remaining > 0 && !synth.done) {
     if (isCancelled?.call() == true) { return false; }
-    final pcm = synth.render(math.min<int>(8192, remaining));
-    if (pcm.isEmpty) { break; }
-    remaining -= pcm.length ~/ 2;
+    final advanced = synth.advance(math.min<int>(8192, remaining));
+    if (advanced == 0) { break; }
+    remaining -= advanced;
     await Future<void>.delayed(Duration.zero);
   }
   return isCancelled?.call() != true;

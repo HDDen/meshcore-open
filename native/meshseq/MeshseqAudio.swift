@@ -49,7 +49,7 @@ final class MeshseqAudio {
         result(nil)
       case "write":
         guard requested == id else { result(nil); return }
-        guard let pcm = args["pcm"] as? FlutterStandardTypedData, pcm.data.count <= 16384,
+        guard let pcm = args["pcm"] as? FlutterStandardTypedData, pcm.data.count <= 64000,
               pcm.data.count % 2 == 0, let f = format, let p = player,
               let buffer = AVAudioPCMBuffer(pcmFormat: f, frameCapacity: AVAudioFrameCount(pcm.data.count / 2)),
               let output = buffer.floatChannelData?[0] else { throw NSError(domain: "meshseq", code: 2) }

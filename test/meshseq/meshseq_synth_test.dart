@@ -76,7 +76,7 @@ void main() {
     final other = MeshseqSynth(song, loop: true);
     final first = render(looping, looping.passFrames * 2, 2048);
     final second = render(other, other.passFrames * 2, 127);
-    expect(first, second); expect(looping.activeVoices, lessThanOrEqualTo(48));
+    expect(first, second); expect(looping.activeVoices, lessThanOrEqualTo(64));
     looping.stop(); other.stop();
   });
   test('loop preserves release tails like an explicitly repeated score', () {

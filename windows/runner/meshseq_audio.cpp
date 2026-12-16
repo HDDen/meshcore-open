@@ -39,7 +39,7 @@ MeshseqAudio::MeshseqAudio(flutter::BinaryMessenger* messenger) {
       Collect();
       const auto* value = Field(args, "pcm");
       const auto* pcm = value ? std::get_if<std::vector<uint8_t>>(value) : nullptr;
-      if (!device_ || !pcm || pcm->empty() || pcm->size() > 16384 || pcm->size() % 2 || buffers_.size() >= 8) {
+      if (!device_ || !pcm || pcm->empty() || pcm->size() > 64000 || pcm->size() % 2 || buffers_.size() >= 8) {
         error(); return;
       }
       auto buffer = std::make_unique<Buffer>();

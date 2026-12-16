@@ -27,7 +27,7 @@ class MeshseqAudio : FlutterPlugin {
                             track = AudioTrack.Builder()
                                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                                 .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                                .setBufferSizeInBytes(maxOf(minimum, rate * 2))
+                                .setBufferSizeInBytes(maxOf(minimum, rate * 6))
                                 .setTransferMode(AudioTrack.MODE_STREAM).build()
                             check(track!!.state == AudioTrack.STATE_INITIALIZED)
                             id = requested; written = 0
@@ -37,7 +37,7 @@ class MeshseqAudio : FlutterPlugin {
                         "write" -> {
                             if (requested == id) {
                                 val pcm = call.argument<ByteArray>("pcm") ?: error("PCM required")
-                                require(pcm.size <= 16384 && pcm.size % 2 == 0)
+                                require(pcm.size <= 64000 && pcm.size % 2 == 0)
                                 val count = track?.write(pcm, 0, pcm.size, AudioTrack.WRITE_NON_BLOCKING) ?: -1
                                 check(count == pcm.size) { "Audio buffer unavailable" }
                                 written += count / 2

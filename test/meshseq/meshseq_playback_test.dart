@@ -11,6 +11,51 @@ const sample = 'sq1:#fKAyc7W0pXd1Em&+"uJPY"';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('mco_advanced/meshseq_audio');
+  test('one-second writes keep a bounded reserve and reduce idle position polls', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final player = MeshseqPlayback.instance, key = Object();
+    final song = MeshseqCodec.decodeText(sample);
+    final filled = Completer<void>(), refilled = Completer<void>();
+    var written = 0, played = 0, writes = 0, polls = 0;
+    final sizes = <int>[];
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'write') {
+        final bytes = ((call.arguments as Map)['pcm'] as Uint8List).length;
+        sizes.add(bytes); written += bytes ~/ 2; writes++;
+        expect(written - played, lessThanOrEqualTo(
+          MeshseqPlayback.lookaheadFrames + MeshseqPlayback.chunkFrames));
+        if (writes == 2) { filled.complete(); }
+        if (writes == 3) { refilled.complete(); }
+      }
+      if (call.method == 'position') { polls++; return played; }
+      return null;
+    });
+    Future<void>? playing;
+    try {
+      if (!player.loopFor(key, song)) { await player.toggleLoop(key, song); }
+      playing = player.play(key, song);
+      await Future.any<void>([
+        filled.future,
+        playing.then((_) { throw StateError('Playback ended before filling its reserve'); }),
+      ]).timeout(const Duration(seconds: 10));
+      final before = polls;
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(writes, 2);
+      expect(polls - before, lessThanOrEqualTo(6));
+      played = MeshseqPlayback.rate;
+      await refilled.future.timeout(const Duration(seconds: 10));
+      expect(sizes, everyElement(64000));
+      expect(player.failed, isFalse);
+    } finally {
+      try {
+        await player.stop();
+        if (playing != null) { await playing.timeout(const Duration(seconds: 10)); }
+      } finally {
+        binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+        debugDefaultTargetPlatformOverride = null;
+      }
+    }
+  });
   test('pause retains audio and position, and resume uses the same output', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance, key = Object();
@@ -36,6 +81,7 @@ void main() {
     });
     Future<void>? playing;
     try {
+      if (!player.loopFor(key, song)) { await player.toggleLoop(key, song); }
       playing = player.play(key, song);
       await Future.any<void>([
         firstWrite.future,
@@ -177,14 +223,15 @@ void main() {
         firstWrite.future,
         playing.then((_) { throw StateError('Playback ended before its first PCM write'); }),
       ]).timeout(const Duration(seconds: 10));
-      final before = writes, closedBefore = closed;
+      final before = writes, closedBefore = closed, positionBefore = player.position;
       for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden,
         AppLifecycleState.paused, AppLifecycleState.detached, AppLifecycleState.resumed]) {
         binding.handleAppLifecycleStateChanged(state);
         expect(player.activeKey, key, reason: '$state must not stop audio');
       }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      expect(writes, greaterThan(before));
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      expect(writes, greaterThanOrEqualTo(before));
+      expect(player.position, greaterThan(positionBefore));
       expect(closed, closedBefore);
       expect(player.activeKey, key);
       expect(player.failed, isFalse);

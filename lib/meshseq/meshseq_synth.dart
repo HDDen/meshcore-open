@@ -124,11 +124,28 @@ class MeshseqSynth {
   }
   void stop() { _stopped = true; _active.clear(); _events.clear(); }
   Uint8List render(int frames) {
+    final count = _frameCount(frames);
+    final pcm = Uint8List(count * 2);
+    _advance(count, ByteData.sublistView(pcm));
+    return pcm;
+  }
+
+  /// Advances the same voices and effects as [render], without producing PCM.
+  /// Returns the number of frames advanced, which may be shorter at the end.
+  int advance(int frames) {
+    final count = _frameCount(frames);
+    _advance(count, null);
+    return count;
+  }
+
+  int _frameCount(int frames) {
     if (frames < 1 || frames > 8192) { throw RangeError.range(frames, 1, 8192); }
     _passStarts.clear();
-    if (done) { return Uint8List(0); }
-    final count = loop ? frames : math.min(frames, renderFrames - _at);
-    final pcm = Uint8List(count * 2), view = ByteData.sublistView(pcm);
+    if (done) { return 0; }
+    return loop ? frames : math.min(frames, renderFrames - _at);
+  }
+
+  void _advance(int count, ByteData? view) {
     for (var i = 0; i < count; i++, _at++, _renderedFrames++) {
       // The next pass starts on time while the previous pass's release/echo
       // keeps sounding, just as scheduling SQ1.play again into the same output.
@@ -139,11 +156,19 @@ class MeshseqSynth {
       while (_event < _events.length && _events[_event].frame <= _at) {
         final event = _events[_event++];
         final drum = event.drum >= 0;
-        var count = 0, oldest = -1;
+        var count = 0, weakest = -1;
+        var activity = double.infinity;
         for (var k = 0; k < _active.length; k++) {
-          if ((_active[k].event.drum >= 0) == drum) { count++; if (oldest < 0) { oldest = k; } }
+          final voice = _active[k];
+          if ((voice.event.drum >= 0) == drum) {
+            count++;
+            final estimate = voice.activity;
+            if (weakest < 0 || estimate < activity) {
+              weakest = k; activity = estimate;
+            }
+          }
         }
-        if (count >= (drum ? 16 : 32)) { _active.removeAt(oldest); }
+        if (count >= (drum ? 16 : 48)) { _active.removeAt(weakest); }
         _active.add(_Voice(event, sampleRate));
       }
       var value = 0.0;
@@ -152,10 +177,12 @@ class MeshseqSynth {
         value += v.next();
         if (v.finished) { _active.removeAt(j); }
       }
-      value = meshseqMasterSample(value);
-      view.setInt16(i * 2, (value * 32767).round().clamp(-32767, 32767).toInt(), Endian.little);
+      // Output conversion has no feedback into voices, filters or echo.
+      if (view != null) {
+        value = meshseqMasterSample(value);
+        view.setInt16(i * 2, (value * 32767).round().clamp(-32767, 32767).toInt(), Endian.little);
+      }
     }
-    return pcm;
   }
 }
 
@@ -184,5 +211,6 @@ class _Voice {
   MeshseqInstrumentVoice? _instrument;
   MeshseqPercussion? _percussion;
   bool get finished => _percussion?.finished ?? _instrument!.finished;
+  double get activity => (_percussion?.activity ?? _instrument!.activity) * event.gain;
   double next() => (_percussion?.next() ?? _instrument!.next()) * event.gain;
 }

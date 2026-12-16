@@ -118,6 +118,8 @@ class MeshseqInstrumentVoice {
   static List<List<double>>? _vectorLayers(Map<String, dynamic> r) =>
     (r['st'] as List?)?.map((v) => (v as List).map((n) => (n as num).toDouble()).toList()).toList();
   bool get finished => _at >= length;
+  /// Envelope estimate for voice allocation, independent of oscillator phase.
+  double get activity => _amplitude;
   double _ratioAt(int frame) {
     var cents = 0.0;
     if (_arp == null) {
