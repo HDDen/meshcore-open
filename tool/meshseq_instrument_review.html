@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meshseq: сравнение инструментов</title>
+<style>
+body{font:17px system-ui;max-width:780px;margin:40px auto;padding:0 20px;background:#15191e;color:#eee}
+button,select{font:inherit;padding:12px;margin:8px 8px 8px 0}audio{width:100%}pre{white-space:pre-wrap}
+</style>
+<h1>Сравнение 128 инструментов meshseq</h1>
+<p>Одна нота C4, одна секунда, 32 кГц, с полным затуханием. Эталон рассчитывается неизменённым JS meshseq в браузере. Нативный WAV создаётся отдельной командой экспорта.</p>
+<label>Программа GM (с нуля): <select id="program"></select></label>
+<p><button id="reference">Играть оригинал</button><button id="native">Играть наш</button><button id="stop">Стоп</button></p>
+<audio id="audio" controls></audio><p id="status" role="status">Выберите инструмент.</p>
+<details><summary>Рецепт оригинала</summary><pre id="recipe"></pre></details>
+<script src="../third_party/meshseq/site/sq1-player.js"></script>
+<script>
+'use strict';
+const families = ['Piano','Chromatic percussion','Organ','Guitar','Bass','Strings','Ensemble','Brass','Reed','Pipe','Synth lead','Synth pad','Synth effects','Folk','Pitched percussion','Sound effects'];
+const select = document.querySelector('#program'), audio = document.querySelector('#audio');
+const status = document.querySelector('#status'), recipe = document.querySelector('#recipe');
+for (let i=0;i<128;i++) { const option=document.createElement('option'); option.value=i; option.textContent=`${i}: ${families[i>>3]} / ${i%8+1}`; select.append(option); }
+let context=null, source=null, revision=0;
+function stop() { revision++; audio.pause(); audio.currentTime=0; if(source){try{source.stop();}catch{}source.disconnect();source=null;} }
+function chosen() { stop(); recipe.textContent=JSON.stringify(SQ1.INSTRUMENTS[+select.value],null,2); }
+select.onchange=chosen; document.querySelector('#stop').onclick=stop;
+document.querySelector('#native').onclick=async()=>{
+  stop(); audio.src=`../build/meshseq-instrument-review/${select.value.padStart(3,'0')}.wav`;
+  try { await audio.play(); status.textContent='Наш PCM-синтезатор'; }
+  catch(e) { status.textContent='Не удалось открыть WAV: сначала выполните экспорт. '+e.message; }
+};
+document.querySelector('#reference').onclick=async()=>{
+  stop(); const token=revision, program=+select.value;
+  try {
+    context ||= new AudioContext(); await context.resume();
+    const r=SQ1.INSTRUMENTS[program], end=r.rev?1:Math.max(.03,1-.02);
+    const seconds=.05+end+(r.r??.1)*4+.05+(r.echo?r.echo[0]*6:0);
+    const offline=new OfflineAudioContext(1,Math.ceil(seconds*32000),32000);
+    SQ1.voiceNote(offline,SQ1.output(offline),program,60,.05,1);
+    status.textContent='Расчёт оригинального рецепта…';
+    const buffer=await offline.startRendering();
+    if(token!==revision)return;
+    source=context.createBufferSource(); source.buffer=buffer; source.connect(context.destination);
+    source.onended=()=>{if(token===revision&&source){source.disconnect();source=null;}};
+    source.start(); status.textContent='Оригинал meshseq (Web Audio)';
+  } catch(e) { status.textContent='Ошибка оригинального рендера: '+e.message; }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+chosen();
+</script>
+</html>
