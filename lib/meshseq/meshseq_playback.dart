@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
@@ -17,8 +18,10 @@ void _renderWorker(List<Object> input) async {
     reply.send(requests.sendPort);
     requests.listen((message) {
       try {
-        final bytes = synth.render(message as int);
-        reply.send(TransferableTypedData.fromList([bytes]));
+        final (frames, loop) = message as (int, bool);
+        synth.loop = loop;
+        final bytes = synth.render(frames);
+        reply.send((TransferableTypedData.fromList([bytes]), synth.passStarts));
       } catch (_) { reply.send(null); }
     });
   } catch (_) { reply.send(null); requests.close(); }
@@ -40,6 +43,9 @@ class MeshseqPlayback extends ChangeNotifier {
   bool failed = false;
   Object? failedKey;
   bool _activeLoop = false;
+  int _loopRevision = 0;
+  final _passStarts = Queue<int>();
+  int _audiblePassStart = 0;
   bool isPaused = false;
   MeshseqSong? _activeSong;
   double _startSeconds = 0;
@@ -53,13 +59,14 @@ class MeshseqPlayback extends ChangeNotifier {
 
   Future<void> toggleLoop(Object key, MeshseqSong song) async {
     final enabled = !loopFor(key, song);
-    final offset = activeKey == key ? position : 0.0;
     _loopOverrides.remove(key);
     _loopOverrides[key] = enabled;
     if (_loopOverrides.length > 96) { _loopOverrides.remove(_loopOverrides.keys.first); }
     if (activeKey == key) {
-      await _start(key, song, enabled, offset, paused: isPaused);
-    } else { notifyListeners(); }
+      _activeLoop = enabled;
+      _loopRevision++;
+    }
+    notifyListeners();
   }
 
   Future<void> seek(Object key, MeshseqSong song, double fraction) =>
@@ -90,8 +97,7 @@ class MeshseqPlayback extends ChangeNotifier {
       await output.pause(id);
       final frames = await output.position(id);
       if (id == _epoch && isPaused && song != null) {
-        final elapsed = _startSeconds + frames / rate;
-        position = _activeLoop ? elapsed % song.playSeconds : elapsed.clamp(0, song.playSeconds).toDouble();
+        _updatePosition(song, frames);
         notifyListeners();
       }
     } catch (_) { await _controlFailure(id, key); }
@@ -116,6 +122,14 @@ class MeshseqPlayback extends ChangeNotifier {
     final closing = stop(), generation = _epoch;
     await closing;
     if (generation == _epoch) { failed = true; failedKey = key; notifyListeners(); }
+  }
+
+  void _updatePosition(MeshseqSong song, int playedFrames) {
+    final frame = (_startSeconds * rate).round() + playedFrames;
+    while (_passStarts.isNotEmpty && _passStarts.first <= frame) {
+      _audiblePassStart = _passStarts.removeFirst();
+    }
+    position = ((frame - _audiblePassStart) / rate).clamp(0, song.playSeconds).toDouble();
   }
 
   Future<void> _start(Object key, MeshseqSong song, bool loop, double offset, {bool paused = false}) async {
@@ -165,6 +179,7 @@ class MeshseqPlayback extends ChangeNotifier {
       var lastPlayed = 0;
       final progressClock = Stopwatch()..start();
       var ended = false;
+      var appliedLoopRevision = _loopRevision;
       while (id == _epoch) {
         if (isPaused) {
           await _pauseSignal?.future;
@@ -173,8 +188,11 @@ class MeshseqPlayback extends ChangeNotifier {
         }
         final played = await output.position(id);
         if (id != _epoch) { break; }
-        final elapsed = startSeconds + played / rate;
-        position = loop ? elapsed % song.playSeconds : elapsed.clamp(0, song.playSeconds).toDouble();
+        if (appliedLoopRevision != _loopRevision) {
+          ended = false;
+          appliedLoopRevision = _loopRevision;
+        }
+        _updatePosition(song, played);
         notifyListeners();
         if (played != lastPlayed) { lastPlayed = played; progressClock.reset(); }
         final buffered = scheduled - played;
@@ -186,13 +204,17 @@ class MeshseqPlayback extends ChangeNotifier {
         }
         Uint8List pcm;
         if (browserSynth != null) {
+          browserSynth.loop = _activeLoop;
           pcm = browserSynth.render(chunkFrames);
+          _passStarts.addAll(browserSynth.passStarts);
         } else {
           final replies = messages!;
-          request!.send(chunkFrames);
-          if (!await replies.moveNext() || replies.current is! TransferableTypedData) { throw StateError('meshseq render chunk'); }
+          request!.send((chunkFrames, _activeLoop));
+          if (!await replies.moveNext() || replies.current is! (TransferableTypedData, List<int>)) { throw StateError('meshseq render chunk'); }
           if (id != _epoch) { break; }
-          pcm = (replies.current as TransferableTypedData).materialize().asUint8List();
+          final (data, passStarts) = replies.current as (TransferableTypedData, List<int>);
+          pcm = data.materialize().asUint8List();
+          _passStarts.addAll(passStarts);
         }
         if (pcm.isEmpty) { ended = true; continue; }
         if (isPaused) { await _pauseSignal?.future; progressClock.reset(); }
@@ -213,6 +235,7 @@ class MeshseqPlayback extends ChangeNotifier {
   }
   Future<void> _close(int id) => output.close(id);
   void _release() {
+    _passStarts.clear(); _audiblePassStart = 0;
     _pauseSignal?.complete(); _pauseSignal = null; _pauseTransition = null;
     _worker?.kill(priority: Isolate.immediate); _worker = null;
     _port?.close(); _port = null;

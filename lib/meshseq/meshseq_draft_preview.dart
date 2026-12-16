@@ -24,7 +24,7 @@ class MeshseqDraftPreview extends StatelessWidget {
               children: [
                 Text(AppLocalizations.of(context).meshseq_draftPreview,
                   style: Theme.of(context).textTheme.labelMedium),
-                MeshseqMessage(text: text, showPacketSize: false,
+                MeshseqMessage(text: text, showPacketSize: false, expandWidth: true,
                   style: Theme.of(context).textTheme.bodyMedium ?? const TextStyle(fontSize: 14),
                   proseBuilder: (_) => const SizedBox.shrink()),
               ],

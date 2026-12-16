@@ -91,9 +91,7 @@ void main() {
       expect(player.isPaused, isTrue);
       expect(player.position, closeTo(song.playSeconds * .75, 1 / MeshseqPlayback.rate));
       final oldLoop = player.loopFor(key, song);
-      pausedOutput = Completer<void>();
-      tasks.add(player.toggleLoop(key, song));
-      await pausedOutput.future.timeout(const Duration(seconds: 10));
+      await player.toggleLoop(key, song);
       expect(player.isPaused, isTrue); expect(player.loopFor(key, song), !oldLoop);
       await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(writes, before);
@@ -106,7 +104,7 @@ void main() {
       }
     }
   });
-  test('seek and loop changes replace queued audio and preserve the selected position', () async {
+  test('seek replaces audio but repeat changes keep the same output and position', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance, key = Object();
     final song = MeshseqCodec.decodeText(sample);
@@ -114,8 +112,10 @@ void main() {
     final tasks = <Future<void>>[];
     var ready = Completer<void>();
     var opens = 0;
+    var closes = 0;
     binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'open') { opens++; }
+      if (call.method == 'close') { closes++; }
       if (call.method == 'write' && !ready.isCompleted) { ready.complete(); }
       return call.method == 'position' ? 0 : null;
     });
@@ -133,16 +133,15 @@ void main() {
       await waitForWrite(seeking);
       await initial.timeout(const Duration(seconds: 10));
       expect(player.activeKey, key); expect(opens, 2);
-      ready = Completer<void>();
-      final toggling = player.toggleLoop(key, song); tasks.add(toggling);
-      await waitForWrite(toggling);
-      await seeking.timeout(const Duration(seconds: 10));
+      final previousCloses = closes;
+      await player.toggleLoop(key, song);
       expect(player.loopFor(key, song), !originalLoop);
       expect(player.position, closeTo(expected, 1 / MeshseqPlayback.rate));
       expect(song.loops, originalLoop);
-      expect(opens, 3);
+      expect(opens, 2);
+      expect(closes, previousCloses);
       await player.stop();
-      await toggling.timeout(const Duration(seconds: 10));
+      await seeking.timeout(const Duration(seconds: 10));
       expect(player.activeKey, isNull);
     } finally {
       try {

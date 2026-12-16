@@ -29,12 +29,13 @@ class MeshseqPacketSize {
 /// Keeps prose outside protocol tokens on the normal text/mention rendering path.
 class MeshseqMessage extends StatelessWidget {
   const MeshseqMessage({super.key, required this.text, required this.style,
-    required this.proseBuilder, this.packetSize, this.showPacketSize = true});
+    required this.proseBuilder, this.packetSize, this.showPacketSize = true, this.expandWidth = false});
   final String text;
   final TextStyle style;
   final Widget Function(String) proseBuilder;
   final MeshseqPacketSize? packetSize;
   final bool showPacketSize;
+  final bool expandWidth;
   @override
   Widget build(BuildContext context) {
     final tokens = MeshseqCodec.find(text);
@@ -49,8 +50,10 @@ class MeshseqMessage extends StatelessWidget {
     }
     final tail = text.substring(at).trim();
     if (tail.isNotEmpty) { children.add(proseBuilder(tail)); }
-    return ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: Column(
-      mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: children));
+    final content = Column(mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    return expandWidth ? SizedBox(width: double.infinity, child: content)
+        : ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: content);
   }
 }
 
@@ -122,7 +125,8 @@ class _PlayerState extends State<_Player> {
             icon: Icon(_active && !_paused ? Icons.pause_rounded : Icons.play_arrow_rounded)),
           const SizedBox(width: 8),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            LayoutBuilder(builder: (context, constraints) {
+            Row(children: [
+              Expanded(child: LayoutBuilder(builder: (context, constraints) {
               final fraction = _active ? _player.position / widget.song.playSeconds : 0.0;
               void seek(double value) => unawaited(_player.seek(_key, widget.song, value));
               String seekValue(double value) =>
@@ -144,19 +148,27 @@ class _PlayerState extends State<_Player> {
                     child: CustomPaint(painter: _ActivityPainter(_levels, color, fraction))),
                 )),
               );
-            }),
+              })),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: _looping ? l10n.meshseq_loopOn : l10n.meshseq_loopOff,
+                isSelected: _looping,
+                iconSize: 18,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size(32, 32),
+                  minimumSize: const Size(32, 32),
+                  padding: const EdgeInsets.all(4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                color: _looping ? color : color.withValues(alpha: .5),
+                onPressed: !MeshseqPlayback.supported ? null : () => unawaited(_player.toggleLoop(_key, widget.song)),
+                icon: const Icon(Icons.repeat_rounded),
+              ),
+            ]),
             const SizedBox(height: 4),
             Text('${_active ? '${_duration(_player.position)} / ' : ''}${_duration(widget.song.playSeconds)}${widget.showPacketSize ? ' · $byteLabel' : ''}',
               style: widget.style.copyWith(fontSize: 12, color: color.withValues(alpha: .7))),
           ])),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: _looping ? l10n.meshseq_loopOn : l10n.meshseq_loopOff,
-            isSelected: _looping,
-            color: _looping ? color : color.withValues(alpha: .5),
-            onPressed: !MeshseqPlayback.supported ? null : () => unawaited(_player.toggleLoop(_key, widget.song)),
-            icon: const Icon(Icons.repeat_rounded),
-          ),
         ]),
         if (_player.failed && _player.failedKey == _key && !_active) Text(l10n.meshseq_audioFailed, style: widget.style.copyWith(fontSize: 12)),
       ]));

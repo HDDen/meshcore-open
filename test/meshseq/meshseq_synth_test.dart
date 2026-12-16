@@ -14,6 +14,46 @@ Uint8List render(MeshseqSynth synth, int frames, int chunk) {
   return output.toBytes();
 }
 void main() {
+  MeshseqSong sustained(int passes) => MeshseqSong({
+    'bpm':120,'spq':4,'bar':0,
+    'parts':[{'voice':97,'end':8 * passes,'notes':[
+      for (var i = 0; i < passes; i++) {'s':8 * i,'l':8,'p':60},
+    ]}],
+    'drums':{'bars':1,'hits':MeshseqCodec.emptyHits(),'extra':[],'order':[],
+      'soft':MeshseqCodec.emptyHits(),'extraSoft':[]},
+  }, Uint8List(0));
+
+  test('enabling repeat keeps PCM continuous across the next pass boundary', () {
+    final song = sustained(1);
+    final changing = MeshseqSynth(song), repeating = MeshseqSynth(song, loop: true);
+    final before = changing.passFrames - 512;
+    expect(render(changing, before, 4096), render(repeating, before, 113));
+    changing.loop = true;
+    expect(changing.render(1024), repeating.render(1024));
+    expect(changing.passStarts, [changing.passFrames]);
+    changing.stop(); repeating.stop();
+  });
+  test('disabling repeat finishes the current pass and preserves its release', () {
+    final changing = MeshseqSynth(sustained(1), loop: true);
+    final explicit = MeshseqSynth(sustained(2));
+    final before = changing.passFrames + 512;
+    expect(render(changing, before, 4096), render(explicit, before, 113));
+    changing.loop = false;
+    final remaining = explicit.renderFrames - before;
+    expect(render(changing, remaining, 127), render(explicit, remaining, 4096));
+    expect(changing.done, isTrue); expect(changing.render(1), isEmpty);
+    changing.stop(); explicit.stop();
+  });
+  test('repeat can be enabled after the final PCM was generated', () {
+    final song = sustained(1), changing = MeshseqSynth(sustained(1));
+    render(changing, changing.renderFrames, 4096);
+    expect(changing.done, isTrue);
+    changing.loop = true;
+    final fresh = MeshseqSynth(song, loop: true);
+    expect(changing.render(128), fresh.render(128));
+    expect(changing.passStarts, [changing.renderFrames]);
+    changing.stop(); fresh.stop();
+  });
   test('chunk boundaries preserve phase, timing and deterministic percussion', () {
     final song = MeshseqCodec.decodeText(sample);
     final a = render(MeshseqSynth(song), 22050, 4096);

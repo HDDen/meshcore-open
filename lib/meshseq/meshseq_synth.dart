@@ -14,12 +14,15 @@ class MeshseqSynth {
   }
   final MeshseqSong song;
   final int sampleRate;
-  final bool loop;
+  bool loop;
   late final int passFrames;
   late final int renderFrames;
   final _events = <_Event>[];
   final _active = <_Voice>[];
   var _at = 0, _event = 0;
+  var _renderedFrames = 0;
+  final _passStarts = <int>[];
+  List<int> get passStarts => _passStarts.isEmpty ? const [] : List<int>.unmodifiable(_passStarts);
   bool _stopped = false;
   int get activeVoices => _active.length;
   bool get done => _stopped || (!loop && _at >= renderFrames);
@@ -122,13 +125,17 @@ class MeshseqSynth {
   void stop() { _stopped = true; _active.clear(); _events.clear(); }
   Uint8List render(int frames) {
     if (frames < 1 || frames > 8192) { throw RangeError.range(frames, 1, 8192); }
+    _passStarts.clear();
     if (done) { return Uint8List(0); }
     final count = loop ? frames : math.min(frames, renderFrames - _at);
     final pcm = Uint8List(count * 2), view = ByteData.sublistView(pcm);
-    for (var i = 0; i < count; i++, _at++) {
+    for (var i = 0; i < count; i++, _at++, _renderedFrames++) {
       // The next pass starts on time while the previous pass's release/echo
       // keeps sounding, just as scheduling SQ1.play again into the same output.
-      if (loop && _at >= passFrames) { _at = 0; _event = 0; }
+      if (loop && _at >= passFrames) {
+        _at = 0; _event = 0;
+        _passStarts.add(_renderedFrames);
+      }
       while (_event < _events.length && _events[_event].frame <= _at) {
         final event = _events[_event++];
         final drum = event.drum >= 0;
