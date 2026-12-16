@@ -43,7 +43,7 @@ class MeshseqMessage extends StatelessWidget {
     for (final token in tokens) {
       final prose = text.substring(at, token.start).trim();
       if (prose.isNotEmpty) { children.add(proseBuilder(prose)); }
-      children.add(_Player(key: ValueKey('${token.start}:${token.text}'), song: token.song, style: style, packetSize: packetSize));
+      children.add(_Player(key: ValueKey('${token.start}:${token.text}'), playbackKey: token.text, song: token.song, style: style, packetSize: packetSize));
       at = token.end;
     }
     final tail = text.substring(at).trim();
@@ -54,7 +54,8 @@ class MeshseqMessage extends StatelessWidget {
 }
 
 class _Player extends StatefulWidget {
-  const _Player({super.key, required this.song, required this.style, this.packetSize});
+  const _Player({super.key, required this.playbackKey, required this.song, required this.style, this.packetSize});
+  final String playbackKey;
   final MeshseqSong song;
   final TextStyle style;
   final MeshseqPacketSize? packetSize;
@@ -63,12 +64,16 @@ class _Player extends StatefulWidget {
 }
 
 class _PlayerState extends State<_Player> {
-  final _key = Object();
+  String get _key => widget.playbackKey;
   final _player = MeshseqPlayback.instance;
   bool _active = false;
   late List<double> _levels;
   @override
-  void initState() { super.initState(); _levels = _activity(widget.song); _player.addListener(_changed); }
+  void initState() {
+    super.initState(); _levels = _activity(widget.song);
+    _active = _player.activeKey == _key;
+    _player.addListener(_changed);
+  }
   void _changed() {
     final active = _player.activeKey == _key;
     if (mounted && (_active || active)) { setState(() { _active = active; }); }
@@ -76,12 +81,12 @@ class _PlayerState extends State<_Player> {
   @override
   void didUpdateWidget(covariant _Player oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _active = _player.activeKey == _key;
     if (!identical(oldWidget.song, widget.song)) { _levels = _activity(widget.song); }
   }
   @override
   void dispose() {
     _player.removeListener(_changed);
-    if (_player.activeKey == _key) { unawaited(_player.stop()); }
     super.dispose();
   }
   String _duration(double seconds) {

@@ -246,6 +246,14 @@ class _Node {
   }) async {
     final connector = _Connector(additionalIdentityInbox: additionalIdentityInbox);
     final settings = settingsOverride ?? AppSettingsService();
+    final retry = MessageRetryService()..retryBackoffMs = (_) => 0;
+    // Test-scoped cleanup runs before the suite resets preferences/database.
+    // In particular, connector disposal flushes/cancels the unread debounce.
+    addTearDown(() {
+      connector.dispose();
+      retry.dispose();
+      if (settingsOverride == null) { settings.dispose(); }
+    });
     await settings.updateSettings(
       settings.settings.copyWith(
         notificationsEnabled: false,
@@ -256,7 +264,6 @@ class _Node {
     connector.attachPathHistoryServiceForTest(
       PathHistoryService(_FakeStorage()),
     );
-    final retry = MessageRetryService()..retryBackoffMs = (_) => 0;
     connector.attachRetryServiceForTest(retry);
     await connector.refreshDeviceInfo();
     connector.handleFrameForTest(_selfInfoFrame(_selfKey, 'Me'));
@@ -407,7 +414,6 @@ Future<void> main() async {
         echoRecovery: false,
         additionalIdentityInbox: inbox,
       );
-      addTearDown(node.connector.dispose);
       final contactFrame = _contactFrame(
         _aliceKey,
         'Alice',
@@ -565,7 +571,6 @@ Future<void> main() async {
         additionalIdentityInbox: inbox,
         settingsOverride: settings,
       );
-      addTearDown(node.connector.dispose);
       final contact = _contactFrame(
         _aliceKey, 'Room', route: flood ? const [] : const [0x10, 0x20],
       )..[33] = advTypeRoom;
@@ -734,7 +739,6 @@ Future<void> main() async {
       additionalIdentityInbox: inbox,
       settingsOverride: settings,
     );
-    addTearDown(node.connector.dispose);
     await node.contact();
 
     Uint8List message(AdditionalIdentityEntry entry, {

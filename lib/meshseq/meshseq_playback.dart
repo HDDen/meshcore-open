@@ -3,7 +3,6 @@ import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'meshseq_output_native.dart' if (dart.library.js_interop) 'meshseq_output_web.dart' as output;
-import 'package:flutter/widgets.dart';
 
 import 'meshseq_codec.dart';
 import 'meshseq_synth.dart';
@@ -23,17 +22,17 @@ void _renderWorker(List<Object> input) {
   } catch (_) { reply.send(null); requests.close(); }
 }
 
-/// One shared, foreground-only player. No worker, timer or audio engine exists
+/// One shared player independent of window focus and message widget lifetime.
+/// No worker, timer or audio engine exists
 /// until a user taps Play. Native rendering uses an isolate; all platforms keep
 /// synthesis bounded by device playback.
-class MeshseqPlayback extends ChangeNotifier with WidgetsBindingObserver {
+class MeshseqPlayback extends ChangeNotifier {
   MeshseqPlayback._();
   static final instance = MeshseqPlayback._();
   static const rate = 32000, chunkFrames = 3200;
   int _epoch = 0;
   Isolate? _worker;
   ReceivePort? _port;
-  bool _observing = false;
   Object? activeKey;
   double position = 0;
   bool failed = false;
@@ -46,7 +45,6 @@ class MeshseqPlayback extends ChangeNotifier with WidgetsBindingObserver {
     await stop();
     final id = ++_epoch;
     activeKey = key; position = 0; failed = false; failedKey = null;
-    if (!_observing) { WidgetsBinding.instance.addObserver(this); _observing = true; }
     notifyListeners();
     final port = kIsWeb ? null : ReceivePort(); _port = port;
     final messages = port == null ? null : StreamIterator<Object?>(port);
@@ -115,16 +113,11 @@ class MeshseqPlayback extends ChangeNotifier with WidgetsBindingObserver {
   void _release() {
     _worker?.kill(priority: Isolate.immediate); _worker = null;
     _port?.close(); _port = null;
-    if (_observing) { WidgetsBinding.instance.removeObserver(this); _observing = false; }
   }
   Future<void> stop() async {
     final id = _epoch++;
     _release(); activeKey = null; position = 0; failed = false; failedKey = null;
     notifyListeners();
     if (supported) { await _close(id); }
-  }
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) { unawaited(stop()); }
   }
 }
