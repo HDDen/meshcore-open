@@ -5021,6 +5021,9 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       c: () => isConnected,
       d: _restartActiveTransport,
       h: refreshDeviceInfo,
+      i: _decryptPayload,
+      j: () => _appSettingsService?.settings.languageOverride ??
+          WidgetsBinding.instance.platformDispatcher.locale.languageCode,
       e: () => this,
       f: (a, b) =>
           ChannelBinaryDataHelper.tryDecodeAppData(dataType: a, payload: b),

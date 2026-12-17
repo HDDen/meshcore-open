@@ -127,6 +127,8 @@ class SettingsSectionsService extends ChangeNotifier {
     required Object? Function(int, Uint8List) f,
     required Object? Function(String, int) g,
     Future<void> Function()? h,
+    Uint8List? Function(Uint8List, Uint8List)? i,
+    String Function()? j,
   }) {}
 
   Future<void> mcoX1(Uint8List a, Future<void> Function() b) => b();
