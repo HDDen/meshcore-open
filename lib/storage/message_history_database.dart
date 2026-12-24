@@ -3040,6 +3040,46 @@ JOIN history_messages AS latest
     return (added: added, keys: keys, directMarkerKeys: markerKeys);
   });
 
+  /// Patch selected rows against the current database snapshot. Unrelated
+  /// arrivals in the same name-keyed bucket cannot be removed by a rewrite.
+  Future<bool> rewriteChannelHistoryRows(
+    List<String> keys,
+    Map<String, dynamic>? Function(Map<String, dynamic>) rewrite,
+  ) => transaction(() async {
+    if (keys.isEmpty) return false;
+    final query = select(historyMessages)
+      ..where((row) => row.kind.equals(1) & row.storageKey.isIn(keys));
+    var changed = false;
+    for (final row in await query.get()) {
+      final raw = jsonDecode(row.messageJson) as Map<String, dynamic>;
+      final updated = rewrite(raw);
+      if (identical(updated, raw)) continue;
+      if (updated == null) {
+        await (delete(historyMessages)..where((item) => item.id.equals(row.id))).go();
+      } else {
+        await upsertMessages(1, row.storageKey, [updated]);
+      }
+      changed = true;
+    }
+    return changed;
+  });
+
+  /// Backfill only rows whose original channel identity was not yet recorded.
+  Future<void> bindLegacyChannelHistory(
+    List<String> keys, String pskId, String name,
+  ) async {
+    if (keys.isEmpty) return;
+    final placeholders = List.filled(keys.length, '?').join(',');
+    await customStatement('''
+UPDATE history_messages
+SET message_json = json_set(message_json,
+  '\$.historyChannelPskId', ?, '\$.historyChannelName', ?)
+WHERE kind = 1 AND storage_key IN ($placeholders)
+  AND json_type(message_json, '\$.historyChannelPskId') IS NULL
+  AND json_type(message_json, '\$.historyChannelName') IS NULL
+''', [pskId, name, ...keys]);
+  }
+
   /// Update an existing publication in another node's channel history. Lookup
   /// and metadata merge share a transaction, so concurrent copies cannot lose paths.
   Future<bool> mergeChannelHistoryDuplicate({

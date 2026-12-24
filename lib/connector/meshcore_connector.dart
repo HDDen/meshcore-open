@@ -51,6 +51,7 @@ import '../helpers/radio_send_background_work.dart';
 import '../helpers/sync_background_work.dart';
 import '../helpers/channel_path_signal_helper.dart';
 import '../helpers/channel_message_timeline_helper.dart';
+import '../helpers/channel_preview_message.dart';
 import '../helpers/channel_history_deduplication.dart';
 import '../helpers/channel_history_deduplication_store.dart';
 import '../helpers/channel_post_identity.dart';
@@ -2924,6 +2925,12 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   ChannelMessage? latestChannelPreviewMessage(Channel channel) {
     final messages = getChannelMessages(channel);
     final rules = _channelHistoryRules(channel);
+    if (_channelHistoryDeduplicationEnabled) {
+      return latestReceivedChannelPreview(
+        rules == null ? messages : messages.map(rules.project)
+            .where((message) => !message.isFiltered),
+      );
+    }
     if (rules == null) return messages.lastOrNull;
     for (var i = messages.length - 1; i >= 0; i--) {
       final message = rules.project(messages[i]);

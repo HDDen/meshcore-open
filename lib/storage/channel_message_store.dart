@@ -12,6 +12,7 @@ import '../helpers/channel_message_timeline_helper.dart';
 import '../helpers/message_text_codec.dart';
 import '../helpers/mesh_compressor.dart';
 import 'channel_name_keyed_store.dart';
+import 'channel_history_binding.dart';
 import 'message_history_storage.dart';
 
 class ChannelMessageStore with ChannelNameKeyedStore {
@@ -22,6 +23,9 @@ class ChannelMessageStore with ChannelNameKeyedStore {
       publicKeyHex = value.length >= 10 ? value.substring(0, 10) : '';
 
   String get keyFor => '$_keyPrefix$publicKeyHex';
+
+  Map<String, dynamic> _encodeBoundMessage(int index, ChannelMessage message) =>
+      bindChannelHistoryRow(encodeStoredMessage(message), channelIdentityForIndex(index));
 
   /// Upper bound on persisted messages per channel. The oldest entries
   /// beyond it are dropped on save.
@@ -51,7 +55,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     final orderedMessages = orderMessages
         ? _orderedMessages(messages)
         : messages;
-    final jsonList = orderedMessages.map((msg) => encodeStoredMessage(msg)).toList();
+    final jsonList = orderedMessages.map((msg) => _encodeBoundMessage(channelIndex, msg)).toList();
     final jsonString = jsonEncode(jsonList);
 
     await history.setString(MessageHistoryKind.channel, key, jsonString);
@@ -106,7 +110,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     await history.setString(
       MessageHistoryKind.channel,
       key,
-      jsonEncode([encodeStoredMessage(message)]),
+      jsonEncode([_encodeBoundMessage(channelIndex, message)]),
     );
     await _dropFromFormerNames(history, channelIndex, [message]);
   }
@@ -124,7 +128,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
     await history.replaceString(
       MessageHistoryKind.channel,
       key,
-      jsonEncode(ordered.map(encodeStoredMessage).toList()),
+      jsonEncode(ordered.map((msg) => _encodeBoundMessage(channelIndex, msg)).toList()),
     );
     // The list replaced the whole history, former names included.
     for (final formerKey in channelStorageKeys(keyFor, channelIndex).skip(1)) {

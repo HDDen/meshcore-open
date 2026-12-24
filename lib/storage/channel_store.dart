@@ -6,6 +6,8 @@ import '../utils/app_logger.dart';
 import 'message_history_storage.dart';
 import 'node_state.dart';
 import 'prefs_manager.dart';
+import 'channel_identity_store.dart';
+import 'channel_name_keyed_store.dart';
 
 /// The channels a node holds. They live in the `node_channels` table of the
 /// database, one row per slot holding the JSON [_toJson] writes; the web
@@ -54,6 +56,7 @@ class ChannelStore {
       }
     }
     _stored[node] = stored;
+    await _rememberHistoryBindings(channels, node: node);
     return channels;
   }
 
@@ -64,7 +67,13 @@ class ChannelStore {
     }
     if (!MessageHistoryStorage.instance.hasDatabase) {
       final jsonList = channels.map(_toJson).toList();
-      return PrefsManager.instance.setString(keyFor, jsonEncode(jsonList));
+      final node = publicKeyHex;
+      return () async {
+        final reader = ChannelStore()..setPublicKeyHex = node;
+        final old = await reader._loadFromPreferences(allowLegacyMigration: false);
+        await _rememberHistoryBindings(old, node: node);
+        await PrefsManager.instance.setString('$_keyPrefix$node', jsonEncode(jsonList));
+      }();
     }
     // Encoded now: the unread count changes in place, and the node may
     // change before this write gets its turn.
@@ -79,6 +88,12 @@ class ChannelStore {
 
   Future<void> _writeRows(String node, Map<int, String> next) async {
     final stored = _stored[node];
+    final previous = stored?.values.toList() ??
+        await MessageHistoryStorage.instance.loadNodeChannels(node);
+    // Remember the old identity before a slot is removed or reused.
+    await _rememberHistoryBindings([
+      for (final json in previous) _fromJson(jsonDecode(json) as Map<String, dynamic>),
+    ], node: node);
     await MessageHistoryStorage.instance.writeNodeChannels(
       nodeKey: node,
       upserts: {
@@ -94,15 +109,41 @@ class ChannelStore {
     _stored[node] = next;
   }
 
+  Future<void> _rememberHistoryBindings(List<Channel> channels, {String? node}) async {
+    final history = MessageHistoryStorage.instance;
+    if (!history.isInitialized) return;
+    final identities = <String, Set<ChannelIdentity>>{};
+    for (final channel in channels) {
+      final identity = ChannelIdentity.of(channel);
+      if (identity != null) (identities[identity.name] ??= {}).add(identity);
+    }
+    for (final entry in identities.entries) {
+      // Old name-keyed rows cannot be assigned safely when the node has
+      // several unrelated channels with the same name.
+      final identity = entry.value.first;
+      if (!entry.value.every((candidate) =>
+          ChannelIdentities.instance.sameChannel(identity, candidate))) {
+        continue;
+      }
+      final key = ChannelNameKeyedStore.nameStorageKey(
+        'channel_messages_${node ?? publicKeyHex}', identity.name,
+      );
+      if (!history.hasAnyKey(MessageHistoryKind.channel, [key])) continue;
+      await history.bindLegacyChannelHistory([key], identity.pskId, identity.name);
+    }
+  }
+
   Future<List<Channel>> _loadFromPreferences({
     required bool allowLegacyMigration,
   }) async {
     final prefs = PrefsManager.instance;
-    String? jsonString = prefs.getString(keyFor);
+    final node = publicKeyHex;
+    final scopedKey = '$_keyPrefix$node';
+    String? jsonString = prefs.getString(scopedKey);
     if ((jsonString == null || jsonString.isEmpty) && allowLegacyMigration) {
       jsonString = await NodeState.takeOverLegacyPreference(
         legacyKey: _keyPrefix,
-        preferenceKey: keyFor,
+        preferenceKey: scopedKey,
       );
     }
     if (jsonString == null || jsonString.isEmpty) {
@@ -124,6 +165,7 @@ class ChannelStore {
         appLogger.warn('Skipping malformed stored channel: $e');
       }
     }
+    await _rememberHistoryBindings(channels, node: node);
     return channels;
   }
 

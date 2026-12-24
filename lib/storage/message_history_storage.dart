@@ -51,6 +51,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   final Map<(String, String, String), String> _contactOptions = {};
   Future<void> _contactOptionWrites = Future<void>.value();
   Future<void> _channelHistoryMerges = Future<void>.value();
+  final _legacyChannelBindings = <(String, String, String)>{};
   bool _reduceDeliveryObservationWrites = false;
 
   void setReduceDeliveryObservationWrites(bool enabled) {
@@ -1629,6 +1630,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   Future<void> resetForTesting() async {
     await _contactOptionWrites;
     await _channelHistoryMerges;
+    _legacyChannelBindings.clear();
     _contactOptionWrites = Future<void>.value();
     _channelHistoryMerges = Future<void>.value();
     _contactOptions.clear();
@@ -1674,6 +1676,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   Future<void> removeMessageBookmark(String node, String id) =>
       _persistenceWork.run(() => _database!.removeMessageBookmark(node, id));
 
+  bool get isInitialized => _initialized;
   bool get hasDatabase => _initialized && _database != null;
 
   bool get hasAdaptiveTxPowerJournal => hasDatabase || (kIsWeb && _initialized);
@@ -1721,6 +1724,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
     List<HistoryBackupBatch> histories, {
     required bool Function() stillCurrent,
   }) => _persistenceWork.run(() async {
+    _legacyChannelBindings.clear();
     if (!hasDatabase) throw StateError('Message history database is not open');
     final result = await _database!.mergeBackupMessages(
       histories,
@@ -1843,6 +1847,67 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
     return _directMarkerKeys.contains(key);
   }
 
+  Future<bool> rewriteChannelHistoryRows(
+    List<String> keys,
+    Map<String, dynamic>? Function(Map<String, dynamic>) rewrite,
+  ) {
+    final operation = _channelHistoryMerges.then((_) => _persistenceWork.run(() async {
+      _requireInitialized();
+      if (!kIsWeb) return _database!.rewriteChannelHistoryRows(keys, rewrite);
+      var changed = false;
+      for (final key in keys) {
+        final encoded = PrefsManager.instance.getString(key);
+        if (encoded == null) continue;
+        final rows = _decodeMessageList(encoded, key);
+        final updated = <Map<String, dynamic>>[];
+        var keyChanged = false;
+        for (final row in rows) {
+          final next = rewrite(row);
+          if (!identical(next, row)) keyChanged = true;
+          if (next != null) updated.add(next);
+        }
+        if (!keyChanged) continue;
+        await PrefsManager.instance.setString(key, jsonEncode(updated));
+        changed = true;
+      }
+      return changed;
+    }));
+    _channelHistoryMerges = operation.then<void>((_) {},
+        onError: (Object error, StackTrace stack) {});
+    return operation;
+  }
+
+  Future<void> bindLegacyChannelHistory(
+    List<String> keys, String pskId, String name,
+  ) => _persistenceWork.run(() async {
+    _requireInitialized();
+    final pending = [for (final key in keys)
+      if (!_legacyChannelBindings.contains((key, pskId, name))) key];
+    if (pending.isEmpty) return;
+    if (!kIsWeb) {
+      await _database!.bindLegacyChannelHistory(pending, pskId, name);
+      _legacyChannelBindings.addAll(pending.map((key) => (key, pskId, name)));
+      return;
+    }
+    for (final key in pending) {
+      final encoded = PrefsManager.instance.getString(key);
+      if (encoded == null) continue;
+      final rows = _decodeMessageList(encoded, key);
+      var changed = false;
+      for (final row in rows) {
+        if (row.containsKey('historyChannelPskId') ||
+            row.containsKey('historyChannelName')) {
+          continue;
+        }
+        row['historyChannelPskId'] = pskId;
+        row['historyChannelName'] = name;
+        changed = true;
+      }
+      if (changed) await PrefsManager.instance.setString(key, jsonEncode(rows));
+    }
+    _legacyChannelBindings.addAll(pending.map((key) => (key, pskId, name)));
+  });
+
   Future<bool> mergeChannelHistoryDuplicate({
     required List<String> storageKeys,
     required int timestampMs,
@@ -1897,6 +1962,11 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   ) => _persistenceWork.run(() async {
     _requireInitialized();
     final messages = _decodeMessageList(value, key);
+    if (kind == MessageHistoryKind.channel && messages.any(
+      (row) => !row.containsKey('historyChannelPskId'),
+    )) {
+      _legacyChannelBindings.removeWhere((binding) => binding.$1 == key);
+    }
     if (messages.isEmpty) return;
     if (kIsWeb) {
       final existingValue = PrefsManager.instance.getString(key);
@@ -1956,6 +2026,9 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
   ) => _persistenceWork.run(() async {
     _requireInitialized();
     final messages = _decodeMessageList(value, key);
+    if (kind == MessageHistoryKind.channel) {
+      _legacyChannelBindings.removeWhere((binding) => binding.$1 == key);
+    }
     if (kIsWeb) {
       if (messages.isEmpty) {
         await remove(kind, key);

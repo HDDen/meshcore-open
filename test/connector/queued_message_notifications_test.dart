@@ -1256,6 +1256,64 @@ Future<void> main() async {
     expect(saved.last.filterVerdict?.reason, FilterReason.duplicate);
   }, skip: skip);
 
+  test('deduplicated preview follows reception after persisted history reload', () async {
+    final filter = MessageFilterService();
+    addTearDown(filter.dispose);
+    await filter.updateSettings(
+      const MessageFilterSettings(enabled: true, hideFiltered: true),
+    );
+    final harness = await _Harness.start(messageFilterService: filter);
+    addTearDown(harness.settings.dispose);
+    final connector = harness.connector;
+    await harness.settings.updateSettings(harness.settings.settings.copyWith(
+      sharedMessageHistoryMode: SharedMessageHistoryMode.channels,
+      channelHistoryDeduplicationEnabled: true,
+    ));
+    await harness.addChannel(0, 'Test', _psk(1));
+    final channel = connector.channels.single;
+    final history = ChannelMessageStore()
+      ..setPublicKeyHex = connector.selfPublicKeyHex
+      ..registerChannel(channel);
+    final now = DateTime.utc(2026, 1, 2, 15);
+    final older = ChannelMessage(
+      channelIndex: 0, messageId: 'old-reception', senderName: 'Alice',
+      text: 'Old reception with an ahead sender clock',
+      timestamp: now.add(const Duration(days: 1)),
+      receivedAt: now.subtract(const Duration(hours: 22)), isOutgoing: false,
+    );
+    final fresh = ChannelMessage(
+      channelIndex: 0, messageId: 'fresh-reception', senderName: 'Bob',
+      text: 'Just received', timestamp: now, receivedAt: now, isOutgoing: false,
+    );
+    for (final reload in [false, true]) {
+      final messages = reload
+          ? await history.loadChannelMessages(0)
+          : [older, fresh];
+      connector.setChannelMessagesForTest(0, messages);
+      expect(connector.getChannelMessages(channel).last.messageId,
+          older.messageId);
+      expect(connector.latestChannelPreviewMessage(channel)?.messageId,
+          fresh.messageId);
+      if (!reload) await history.saveChannelMessages(0, messages);
+    }
+    connector.setChannelMessagesForTest(0, [
+      older, fresh.copyWith(
+        filterVerdict: const FilterVerdict(reason: FilterReason.manual),
+      ),
+    ]);
+    expect(connector.latestChannelPreviewMessage(channel)?.messageId,
+        older.messageId);
+    connector.setChannelMessagesForTest(0, [
+      older.copyWith(
+        filterVerdict: const FilterVerdict(reason: FilterReason.manual),
+      ),
+      fresh.copyWith(
+        filterVerdict: const FilterVerdict(reason: FilterReason.manual),
+      ),
+    ]);
+    expect(connector.latestChannelPreviewMessage(channel), isNull);
+  }, skip: skip);
+
   test('U27b: hiding a page keeps its SQL cursor and the preview', () async {
     final filter = MessageFilterService();
     addTearDown(filter.dispose);

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -329,5 +330,215 @@ void main() {
     expect(resolve(false).map((m) => m.messageId), ['later', 'earlier']);
     expect(resolve(true).map((m) => m.messageId), ['earlier', 'later']);
     expect(resolve(false).map((m) => m.messageId), ['later', 'earlier']);
+  });
+
+  test('safety baseline: distinct publications survive storage, duplicate reception and paging', () async {
+    final channelA = _channel(2);
+    final channelB = _channel(7);
+    final a = await _store(_nodeA, channelA);
+    final b = await _store(_nodeB, channelB);
+    final time = DateTime.utc(2026, 1, 1, 12);
+    // Fixed corpus: sender time runs opposite to physical reception order.
+    final corpus = [
+      for (var index = 0; index < 64; index++)
+        ChannelMessage(
+          messageId: 'safety-$index', senderName: 'Sender ${index % 4}',
+          text: 'Publication $index',
+          timestamp: time.add(Duration(milliseconds: (64 - index) * 1000)),
+          receivedAt: time.add(Duration(seconds: index)), isOutgoing: false,
+          pathBytes: Uint8List.fromList([1]), pathLength: 1, pathHashWidth: 1,
+        ),
+    ];
+    await a.saveChannelMessages(2, corpus.take(32).toList());
+    for (final (index, message) in corpus.indexed) {
+      final duplicate = await mergeOtherNodeChannelHistory(
+        currentNode: _nodeB, channel: channelB, incoming: message,
+      );
+      expect(duplicate, index < 32, reason: message.messageId);
+      if (!duplicate) await b.saveChannelMessage(7, message);
+    }
+    // New store instances read the database rather than a connector cache.
+    final reloadedA = ChannelMessageStore()
+      ..setPublicKeyHex = _nodeA
+      ..registerChannel(channelA);
+    final reloadedB = ChannelMessageStore()
+      ..setPublicKeyHex = _nodeB
+      ..registerChannel(channelB);
+    expect(await reloadedA.loadChannelMessages(2), hasLength(32));
+    final pageRows = (await reloadedB.loadLatestChannelMessages(7, limit: 7)).toList();
+    for (var page = 0; page < 10; page++) {
+      final older = await reloadedB.loadChannelMessagesBefore(
+        7, before: pageRows.first, limit: 7,
+      );
+      if (older.isEmpty) break;
+      pageRows.insertAll(0, older);
+    }
+    expect(pageRows, hasLength(32));
+    expect(pageRows.map((m) => m.messageId).toSet(),
+        {for (var index = 32; index < 64; index++) 'safety-$index'});
+    final secondary = await SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+      currentPublicKeyHex: _nodeB, channel: channelB, requireLinkedIdentity: true,
+    );
+    final merged = mergeDeduplicatedChannelHistory(pageRows, secondary);
+    expect(merged, hasLength(64));
+    expect(merged.map((m) => m.messageId).toList(),
+        [for (var index = 63; index >= 0; index--) 'safety-$index']);
+    expect(merged.map((m) => m.text).toSet(),
+        {for (var index = 0; index < 64; index++) 'Publication $index'});
+    // Display merging itself must not rewrite or remove database rows.
+    expect(await reloadedA.loadChannelMessages(2), hasLength(32));
+    expect(await reloadedB.loadChannelMessages(7), hasLength(32));
+  });
+
+  test('safety baseline: exact text, sender and millisecond differences are not duplicates', () async {
+    final a = await _store(_nodeA, _channel(2));
+    final original = _post('canonical');
+    await a.saveChannelMessage(2, original);
+    final variants = [
+      _post('different-case', text: 'test publication'),
+      _post('trailing-space', text: 'Test publication '),
+      _post('different-author', sender: 'synthetic sender'),
+      ChannelMessage(
+        messageId: 'one-millisecond', senderName: original.senderName,
+        text: original.text,
+        timestamp: original.timestamp.add(const Duration(milliseconds: 1)),
+        receivedAt: original.receivedAt, isOutgoing: false,
+      ),
+    ];
+    for (final variant in variants) {
+      expect(await mergeOtherNodeChannelHistory(
+        currentNode: _nodeB, channel: _channel(7), incoming: variant,
+      ), isFalse, reason: variant.messageId);
+    }
+    expect(mergeDeduplicatedChannelHistory(variants, [original]), hasLength(5));
+    expect((await a.loadChannelMessages(2)).single.messageId, 'canonical');
+  });
+
+  test('removing the source channel preserves access to its sole copy', () async {
+    final a = await _store(_nodeA, _channel(2));
+    final b = await _store(_nodeB, _channel(7));
+    await a.saveChannelMessage(2, _post('sole-copy'));
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7), incoming: _post('received-copy'),
+    ), isTrue);
+    expect(await b.loadChannelMessages(7), isEmpty);
+    Future<List<ChannelMessage>> shared() =>
+        SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+          currentPublicKeyHex: _nodeB, channel: _channel(7),
+          requireLinkedIdentity: true,
+        );
+    expect((await shared()).single.messageId, 'sole-copy');
+    final sourceChannels = ChannelStore()..setPublicKeyHex = _nodeA;
+    await sourceChannels.loadChannels();
+    await sourceChannels.saveChannels([]);
+    expect((await shared()).single.messageId, 'sole-copy');
+    expect((await SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+      currentPublicKeyHex: _nodeB, channel: _channel(7),
+    )).single.messageId, 'sole-copy');
+    expect((await a.loadChannelMessages(2)).single.messageId, 'sole-copy');
+    // Future receptions still find the archived original and retain binding
+    // metadata through their route update.
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7),
+      incoming: _post('another-reception', path: 3),
+    ), isTrue);
+    expect((await shared()).single.messageId, 'sole-copy');
+    // Restoring the binding makes the existing row reachable again.
+    await sourceChannels.saveChannels([_channel(2)]);
+    expect((await shared()).single.messageId, 'sole-copy');
+  });
+
+  test('reusing a source slot and name with an unrelated key keeps histories separate', () async {
+    final oldChannel = _channel(2);
+    final a = await _store(_nodeA, oldChannel);
+    await a.saveChannelMessage(2, _post('old-channel'));
+    final channelStore = ChannelStore()..setPublicKeyHex = _nodeA;
+    await channelStore.loadChannels();
+    final replacement = _channel(2, key: 74);
+    await channelStore.saveChannels([replacement]);
+    final replacementHistory = ChannelMessageStore()
+      ..setPublicKeyHex = _nodeA
+      ..registerChannel(replacement);
+    await replacementHistory.saveChannelMessage(2,
+      _post('new-channel', text: 'Replacement publication'));
+    Future<List<ChannelMessage>> shared(Channel channel) =>
+        SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+          currentPublicKeyHex: _nodeB, channel: channel,
+          requireLinkedIdentity: true,
+        );
+    expect((await shared(_channel(7))).single.messageId, 'old-channel');
+    expect((await shared(_channel(7, key: 74))).single.messageId, 'new-channel');
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7, key: 74),
+      incoming: _post('wrong-channel-copy'),
+    ), isFalse);
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7), incoming: _post('right-copy'),
+    ), isTrue);
+    // Deleting an archived publication must not delete its unrelated neighbour
+    // or let the archived row reappear after loading shared history again.
+    expect(await SharedMessageHistoryHelper().deleteSecondaryChannelMessage(
+      currentPublicKeyHex: _nodeB, channel: _channel(7), messageId: 'old-channel',
+    ), isTrue);
+    expect(await shared(_channel(7)), isEmpty);
+    expect((await shared(_channel(7, key: 74))).single.messageId, 'new-channel');
+  });
+
+  test('legacy rows are bound before the source channel is removed', () async {
+    final a = await _store(_nodeA, _channel(2));
+    final key = a.channelStorageKey(a.keyFor, 2)!;
+    // Historical encoder deliberately has no new per-row identity metadata.
+    await MessageHistoryStorage.instance.setString(
+      MessageHistoryKind.channel, key,
+      jsonEncode([ChannelMessageStore.encodeStoredMessage(_post('legacy-row'))]),
+    );
+    final channels = ChannelStore()..setPublicKeyHex = _nodeA;
+    await channels.loadChannels();
+    await channels.saveChannels([]);
+    final shared = await SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+      currentPublicKeyHex: _nodeB, channel: _channel(7), requireLinkedIdentity: true,
+    );
+    expect(shared.single.messageId, 'legacy-row');
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7), incoming: _post('legacy-copy'),
+    ), isTrue);
+  });
+
+  test('unbound orphan rows are not guessed from a matching name', () async {
+    final a = await _store(_nodeA, _channel(2));
+    final channels = ChannelStore()..setPublicKeyHex = _nodeA;
+    await channels.loadChannels();
+    await channels.saveChannels([]);
+    await MessageHistoryStorage.instance.setString(
+      MessageHistoryKind.channel, a.channelStorageKey(a.keyFor, 2)!,
+      jsonEncode([ChannelMessageStore.encodeStoredMessage(_post('unknown-key'))]),
+    );
+    expect(await SharedMessageHistoryHelper().loadSecondaryChannelMessages(
+      currentPublicKeyHex: _nodeB, channel: _channel(7), requireLinkedIdentity: true,
+    ), isEmpty);
+    expect(await mergeOtherNodeChannelHistory(
+      currentNode: _nodeB, channel: _channel(7), incoming: _post('not-a-proven-copy'),
+    ), isFalse);
+    expect((await a.loadChannelMessages(2)).single.messageId, 'unknown-key');
+  });
+
+  test('patching an archived row preserves a concurrent fresh arrival', () async {
+    final a = await _store(_nodeA, _channel(2));
+    await a.saveChannelMessage(2, _post('archived'));
+    final channels = ChannelStore()..setPublicKeyHex = _nodeA;
+    await channels.loadChannels();
+    await channels.saveChannels([]);
+    await Future.wait<void>([
+      SharedMessageHistoryHelper().markSecondaryChannelMessageBlocked(
+        currentPublicKeyHex: _nodeB, channel: _channel(7), messageId: 'archived',
+      ).then<void>((_) {}),
+      a.saveChannelMessage(2, _post('fresh', minute: 6)),
+    ]);
+    final saved = await a.loadChannelMessages(2);
+    expect(saved.map((message) => message.messageId).toSet(), {'archived', 'fresh'});
+    expect(saved.singleWhere((message) => message.messageId == 'archived').wasBlocked,
+        isTrue);
+    expect(saved.singleWhere((message) => message.messageId == 'fresh').wasBlocked,
+        isFalse);
   });
 }

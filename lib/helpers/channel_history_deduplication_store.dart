@@ -3,6 +3,7 @@ import '../models/channel_message.dart';
 import '../storage/channel_identity_store.dart';
 import '../storage/channel_message_store.dart';
 import '../storage/channel_store.dart';
+import '../storage/channel_history_binding.dart';
 import '../storage/message_history_storage.dart';
 import '../storage/shared_message_history_helper.dart';
 import 'channel_history_deduplication.dart';
@@ -24,12 +25,9 @@ Future<bool> mergeOtherNodeChannelHistory({
     if (canApply?.call() == false) {
       throw StateError('Channel receive context changed');
     }
-    final channels = await (ChannelStore()..setPublicKeyHex = other).loadChannels();
-    final slot = ChannelIdentities.instance.findInGroup(channels, identity)?.index;
-    if (slot == null) continue;
-    final store = ChannelMessageStore()..setPublicKeyHex = other;
-    store.replaceChannels(channels);
-    keys.addAll(store.channelStorageKeys(store.keyFor, slot));
+    // Loading also binds legacy rows while their source channel is known.
+    await (ChannelStore()..setPublicKeyHex = other).loadChannels();
+    keys.addAll(channelHistoryKeysForScope(other, identities: [identity]));
   }
   if (canApply?.call() == false) {
     throw StateError('Channel receive context changed');
@@ -42,13 +40,14 @@ Future<bool> mergeOtherNodeChannelHistory({
     senderName: incoming.senderName,
     canApply: canApply,
     matches: (raw) =>
+        channelHistoryRowMatches(raw, identity) &&
         channelPublicationKey(ChannelMessageStore.decodeStoredMessage(raw)) ==
         publication,
-    merge: (raw) => ChannelMessageStore.encodeStoredMessage(
+    merge: (raw) => {...raw, ...ChannelMessageStore.encodeStoredMessage(
       mergeChannelHistoryMetadata(
         ChannelMessageStore.decodeStoredMessage(raw),
         incoming,
       ),
-    ),
+    )},
   );
 }

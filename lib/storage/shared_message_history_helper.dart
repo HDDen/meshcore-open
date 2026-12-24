@@ -4,7 +4,7 @@ import '../models/channel_message.dart';
 import '../models/message.dart';
 import 'channel_identity_matcher.dart';
 import 'channel_identity_store.dart';
-import 'channel_message_store.dart';
+import 'channel_history_binding.dart';
 import 'channel_store.dart';
 import 'message_store.dart';
 import 'message_history_storage.dart';
@@ -45,24 +45,40 @@ class SharedMessageHistoryHelper {
       if (cancelled()) return const [];
       final identity = ChannelIdentity.of(channel);
       final matchedIndex = requireLinkedIdentity
-          ? (identity == null ? null : ChannelIdentities.instance
-              .findInGroup(channels, identity)?.index)
-          : matchingChannelIndex(channels, channel);
-      if (matchedIndex == null) continue;
-
-      final messageStore = ChannelMessageStore()..setPublicKeyHex = scope;
-      messageStore.replaceChannels(channels);
-      final messages = await messageStore.loadChannelMessages(
-        matchedIndex,
-        allowLegacyMigration: false,
-      );
-      if (cancelled()) return const [];
+          ? null : matchingChannelIndex(channels, channel);
+      final identities = <ChannelIdentity>{
+        ?identity,
+        if (matchedIndex != null)
+          for (final candidate in channels)
+            if (candidate.index == matchedIndex)
+              ?ChannelIdentity.of(candidate),
+      };
       final sourceName = _sourceNameForScope(scope);
-      for (final message in messages) {
-        result.add(_asHistoricalChannelMessage(message, sourceName));
-        if (++processedMessages % 200 == 0) {
-          await Future<void>.delayed(Duration.zero);
-          if (cancelled()) return const [];
+      final indexes = <String, int>{};
+      final keys = channelHistoryKeysForScope(scope, identities: identities);
+      // The current name wins if a rename temporarily left the same ID
+      // under both names, just as a regular channel-store read does.
+      for (final key in keys.reversed) {
+        final rows = await readChannelHistoryRows(key);
+        if (cancelled()) return const [];
+        for (final row in rows) {
+          if (identities.any((identity) => channelHistoryRowMatches(row, identity))) {
+            final decoded = decodeBoundChannelHistoryRow(row);
+            if (decoded != null) {
+              final message = _asHistoricalChannelMessage(decoded, sourceName);
+              final previous = indexes[message.messageId];
+              if (message.messageId.isNotEmpty && previous != null) {
+                result[previous] = message;
+              } else {
+                if (message.messageId.isNotEmpty) indexes[message.messageId] = result.length;
+                result.add(message);
+              }
+            }
+          }
+          if (++processedMessages % 200 == 0) {
+            await Future<void>.delayed(Duration.zero);
+            if (cancelled()) return const [];
+          }
         }
       }
     }
@@ -132,32 +148,20 @@ class SharedMessageHistoryHelper {
       final channelStore = ChannelStore()..setPublicKeyHex = scope;
       final channels = await channelStore.loadChannels();
       final matchedIndex = matchingChannelIndex(channels, channel);
-      if (matchedIndex == null) continue;
-
-      final messageStore = ChannelMessageStore()..setPublicKeyHex = scope;
-      messageStore.replaceChannels(channels);
-      final messages = await messageStore.loadChannelMessages(
-        matchedIndex,
-        allowLegacyMigration: false,
-      );
-      final rewritten = rewrite(messages);
-      if (_sameChannelMessages(messages, rewritten)) continue;
-
-      await messageStore.replaceChannelMessages(matchedIndex, rewritten);
-      changed = true;
+      final identities = <ChannelIdentity>{
+        ?ChannelIdentity.of(channel),
+        if (matchedIndex != null)
+          for (final candidate in channels)
+            if (candidate.index == matchedIndex)
+              ?ChannelIdentity.of(candidate),
+      };
+      for (final identity in identities) {
+        changed = await rewriteBoundChannelHistory(
+          scope: scope, identity: identity, rewrite: rewrite,
+        ) || changed;
+      }
     }
     return changed;
-  }
-
-  static bool _sameChannelMessages(
-    List<ChannelMessage> a,
-    List<ChannelMessage> b,
-  ) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (!identical(a[i], b[i])) return false;
-    }
-    return true;
   }
 
   /// Contact-chat counterpart of [deleteSecondaryChannelMessage].
