@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Foreground service permission for background BLE -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
@@ -32,6 +33,11 @@
         android:resizeableActivity="true"
         android:fullBackupContent="@xml/mco_backup_rules"
         android:dataExtractionRules="@xml/mco_data_extraction_rules">
+        <service
+            android:name=".MeshseqPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false" />
         <meta-data
             android:name="com.meshcore.mcoadvanced.NOTIFICATION_ICON"
             android:resource="@drawable/ic_stat_notification" />

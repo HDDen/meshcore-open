@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meshcore_open/meshseq/meshseq_codec.dart';
 import 'package:meshcore_open/meshseq/meshseq_playback.dart';
+import 'package:meshcore_open/services/app_debug_log_service.dart';
+import 'package:meshcore_open/utils/app_logger.dart';
 
 const sample = 'sq1:#fKAyc7W0pXd1Em&+"uJPY"';
 void main() {
@@ -202,8 +204,9 @@ void main() {
       }
     }
   });
-  test('focus and lifecycle changes keep playing until explicit stop', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+  test('focus and lifecycle changes keep playing until explicit stop on $platform', () async {
+    debugDefaultTargetPlatformOverride = platform;
     final player = MeshseqPlayback.instance, key = Object();
     final firstWrite = Completer<void>();
     final clock = Stopwatch();
@@ -248,6 +251,7 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+  }
   test('stop kills the render worker and prevents further chunk writes', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance;
@@ -279,19 +283,49 @@ void main() {
   test('an output error releases playback and allows retry', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final player = MeshseqPlayback.instance;
-    final key = Object();
+    const key = 'PRIVATE-MESSAGE-ID';
+    final logs = AppDebugLogService();
+    appLogger.initialize(logs, enabled: true);
     binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'open') { throw PlatformException(code: 'synthetic'); }
+      if (call.method == 'open') {
+        throw PlatformException(code: 'synthetic', details: {
+          'method': 'open', 'exception': 'UnsupportedOperationException',
+          'nativeMessage': 'Synthetic AudioTrack init failure', 'pcm': sample,
+        });
+      }
       return null;
     });
     try {
         await player.play(key, MeshseqCodec.decodeText(sample)).timeout(const Duration(seconds: 10));
         expect(player.failed, isTrue); expect(player.failedKey, key); expect(player.activeKey, isNull);
+        expect(logs.entries, hasLength(1));
+        final entry = logs.entries.single;
+        expect(entry.tag, 'Meshseq');
+        expect(entry.message, contains('stage=open'));
+        expect(entry.message, contains('code=synthetic'));
+        expect(entry.message, contains('UnsupportedOperationException'));
+        expect(entry.message, contains('Synthetic AudioTrack init failure'));
+        expect(entry.message, isNot(contains(sample)));
+        expect(entry.message, isNot(contains(key)));
         await player.stop(); expect(player.failed, isFalse);
+        final firstWrite = Completer<void>();
+        binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'write' && !firstWrite.isCompleted) firstWrite.complete();
+          return call.method == 'position' ? 0 : null;
+        });
+        final retry = player.play(key, MeshseqCodec.decodeText(sample));
+        await Future.any<void>([firstWrite.future,
+          retry.then((_) { throw StateError('Playback ended before retry wrote PCM'); })
+        ]).timeout(const Duration(seconds: 10));
+        await player.stop();
+        await retry.timeout(const Duration(seconds: 10));
+        expect(logs.entries, hasLength(1), reason: 'Retry and explicit stop are not failures');
     } finally {
       await player.stop();
       binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
       debugDefaultTargetPlatformOverride = null;
+      appLogger.setEnabled(false);
+      logs.dispose();
     }
   });
 }

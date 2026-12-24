@@ -75,3 +75,4 @@ Future<void> close(int id) async {
   _context = null; _id = -1; _written = 0;
   if (context != null) { try { await context.close().toDart; } catch (_) { /* Already closed. */ } }
 }
+Future<Map<String, Object?>?> diagnostics(int id) async => null;

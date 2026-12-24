@@ -10,6 +10,7 @@
  * event-driven audio recovery, and no notification-delegate swizzling.
  */
 #import "MCOImmortalizerBackend.h"
+#import "../MCOAudioSessionLease.h"
 #import <AVFoundation/AVFoundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
@@ -27,9 +28,6 @@ static BOOL passScenesUntilForeground;
 static BOOL sceneBackgroundTransition;
 static AVAudioPlayer *player;
 static BOOL ownsAudioSession;
-static NSString *previousCategory;
-static NSString *previousMode;
-static AVAudioSessionCategoryOptions previousOptions;
 static atomic_bool leanHooks;
 static BOOL withoutAudio, useOutputSampleRate;
 static NSTimeInterval requestedBufferDuration;
@@ -203,18 +201,15 @@ static void stopAudioWithNotification(BOOL notifyOthers) {
     AVAudioSession *session = AVAudioSession.sharedInstance;
     // Do not overwrite a category changed by another app feature meanwhile.
     if (ownsCurrentCategory(session)) {
-        [session setActive:NO withOptions:notifyOthers ? AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation : 0 error:nil];
         // Не стираем preference, которое успела изменить другая функция приложения.
         if (ownsBufferPreference && fabs(session.preferredIOBufferDuration - ownedBufferDuration) < 0.000001 &&
                 previousBufferDuration > 0) {
             [session setPreferredIOBufferDuration:previousBufferDuration error:nil];
         }
-        [session setCategory:previousCategory mode:previousMode options:previousOptions error:nil];
     }
+    MCOAudioSessionRelease(@"b0", notifyOthers);
     ownsBufferPreference = NO;
     ownsAudioSession = NO;
-    previousCategory = nil;
-    previousMode = nil;
     publishAudioDiagnostics(@"stopped");
 }
 
@@ -231,14 +226,10 @@ static void startAudio(void) {
     audioStartAttempts++;
     AVAudioSession *session = AVAudioSession.sharedInstance;
     if (!ownsAudioSession) {
-        previousCategory = session.category;
-        previousMode = session.mode;
-        previousOptions = session.categoryOptions;
         previousBufferDuration = session.preferredIOBufferDuration;
     }
     NSError *error = nil;
-    if (![session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault
-            options:AVAudioSessionCategoryOptionMixWithOthers error:&error]) {
+    if (!MCOAudioSessionAcquire(@"b0", &error)) {
         audioFailures++;
         publishAudioDiagnostics(@"categoryFailed");
         NSLog(@"[iOSExecution] Audio session unavailable: %@", error.localizedDescription);
@@ -316,6 +307,7 @@ static BOOL installHooks(void) {
     [center addObserverForName:AVAudioSessionMediaServicesWereResetNotification object:nil
         queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
         player = nil;
+        MCOAudioSessionRelease(@"b0", NO);
         ownsAudioSession = NO;
         ownsBufferPreference = NO;
         audioMediaResets++;

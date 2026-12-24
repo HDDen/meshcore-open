@@ -2,9 +2,43 @@ import CoreBluetooth
 import Flutter
 import UIKit
 import XCTest
+import AVFoundation
 @testable import Runner
 
 class RunnerTests: XCTestCase {
+
+  func testAudioOwnersKeepPlaybackUntilTheLastRelease() throws {
+    let session = AVAudioSession.sharedInstance()
+    let category = session.category, mode = session.mode, options = session.categoryOptions
+    defer {
+      MCOAudioSessionOwner.release("test-a")
+      MCOAudioSessionOwner.release("test-b")
+      try? session.setCategory(category, mode: mode, options: options)
+    }
+    try session.setCategory(.ambient, mode: .default, options: [])
+    try MCOAudioSessionOwner.acquire("test-a")
+    try MCOAudioSessionOwner.acquire("test-b")
+    try MCOAudioSessionOwner.acquire("test-b")
+    MCOAudioSessionOwner.release("test-a")
+    XCTAssertEqual(session.category, .playback)
+    MCOAudioSessionOwner.release("test-a")
+    XCTAssertEqual(session.category, .playback)
+    MCOAudioSessionOwner.release("test-b")
+    XCTAssertEqual(session.category, .ambient)
+  }
+
+  func testAudioOwnersPreserveAnExternallyChangedCategory() throws {
+    let session = AVAudioSession.sharedInstance()
+    let category = session.category, mode = session.mode, options = session.categoryOptions
+    defer {
+      MCOAudioSessionOwner.release("test-c")
+      try? session.setCategory(category, mode: mode, options: options)
+    }
+    try MCOAudioSessionOwner.acquire("test-c")
+    try session.setCategory(.soloAmbient, mode: .default, options: [])
+    MCOAudioSessionOwner.release("test-c")
+    XCTAssertEqual(session.category, .soloAmbient)
+  }
 
   func testQueueReadsPreferWriteAcknowledgement() {
     let properties: CBCharacteristicProperties = [.write, .writeWithoutResponse]

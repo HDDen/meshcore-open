@@ -9,6 +9,7 @@ import 'meshseq_codec.dart';
 import 'meshseq_audio_chunk.dart';
 import 'meshseq_render_start.dart';
 import 'meshseq_synth.dart';
+import 'meshseq_diagnostics.dart';
 
 void _renderWorker(List<Object> input) async {
   final reply = input[0] as SendPort;
@@ -23,9 +24,14 @@ void _renderWorker(List<Object> input) async {
         synth.loop = loop;
         final chunk = (await renderMeshseqAudioChunk(synth, frames))!;
         reply.send((TransferableTypedData.fromList([chunk.pcm]), chunk.passStarts));
-      } catch (_) { reply.send(null); }
+      } catch (error, stack) {
+        reply.send(MeshseqRenderFailure('render', error.runtimeType.toString(), stack.toString()));
+      }
     });
-  } catch (_) { reply.send(null); requests.close(); }
+  } catch (error, stack) {
+    reply.send(MeshseqRenderFailure('prepare', error.runtimeType.toString(), stack.toString()));
+    requests.close();
+  }
 }
 
 /// One shared player independent of window focus and message widget lifetime.
@@ -103,7 +109,10 @@ class MeshseqPlayback extends ChangeNotifier {
         _updatePosition(song, frames);
         notifyListeners();
       }
-    } catch (_) { await _controlFailure(id, key); }
+    } catch (error, stack) {
+      if (id == _epoch) reportMeshseqFailure('pause', error, stack);
+      await _controlFailure(id, key);
+    }
   }
 
   Future<void> resume() async {
@@ -117,7 +126,10 @@ class MeshseqPlayback extends ChangeNotifier {
       isPaused = false;
       _pauseSignal?.complete(); _pauseSignal = null;
       notifyListeners();
-    } catch (_) { await _controlFailure(id, key); }
+    } catch (error, stack) {
+      if (id == _epoch) reportMeshseqFailure('resume', error, stack);
+      await _controlFailure(id, key);
+    }
   }
 
   Future<void> _controlFailure(int id, Object key) async {
@@ -151,6 +163,7 @@ class MeshseqPlayback extends ChangeNotifier {
     final port = kIsWeb ? null : ReceivePort(); _port = port;
     final messages = port == null ? null : StreamIterator<Object?>(port);
     var started = false;
+    var stage = 'prepare';
     try {
       SendPort? request;
       MeshseqSynth? browserSynth;
@@ -158,9 +171,11 @@ class MeshseqPlayback extends ChangeNotifier {
         browserSynth = MeshseqSynth(song, loop: loop);
         // Resume within the browser's user gesture, before yielding for seek
         // reconstruction. No PCM is queued until reconstruction finishes.
+        stage = 'open';
         await output.open(id, rate);
         started = true;
         if (id != _epoch) { return; }
+        stage = 'seek';
         if (!await prepareMeshseqStart(browserSynth, startFrame, isCancelled: () => id != _epoch)) { return; }
       } else {
         final nativePort = port!, replies = messages!;
@@ -168,16 +183,19 @@ class MeshseqPlayback extends ChangeNotifier {
           onError: nativePort.sendPort, onExit: nativePort.sendPort);
         if (id != _epoch) { worker.kill(priority: Isolate.immediate); return; }
         _worker = worker;
-        if (!await replies.moveNext() || replies.current is! SendPort) { throw StateError('meshseq renderer'); }
+        if (!await replies.moveNext()) { throw StateError('meshseq renderer exited'); }
+        if (replies.current is MeshseqRenderFailure) { throw replies.current!; }
+        if (replies.current is! SendPort) { throw StateError('meshseq renderer'); }
         request = replies.current as SendPort;
       }
       if (id != _epoch) { return; }
       if (!started) {
+        stage = 'open';
         await output.open(id, rate);
         started = true;
       }
       if (id != _epoch) { return; }
-      if (isPaused) { await output.pause(id); }
+      if (isPaused) { stage = 'pause'; await output.pause(id); }
       var scheduled = 0;
       var lastPlayed = 0;
       final progressClock = Stopwatch()..start();
@@ -189,6 +207,7 @@ class MeshseqPlayback extends ChangeNotifier {
           progressClock.reset();
           continue;
         }
+        stage = 'position';
         final played = await output.position(id);
         if (id != _epoch) { break; }
         if (appliedLoopRevision != _loopRevision) {
@@ -199,13 +218,17 @@ class MeshseqPlayback extends ChangeNotifier {
         notifyListeners();
         if (played != lastPlayed) { lastPlayed = played; progressClock.reset(); }
         final buffered = scheduled - played;
-        if (buffered > 0 && progressClock.elapsed > const Duration(seconds: 5)) { throw StateError('meshseq audio stalled'); }
+        if (buffered > 0 && progressClock.elapsed > const Duration(seconds: 5)) {
+          stage = 'stalled';
+          throw StateError('meshseq audio stalled');
+        }
         if (ended && buffered <= 0) { break; }
         if (buffered >= lookaheadFrames || ended) {
           await Future<void>.delayed(positionInterval);
           continue;
         }
         Uint8List pcm;
+        stage = 'render';
         if (browserSynth != null) {
           browserSynth.loop = _activeLoop;
           final chunk = await renderMeshseqAudioChunk(browserSynth, chunkFrames,
@@ -216,7 +239,9 @@ class MeshseqPlayback extends ChangeNotifier {
         } else {
           final replies = messages!;
           request!.send((chunkFrames, _activeLoop));
-          if (!await replies.moveNext() || replies.current is! (TransferableTypedData, List<int>)) { throw StateError('meshseq render chunk'); }
+          if (!await replies.moveNext()) { throw StateError('meshseq renderer exited'); }
+          if (replies.current is MeshseqRenderFailure) { throw replies.current!; }
+          if (replies.current is! (TransferableTypedData, List<int>)) { throw StateError('meshseq render chunk'); }
           if (id != _epoch) { break; }
           final (data, passStarts) = replies.current as (TransferableTypedData, List<int>);
           pcm = data.materialize().asUint8List();
@@ -225,11 +250,18 @@ class MeshseqPlayback extends ChangeNotifier {
         if (pcm.isEmpty) { ended = true; continue; }
         if (isPaused) { await _pauseSignal?.future; progressClock.reset(); }
         if (id != _epoch) { break; }
+        stage = 'write';
         await output.write(id, pcm);
         scheduled += pcm.length ~/ 2;
       }
-    } catch (_) {
-      if (id == _epoch) { failed = true; failedKey = key; }
+    } catch (error, stack) {
+      if (id == _epoch) {
+        final state = stage == 'stalled' ? await output.diagnostics(id) : null;
+        if (id == _epoch) {
+          reportMeshseqFailure(stage, error, stack, outputState: state);
+          failed = true; failedKey = key;
+        }
+      }
     } finally {
       await messages?.cancel();
       port?.close();

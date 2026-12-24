@@ -24,6 +24,25 @@ The source/documentation map is [CLAUDE.md](CLAUDE.md).
 - Do not contact upstream or publish messages/issues/comments without explicit
   owner authorization.
 
+## Efficient use of context
+
+- Start from the task map, then locate the relevant symbols with rg and read
+  their implementations and focused tests. Expand to other files when a concrete
+  dependency or unresolved question requires it; avoid broad repository dumps.
+- Bound output to the needed functions or sections. If output is truncated,
+  narrow the next query instead of repeating the same large read. With rg, use
+  directory paths and -g file filters rather than shell-dependent path globs.
+- Reuse findings within the current task. Re-read when files changed, context
+  was lost, or an assumption needs verification. Do not repeatedly load guides
+  whose relevant contracts have already been established.
+- Before changing a shared contract, trace every affected producer and consumer,
+  including native/platform code and release tooling. Context economy must
+  preserve verification of the full affected path and its existing invariants.
+- Keep progress and final responses proportional to the request. Report changes,
+  evidence, remaining limits and required owner commands without repeating prior
+  explanations. Do not create additional instruction files or duplicate guides
+  solely to save context.
+
 ## Development style
 
 - Follow flutter_lints and standard Dart naming: lowerCamelCase, UpperCamelCase

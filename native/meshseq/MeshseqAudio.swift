@@ -5,6 +5,18 @@ import Flutter
 import FlutterMacOS
 #endif
 
+#if os(iOS)
+enum MCOAudioSessionOwner {
+  static func acquire(_ owner: String) throws {
+    var error: NSError?
+    guard MCOAudioSessionAcquire(owner, &error) else {
+      throw error ?? NSError(domain: "mco.audio", code: 1)
+    }
+  }
+  static func release(_ owner: String) { MCOAudioSessionRelease(owner, true) }
+}
+#endif
+
 final class MeshseqAudio {
   private var engine: AVAudioEngine?
   private var player: AVAudioPlayerNode?
@@ -13,6 +25,17 @@ final class MeshseqAudio {
   private var written: Int64 = 0
   private var lastPosition: Int64 = 0
   private var pausedPosition: Int64?
+
+  private func activateAudio() throws {
+    #if os(iOS)
+    try MCOAudioSessionOwner.acquire("m0")
+    #endif
+  }
+  private func releaseAudio() {
+    #if os(iOS)
+    MCOAudioSessionOwner.release("m0")
+    #endif
+  }
 
   static func register(messenger: FlutterBinaryMessenger) {
     let sink = MeshseqAudio()
@@ -23,8 +46,7 @@ final class MeshseqAudio {
     player?.stop(); engine?.stop()
     player = nil; engine = nil; format = nil; id = -1; written = 0
     lastPosition = 0; pausedPosition = nil
-    // The application also owns background audio: do not deactivate or
-    // reconfigure its shared AVAudioSession when this individual player stops.
+    releaseAudio()
   }
   private func framePosition() -> Int64? {
     guard let p = player, let t = p.lastRenderTime,
@@ -42,6 +64,7 @@ final class MeshseqAudio {
               let f = AVAudioFormat(standardFormatWithSampleRate: 32000, channels: 1) else {
           throw NSError(domain: "meshseq", code: 1)
         }
+        try activateAudio()
         let e = AVAudioEngine(), p = AVAudioPlayerNode()
         e.attach(p); e.connect(p, to: e.mainMixerNode, format: f)
         try e.start()
@@ -72,11 +95,15 @@ final class MeshseqAudio {
         if requested == id {
           lastPosition = framePosition() ?? lastPosition
           player?.pause()
+          engine?.pause()
           pausedPosition = framePosition() ?? lastPosition
+          releaseAudio()
         }
         result(nil)
       case "resume":
         if requested == id {
+          try activateAudio()
+          if let e = engine, !e.isRunning { try e.start() }
           pausedPosition = nil
           if written > 0 { player?.play() }
         }
@@ -88,7 +115,12 @@ final class MeshseqAudio {
       }
     } catch {
       close()
-      result(FlutterError(code: "meshseq_audio", message: "Audio output unavailable", details: nil))
+      let native = error as NSError
+      result(FlutterError(code: "meshseq_audio", message: "Audio output unavailable", details: [
+        "method": call.method, "origin": "audio-output",
+        "exception": "\(native.domain):\(native.code)",
+        "nativeMessage": native.localizedDescription
+      ]))
     }
   }
 }
