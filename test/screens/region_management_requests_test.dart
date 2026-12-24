@@ -10,6 +10,7 @@ import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/models/contact.dart';
 import 'package:meshcore_open/screens/region_management_screen.dart';
 import 'package:meshcore_open/storage/prefs_manager.dart';
+import 'package:meshcore_open/storage/region_store.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +25,9 @@ class _Radio extends ChangeNotifier implements MeshCoreConnector {
   bool acceptImport = true;
   int imports = 0;
   bool rejectDiscovery = false;
+  bool secondRepeater = false;
+  bool suppressDiscoveryReplies = false;
+  bool automaticRegionReplies = true;
   Timer? discoveryReplyTimer;
   final discoveryAckWaits = <bool>[];
   Contact? restored;
@@ -107,25 +111,35 @@ class _Radio extends ChangeNotifier implements MeshCoreConnector {
       ]));
       // Repeater firmware randomises this delay; it can exceed 15 seconds.
       discoveryReplyTimer = Timer(const Duration(seconds: 20), () {
+        if (suppressDiscoveryReplies) return;
         incoming.add(Uint8List.fromList([
           pushCodeControlData, 20, 160, 0,
           (controlSubtypeDiscoverResp << 4) | advTypeRepeater, 20,
           ...tag, ...target.publicKey,
         ]));
+        if (secondRepeater) {
+          incoming.add(Uint8List.fromList([
+            pushCodeControlData, 20, 160, 0,
+            (controlSubtypeDiscoverResp << 4) | advTypeRepeater, 20,
+            ...tag, ...List.filled(32, 0x45),
+          ]));
+        }
       });
     } else if (data.first == cmdSendAnonReq) {
       // Firmware SENT, then BINARY_RESPONSE: reserved, tag, clock, CSV names.
       incoming.add(Uint8List.fromList([
         respCodeSent, 0, 1, 2, 3, 4, 100, 0, 0, 0,
       ]));
-      incoming.add(Uint8List.fromList([
-        pushCodeBinaryResponse, 0, 1, 2, 3, 4, 5, 6, 7, 8,
-        ...utf8.encode('test-region'),
-      ]));
+      if (automaticRegionReplies) replyRegions('test-region');
     } else {
       throw StateError('Unexpected command ${data.first}');
     }
   }
+
+  void replyRegions(String names) => incoming.add(Uint8List.fromList([
+    pushCodeBinaryResponse, 0, 1, 2, 3, 4, 5, 6, 7, 8,
+    ...utf8.encode(names),
+  ]));
 
   Future<void> close() async {
     discoveryReplyTimer?.cancel();
@@ -164,8 +178,9 @@ Future<AppLocalizations> _open(WidgetTester tester, _Radio radio,
 Future<void> _waitForResult(
   WidgetTester tester,
   _Radio radio,
-  String text,
-) async {
+  String text, {
+  bool finished = true,
+}) async {
   final result = find.descendant(
     of: find.byType(AlertDialog),
     matching: find.text(text),
@@ -180,7 +195,10 @@ Future<void> _waitForResult(
     await tester.pump(const Duration(milliseconds: 50));
     final exception = tester.takeException();
     expect(exception, isNull);
-    if (result.evaluate().length == 1) return;
+    if (result.evaluate().length == 1 && (!finished ||
+        find.byKey(const ValueKey('region-fetch-progress')).evaluate().isEmpty)) {
+      return;
+    }
   }
   fail('Region result did not appear: "$text"; '
       'commands=${radio.writes.map((frame) => frame.first).toList()}, '
@@ -188,8 +206,24 @@ Future<void> _waitForResult(
       'dialogs=${find.byType(AlertDialog).evaluate().length}');
 }
 
+Future<void> _waitUntil(WidgetTester tester, bool Function() condition) async {
+  for (var attempt = 0; attempt < 40; attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+    if (condition()) return;
+  }
+  fail('Region request did not reach the expected state');
+}
+
 Future<void> _close(WidgetTester tester, _Radio radio) async {
   await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 2)),
+  );
   await tester.pump();
   await radio.close();
   radio.dispose();
@@ -245,6 +279,144 @@ void main() {
       expect(radio.discoveryAckWaits, [true]);
       expect(radio.writes, hasLength(1));
       expect(find.text(l10n.settings_regionFetchRegionsFail), findsOneWidget);
+      expect(find.text(l10n.settings_regionFetchCompletedErrors(1)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _close(tester, radio);
+    }
+  });
+
+  testWidgets('results open immediately, accumulate without duplicates and allow adding before completion', (tester) async {
+    final radio = _Radio(13)
+      ..secondRepeater = true
+      ..automaticRegionReplies = false;
+    try {
+      final l10n = await _open(tester, radio);
+      await tester.tap(find.byTooltip(l10n.settings_regionFetchRegions));
+      await tester.pump();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('region-fetch-progress')), findsOneWidget);
+      expect(find.text(l10n.settings_regionFetchRegionsFail), findsNothing);
+
+      await tester.pump(const Duration(seconds: 21));
+      await _waitUntil(tester, () => find.text(
+        l10n.settings_regionFetchWaitingDiscovery(2, 60),
+      ).evaluate().isNotEmpty);
+      expect(radio.writes.where((frame) => frame.first == cmdSendAnonReq), isEmpty);
+      await tester.pump(const Duration(seconds: 40));
+      await _waitUntil(tester, () => radio.writes
+          .where((frame) => frame.first == cmdSendAnonReq).length == 1);
+      expect(find.text(l10n.settings_regionFetchWaitingRegions(1, 2)), findsOneWidget);
+      radio.replyRegions('shared,zeta,shared');
+      await _waitForResult(tester, radio, 'shared', finished: false);
+      expect(find.byKey(const ValueKey('region-fetch-progress')), findsOneWidget);
+      expect(find.byKey(const ValueKey('region-fetch-shared')), findsOneWidget);
+      await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('region-fetch-shared')),
+        matching: find.text(l10n.common_add),
+      ));
+      await tester.pump();
+      expect(RegionStore().loadRegions(), ['shared']);
+      expect(find.text(l10n.settings_regionFetchSummary(1, 2, 2, 0)), findsOneWidget);
+
+      await _waitUntil(tester, () => radio.writes
+          .where((frame) => frame.first == cmdSendAnonReq).length == 2);
+      radio.replyRegions('alpha,shared');
+      await _waitForResult(tester, radio, 'alpha');
+      expect(find.byKey(const ValueKey('region-fetch-progress')), findsNothing);
+      expect(find.text(l10n.settings_regionFetchCompleted), findsOneWidget);
+      expect(find.text(l10n.settings_regionFetchSummary(2, 2, 3, 0)), findsOneWidget);
+      expect(find.byKey(const ValueKey('region-fetch-shared')), findsOneWidget);
+      final positions = [for (final name in ['alpha', 'shared', 'zeta'])
+        tester.getTopLeft(find.byKey(ValueKey('region-fetch-$name'))).dy];
+      expect(positions[0], lessThan(positions[1]));
+      expect(positions[1], lessThan(positions[2]));
+      expect(RegionStore().loadRegions(), ['shared']);
+      expect(radio.writes.where((frame) => frame.first == cmdSendAnonReq), hasLength(2));
+    } finally {
+      await _close(tester, radio);
+    }
+  });
+
+  testWidgets('query timeout is shown separately while earlier results stay visible', (tester) async {
+    final radio = _Radio(13)
+      ..secondRepeater = true
+      ..automaticRegionReplies = false;
+    try {
+      final l10n = await _open(tester, radio);
+      await tester.tap(find.byTooltip(l10n.settings_regionFetchRegions));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 61));
+      await _waitUntil(tester, () => radio.writes
+          .where((frame) => frame.first == cmdSendAnonReq).length == 1);
+      radio.replyRegions('shared');
+      await _waitForResult(tester, radio, 'shared', finished: false);
+      await _waitUntil(tester, () => find.text(
+        l10n.settings_regionFetchWaitingRegions(2, 2),
+      ).evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 4));
+      await _waitForResult(tester, radio, 'shared');
+      expect(find.text(l10n.settings_regionFetchCompletedTimeouts(1)), findsOneWidget);
+      expect(find.text(l10n.settings_regionFetchSummary(1, 2, 1, 1)), findsOneWidget);
+      expect(find.byKey(const ValueKey('region-fetch-shared')), findsOneWidget);
+      expect(find.text(l10n.settings_regionFetchRegionsFail), findsNothing);
+      expect(radio.writes.where((frame) => frame.first == cmdSendAnonReq), hasLength(2));
+    } finally {
+      await _close(tester, radio);
+    }
+  });
+
+  testWidgets('empty discovery reports its own window ending rather than a query timeout', (tester) async {
+    final radio = _Radio(13)..suppressDiscoveryReplies = true;
+    try {
+      final l10n = await _open(tester, radio);
+      await tester.tap(find.byTooltip(l10n.settings_regionFetchRegions));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 61));
+      await _waitForResult(tester, radio, l10n.settings_regionFetchRegionsFail);
+      expect(find.text(l10n.settings_regionFetchDiscoveryEmpty(60)), findsOneWidget);
+      expect(radio.writes.where((frame) => frame.first == cmdSendAnonReq), isEmpty);
+    } finally {
+      await _close(tester, radio);
+    }
+  });
+
+  testWidgets('closing results during discovery cancels remaining region queries', (tester) async {
+    final radio = _Radio(13);
+    try {
+      final l10n = await _open(tester, radio);
+      await tester.tap(find.byTooltip(l10n.settings_regionFetchRegions));
+      await tester.pump();
+      await tester.tap(find.text(l10n.common_close));
+      await tester.pump();
+      await _waitUntil(tester, () => !radio.incoming.hasListener &&
+          find.byType(AlertDialog).evaluate().isEmpty);
+      await tester.pump(const Duration(seconds: 61));
+      expect(radio.writes.where((frame) => frame.first == cmdSendAnonReq), isEmpty);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await _close(tester, radio);
+    }
+  });
+
+  testWidgets('closing a pending routed request restores the original path and ignores late replies', (tester) async {
+    final radio = _Radio(13)..automaticRegionReplies = false;
+    radio.peers.add(radio.target);
+    try {
+      final l10n = await _open(tester, radio, routed: true, width: 2);
+      await _waitUntil(tester, () => radio.writes
+          .any((frame) => frame.first == cmdSendAnonReq));
+      expect(find.byKey(const ValueKey('region-fetch-progress')), findsOneWidget);
+      await tester.tap(find.text(l10n.common_close));
+      await tester.pump();
+      await _waitUntil(tester, () => radio.restored != null);
+      expect(radio.paths.last.bytes, [0x70, 0x71]);
+      expect(radio.paths.last.width, 1);
+      radio.replyRegions('late-region');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(RegionStore().loadRegions(), isEmpty);
       expect(tester.takeException(), isNull);
     } finally {
       await _close(tester, radio);

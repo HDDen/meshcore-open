@@ -12,6 +12,25 @@ Regions limit which configured repeaters forward a channel flood. They are routi
 
 Tapping the selected region again, or choosing Clear region, removes the channel override. **If a default exists, clearing an override falls back to that default; it does not force an unscoped send.** To send a channel truly unscoped, pick **No region (unscoped)** instead (see below).
 
+The fetch results window opens immediately. Region names appear as each repeater
+responds, sorted and without duplicates; you can add a region while other requests
+are still pending. A spinner after the title remains visible through discovery
+and region requests. An empty-results message appears only when fetching finishes.
+Small status text above the list distinguishes preparing discovery, the 60-second
+discovery reply window (with the number of unique repeaters heard), each region
+query and processing its reply. The region-query summary shows replies received
+and unique region names. Region replies are displayed immediately; discovery
+responses alone contain no region list, and queries still start after that
+discovery window ends. With a single responding repeater its region list can
+therefore appear all at once. Final status distinguishes normal completion,
+region-query timeouts, command errors, no eligible discovery responders and a
+lost connection. Ending the discovery window normally is not counted as a failed
+region query. Request timing and radio commands are unchanged by this display.
+Closing the window stops waiting and cancels subsequent queries. A temporary route
+installed for the current request is restored before that request finishes, subject
+to the existing connection requirement. Already transmitted radio packets cannot
+be recalled; late replies do not reopen the window or add regions automatically.
+
 ## Radio default region
 
 Companion firmware v1.15.0 (firmware code 11) and later can store a default flood scope on the radio itself. The radio uses it for every flood sent without a scope override, by this app or any other app connected to the radio.

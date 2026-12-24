@@ -2176,6 +2176,77 @@ abstract class AppLocalizations {
   /// **'This region has already been added'**
   String get settings_regionFetchRegionsAlreadyExists;
 
+  /// No description provided for @settings_regionFetchWaitingDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovery request accepted by the radio. Repeaters found: {count}. Waiting for replies ({seconds} s window).'**
+  String settings_regionFetchWaitingDiscovery(int count, int seconds);
+
+  /// No description provided for @settings_regionFetchWaitingRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for regions from repeater {current} of {total}…'**
+  String settings_regionFetchWaitingRegions(int current, int total);
+
+  /// No description provided for @settings_regionFetchResponseReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Region reply received. Processing the results…'**
+  String get settings_regionFetchResponseReceived;
+
+  /// No description provided for @settings_regionFetchRequestTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The current request timed out while waiting for a reply.'**
+  String get settings_regionFetchRequestTimeout;
+
+  /// No description provided for @settings_regionFetchRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The current request failed.'**
+  String get settings_regionFetchRequestFailed;
+
+  /// No description provided for @settings_regionFetchCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeater queries completed.'**
+  String get settings_regionFetchCompleted;
+
+  /// No description provided for @settings_regionFetchCompletedTimeouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Queries completed. Timed-out requests: {count}. Available results are shown below.'**
+  String settings_regionFetchCompletedTimeouts(int count);
+
+  /// No description provided for @settings_regionFetchCompletedErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Queries completed with errors. Failed requests: {count}.'**
+  String settings_regionFetchCompletedErrors(int count);
+
+  /// No description provided for @settings_regionFetchDiscoveryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The {seconds} s discovery window ended. No repeaters are available for region queries.'**
+  String settings_regionFetchDiscoveryEmpty(int seconds);
+
+  /// No description provided for @settings_regionFetchInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost. Results received so far are shown below.'**
+  String get settings_regionFetchInterrupted;
+
+  /// No description provided for @settings_regionFetchSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Region replies: {responses}/{total}. Unique regions: {regions}. Request timeouts: {timeouts}.'**
+  String settings_regionFetchSummary(
+    int responses,
+    int total,
+    int regions,
+    int timeouts,
+  );
+
   /// No description provided for @settings_regionName.
   ///
   /// In en, this message translates to:

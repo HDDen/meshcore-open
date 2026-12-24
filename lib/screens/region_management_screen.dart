@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:meshcore_open/helpers/region_request_progress_helper.dart';
+import 'package:meshcore_open/helpers/region_fetch_results.dart';
 import 'package:meshcore_open/helpers/zero_hop_device_discovery.dart';
 import 'package:meshcore_open/helpers/snack_bar_builder.dart';
 import 'package:meshcore_open/l10n/l10n.dart';
@@ -15,6 +16,7 @@ import 'package:meshcore_open/theme/mesh_theme.dart';
 import 'package:meshcore_open/utils/app_logger.dart';
 import 'package:meshcore_open/widgets/mesh_ui.dart';
 import 'package:meshcore_open/widgets/node_memory_prompt.dart';
+import 'package:meshcore_open/widgets/region_fetch_dialog.dart';
 import 'package:provider/provider.dart';
 
 Future<void> pushRegionManagementScreen(
@@ -66,6 +68,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
   final TextEditingController _defaultScopeController = TextEditingController();
   List<Region> _regions = [];
   bool _isFetchingRegions = false;
+  RegionFetchResults? _regionFetchResults;
   RegionRequestProgress? _regionRequestProgress;
   bool _isDefaultScopeBusy = false;
   bool _hasLoadedDefaultScope = false;
@@ -86,6 +89,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
 
   @override
   void dispose() {
+    _regionFetchResults?.cancel();
     _defaultScopeController.dispose();
     super.dispose();
   }
@@ -463,9 +467,10 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
       return;
     }
     await _fetchAndShowRegions(
-      () => _requestRegionsFromRepeater(
+      (results) => _requestRegionsFromRepeater(
         connector,
         stored,
+        results: results,
         requestPath: path,
         requestHopCount: hopCount,
         requestPathHashByteWidth: widget.initialFetchPathHashByteWidth,
@@ -474,7 +479,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
   }
 
   Future<void> _fetchAndShowRegions(
-    Future<Set<Region>> Function() fetchRegions,
+    Future<Set<Region>> Function(RegionFetchResults) fetchRegions,
   ) async {
     if (_isFetchingRegions) return;
 
@@ -483,97 +488,52 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
       _regionRequestProgress = null;
     });
 
-    Set<Region> fetchedRegions = {};
-    try {
-      fetchedRegions = await fetchRegions();
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isFetchingRegions = false;
-        });
+    final results = RegionFetchResults();
+    _regionFetchResults = results;
+    final connector = context.read<MeshCoreConnector>();
+    final l10n = context.l10n;
+    Future<void> fetch() async {
+      try {
+        results.addAll(await fetchRegions(results));
+      } catch (error) {
+        results.recordError();
+        appLogger.warn('Region fetch failed: $error', tag: 'Regions', noNotify: true);
+      } finally {
+        if (!connector.isConnected) results.interrupt();
+        results.finish();
+        if (mounted) setState(() => _isFetchingRegions = false);
       }
     }
 
-    if (!mounted) return;
-    final l10n = context.l10n;
-    final sortedRegions = fetchedRegions.toList()..sort();
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settings_regionFetchRegions),
-        content: sortedRegions.isEmpty
-            ? Text(l10n.settings_regionFetchRegionsFail)
-            : StatefulBuilder(
-                builder: (context, setDialogState) {
-                  return SizedBox(
-                    width: double.maxFinite,
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: sortedRegions.length,
-                      itemBuilder: (context, index) {
-                        final fetchedRegion = sortedRegions[index];
-                        final alreadyExists = _regions.contains(fetchedRegion);
-                        return MeshCard(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          padding: const EdgeInsets.only(left: 14, right: 4),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.landscape,
-                                color: MeshPalette.blue,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  fetchedRegion,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              TextButton(
-                                style: alreadyExists
-                                    ? TextButton.styleFrom(
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).disabledColor,
-                                      )
-                                    : null,
-                                onPressed: () {
-                                  if (alreadyExists) {
-                                    _showDialogSnackBar(
-                                      context,
-                                      l10n.settings_regionFetchRegionsAlreadyExists,
-                                    );
-                                    return;
-                                  }
-
-                                  _regionStore.addRegion(fetchedRegion);
-                                  _loadRegions();
-                                  setDialogState(() {});
-                                },
-                                child: Text(l10n.common_add),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.common_close),
+    Future<void>? pending;
+    try {
+      final dialog = showDialog<void>(
+        context: context,
+        builder: (dialogContext) => RegionFetchDialog(
+          results: results,
+          containsRegion: (region) => _regions.contains(region),
+          onAdd: (region) {
+            _regionStore.addRegion(region);
+            _loadRegions();
+          },
+          onAlreadyAdded: (context) => _showDialogSnackBar(
+            context, l10n.settings_regionFetchRegionsAlreadyExists,
           ),
-        ],
-      ),
-    );
-    if (mounted) {
-      setState(() {
-        _regionRequestProgress = null;
-      });
+        ),
+      );
+      pending = fetch();
+      await dialog;
+    } finally {
+      results.cancel();
+      await pending;
+      results.dispose();
+      _regionFetchResults = null;
+      if (mounted) {
+        setState(() {
+          _isFetchingRegions = false;
+          _regionRequestProgress = null;
+        });
+      }
     }
   }
 
@@ -610,9 +570,10 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
     Timer(const Duration(seconds: 3), entry.remove);
   }
 
-  Future<Set<Region>> _fetchRegionsFromRepeaters() async {
+  Future<Set<Region>> _fetchRegionsFromRepeaters(RegionFetchResults results) async {
     final connector = context.read<MeshCoreConnector>();
-    final repeaters = await _discoverNearbyRepeaters(connector);
+    final repeaters = await _discoverNearbyRepeaters(connector, results);
+    results.setQueryTotal(repeaters.length);
     appLogger.info(
       'Region discovery selected ${repeaters.length} repeaters for querying',
       tag: 'Regions', noNotify: true,
@@ -620,8 +581,12 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
     final regions = <Region>{};
 
     for (final repeater in repeaters) {
-      if (!mounted || !connector.isConnected) break;
-      regions.addAll(await _requestRegionsFromRepeater(connector, repeater));
+      if (!mounted || results.isCancelled) break;
+      if (!connector.isConnected) {
+        results.interrupt();
+        break;
+      }
+      regions.addAll(await _requestRegionsFromRepeater(connector, repeater, results: results));
     }
 
     return regions;
@@ -629,11 +594,17 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
 
   Future<List<Contact>> _discoverNearbyRepeaters(
     MeshCoreConnector connector,
+    RegionFetchResults results,
   ) async {
     final knownRepeaters = connector.contacts
         .where((contact) => contact.type == advTypeRepeater)
         .toList();
-    if (!connector.isConnected) return <Contact>[];
+    if (results.isCancelled) return <Contact>[];
+    if (!connector.isConnected) {
+      results.interrupt();
+      return <Contact>[];
+    }
+    results.startDiscovery(_repeaterDiscoveryTimeout.inSeconds);
 
     StreamSubscription<Uint8List>? subscription;
     Timer? timeout;
@@ -652,6 +623,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
       completer.complete(respondingPublicKeys);
     }
 
+    unawaited(results.cancelled.then((_) => complete()));
     subscription = connector.receivedFrames.listen((frame) {
       if (frame.isEmpty || completer.isCompleted) return;
 
@@ -692,6 +664,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
         final publicKeyCopy = Uint8List.fromList(publicKey);
         respondingPublicKeys[pubKeyToHex(publicKeyCopy).toLowerCase()] =
             publicKeyCopy;
+        results.discovered(respondingPublicKeys.length);
       } catch (_) {
         // Ignore malformed discovery frames; another response may still arrive.
       }
@@ -710,9 +683,14 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
         buildSendControlDataFrame(payload),
         waitForGenericAck: true,
       );
+      if (results.isCancelled) return <Contact>[];
+      results.waitForDiscovery();
       appLogger.info('Region discovery command acknowledged: tag=$tag',
         tag: 'Regions', noNotify: true);
-      timeout = Timer(_repeaterDiscoveryTimeout, complete);
+      timeout = Timer(_repeaterDiscoveryTimeout, () {
+        results.endDiscovery();
+        complete();
+      });
       final publicKeys = await completer.future;
       final knownByPublicKey = <String, Contact>{
         for (final repeater in knownRepeaters)
@@ -746,20 +724,29 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
           .whereType<Contact>()
           .toList();
     } catch (error) {
+      if (connector.isConnected) {
+        results.recordError();
+      } else {
+        results.interrupt();
+      }
       appLogger.warn('Region discovery failed: $error', tag: 'Regions', noNotify: true);
+      return <Contact>[];
+    } finally {
       timeout?.cancel();
       await subscription.cancel();
-      return <Contact>[];
     }
   }
 
   Future<Set<Region>> _requestRegionsFromRepeater(
     MeshCoreConnector connector,
     Contact repeater, {
+    RegionFetchResults? results,
     Uint8List? requestPath,
     int? requestHopCount,
     int? requestPathHashByteWidth,
   }) async {
+    if (results?.isCancelled ?? false) return <Region>{};
+    results?.startQuery();
     StreamSubscription<Uint8List>? subscription;
     Timer? timeout;
     final completer = Completer<Set<Region>>();
@@ -774,7 +761,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
     RegionRequestProgressTracker? progressTracker;
 
     void updateProgress(RegionRequestProgress progress) {
-      if (!mounted) return;
+      if (!mounted || (results?.isCancelled ?? false)) return;
       final current = _regionRequestProgress;
       if (current != null &&
           progress.completedHops <= current.completedHops) {
@@ -803,6 +790,8 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
     void restartTimeout(Duration duration, {required String stage}) {
       timeout?.cancel();
       timeout = Timer(duration, () {
+        if (completer.isCompleted) return;
+        results?.recordTimeout();
         appLogger.warn(
           'Region request timed out: stage=$stage '
           'tag=${expectedTag ?? '-'} waitMs=${duration.inMilliseconds}',
@@ -811,6 +800,10 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
         );
         complete(<Region>{});
       });
+    }
+
+    if (results != null) {
+      unawaited(results.cancelled.then((_) => complete(<Region>{})));
     }
 
     try {
@@ -874,6 +867,8 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
         pathChangedForRequest = true;
       }
 
+      if (results?.isCancelled ?? false) return <Region>{};
+
       subscription = connector.receivedFrames.listen((frame) {
         if (frame.isEmpty || completer.isCompleted) return;
 
@@ -891,6 +886,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
                 'Region request rejected by companion: errorCode=$errorCode',
                 tag: 'Regions', noNotify: true,
               );
+              results?.recordError();
               complete(<Region>{});
             }
             return;
@@ -917,6 +913,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
               noNotify: true,
             );
             if (sentAsFlood) {
+              results?.recordError();
               complete(<Region>{});
               return;
             }
@@ -926,6 +923,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
             final responseTimeoutMs = estimatedTimeoutMs > 0
                 ? estimatedTimeoutMs * 2 + _regionResponseMarginMs
                 : _regionResponseFallbackTimeout.inMilliseconds;
+            results?.waitForRegions();
             restartTimeout(
               Duration(milliseconds: responseTimeoutMs),
               stage: 'response',
@@ -948,6 +946,7 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
           final completedProgress = progressTracker?.markCompleted();
           if (completedProgress != null) updateProgress(completedProgress);
           final regions = _parseRegionsResponse(payload);
+          results?.receivedResponse(regions);
           appLogger.info(
             'Region response parsed: tag=$tag acceptedNames=${regions.length}',
             tag: 'Regions', noNotify: true,
@@ -968,6 +967,13 @@ class _RegionManagementScreenState extends State<RegionManagementScreen> {
       await connector.sendFrame(frame);
       return await completer.future;
     } catch (error) {
+      if (!completer.isCompleted) {
+        if (connector.isConnected) {
+          results?.recordError();
+        } else {
+          results?.interrupt();
+        }
+      }
       appLogger.warn(
         'Region request failed: known=$isKnownRepeater tag=${expectedTag ?? '-'} error=$error',
         tag: 'Regions', noNotify: true,

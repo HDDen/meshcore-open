@@ -1275,6 +1275,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'This region has already been added';
 
   @override
+  String settings_regionFetchWaitingDiscovery(int count, int seconds) {
+    return 'Discovery request accepted by the radio. Repeaters found: $count. Waiting for replies ($seconds s window).';
+  }
+
+  @override
+  String settings_regionFetchWaitingRegions(int current, int total) {
+    return 'Waiting for regions from repeater $current of $total…';
+  }
+
+  @override
+  String get settings_regionFetchResponseReceived =>
+      'Region reply received. Processing the results…';
+
+  @override
+  String get settings_regionFetchRequestTimeout =>
+      'The current request timed out while waiting for a reply.';
+
+  @override
+  String get settings_regionFetchRequestFailed => 'The current request failed.';
+
+  @override
+  String get settings_regionFetchCompleted => 'Repeater queries completed.';
+
+  @override
+  String settings_regionFetchCompletedTimeouts(int count) {
+    return 'Queries completed. Timed-out requests: $count. Available results are shown below.';
+  }
+
+  @override
+  String settings_regionFetchCompletedErrors(int count) {
+    return 'Queries completed with errors. Failed requests: $count.';
+  }
+
+  @override
+  String settings_regionFetchDiscoveryEmpty(int seconds) {
+    return 'The $seconds s discovery window ended. No repeaters are available for region queries.';
+  }
+
+  @override
+  String get settings_regionFetchInterrupted =>
+      'The connection was lost. Results received so far are shown below.';
+
+  @override
+  String settings_regionFetchSummary(
+    int responses,
+    int total,
+    int regions,
+    int timeouts,
+  ) {
+    return 'Region replies: $responses/$total. Unique regions: $regions. Request timeouts: $timeouts.';
+  }
+
+  @override
   String get settings_regionName => 'Region Name';
 
   @override

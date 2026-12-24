@@ -1282,6 +1282,60 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этот регион уже добавлен';
 
   @override
+  String settings_regionFetchWaitingDiscovery(int count, int seconds) {
+    return 'Запрос обнаружения принят нодой. Найдено репитеров: $count. Ожидаем ответы (окно $seconds с).';
+  }
+
+  @override
+  String settings_regionFetchWaitingRegions(int current, int total) {
+    return 'Ожидаем регионы от репитера $current из $total…';
+  }
+
+  @override
+  String get settings_regionFetchResponseReceived =>
+      'Получен ответ на запрос регионов. Обрабатываем результаты…';
+
+  @override
+  String get settings_regionFetchRequestTimeout =>
+      'Истекло время ожидания ответа на текущий запрос.';
+
+  @override
+  String get settings_regionFetchRequestFailed =>
+      'Текущий запрос завершился с ошибкой.';
+
+  @override
+  String get settings_regionFetchCompleted => 'Опрос репитеров завершён.';
+
+  @override
+  String settings_regionFetchCompletedTimeouts(int count) {
+    return 'Опрос завершён. Таймаутов запросов: $count. Полученные результаты показаны ниже.';
+  }
+
+  @override
+  String settings_regionFetchCompletedErrors(int count) {
+    return 'Опрос завершён с ошибками. Неуспешных запросов: $count.';
+  }
+
+  @override
+  String settings_regionFetchDiscoveryEmpty(int seconds) {
+    return 'Окно обнаружения ($seconds с) завершено. Нет доступных репитеров для запроса регионов.';
+  }
+
+  @override
+  String get settings_regionFetchInterrupted =>
+      'Соединение потеряно. Полученные результаты показаны ниже.';
+
+  @override
+  String settings_regionFetchSummary(
+    int responses,
+    int total,
+    int regions,
+    int timeouts,
+  ) {
+    return 'Ответов на запросы регионов: $responses/$total. Уникальных регионов: $regions. Таймаутов запросов: $timeouts.';
+  }
+
+  @override
   String get settings_regionName => 'Имя региона';
 
   @override
