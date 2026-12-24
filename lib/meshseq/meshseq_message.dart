@@ -53,7 +53,7 @@ class MeshseqMessage extends StatelessWidget {
     final content = Column(mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start, children: children);
     return expandWidth ? SizedBox(width: double.infinity, child: content)
-        : ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: content);
+        : SizedBox(width: 360, child: content);
   }
 }
 
@@ -126,7 +126,7 @@ class _PlayerState extends State<_Player> {
           const SizedBox(width: 8),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Expanded(child: LayoutBuilder(builder: (context, constraints) {
+              Expanded(child: Builder(builder: (context) {
               final fraction = _active ? _player.position / widget.song.playSeconds : 0.0;
               void seek(double value) => unawaited(_player.seek(_key, widget.song, value));
               String seekValue(double value) =>
@@ -142,7 +142,10 @@ class _PlayerState extends State<_Player> {
                 child: Tooltip(message: l10n.meshseq_seek, child: GestureDetector(
                   key: const ValueKey('meshseq-timeline'), behavior: HitTestBehavior.opaque,
                   onTapUp: !MeshseqPlayback.supported ? null : (details) {
-                    if (constraints.maxWidth > 0) { seek(details.localPosition.dx / constraints.maxWidth); }
+                    final box = context.findRenderObject();
+                    if (box is RenderBox && box.hasSize && box.size.width > 0) {
+                      seek(details.localPosition.dx / box.size.width);
+                    }
                   },
                   child: SizedBox(height: 40, width: double.infinity,
                     child: CustomPaint(painter: _ActivityPainter(_levels, color, fraction))),

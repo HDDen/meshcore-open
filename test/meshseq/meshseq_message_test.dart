@@ -6,9 +6,37 @@ import 'package:meshcore_open/l10n/app_localizations.dart';
 import 'package:meshcore_open/meshseq/meshseq_codec.dart';
 import 'package:meshcore_open/meshseq/meshseq_message.dart';
 import 'package:meshcore_open/meshseq/meshseq_playback.dart';
+import 'package:meshcore_open/widgets/conditional_intrinsic_width.dart';
 
 const sample = 'sq1:#fKAyc7W0pXd1Em&+"uJPY"';
 void main() {
+  for (final availableWidth in [220.0, 500.0]) {
+    testWidgets('pending and delivered meshseq keep their full width within $availableWidth', (tester) async {
+      Widget bubble(bool pending) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: Align(alignment: Alignment.topRight,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: availableWidth),
+            child: ConditionalIntrinsicWidth(enabled: pending,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  MeshseqMessage(text: sample, style: const TextStyle(fontSize: 14),
+                    proseBuilder: (plain) => Text(plain)),
+                  if (pending) const Text('Остановить отправку'),
+                ]))))));
+      final expectedWidth = availableWidth < 360 ? availableWidth : 360.0;
+      await tester.pumpWidget(bubble(true));
+      final pendingWidth = tester.getSize(find.byType(MeshseqMessage)).width;
+      final timeline = find.byKey(const ValueKey('meshseq-timeline'));
+      final pendingTimelineWidth = tester.getSize(timeline).width;
+      expect(pendingWidth, expectedWidth);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(bubble(false));
+      expect(tester.getSize(find.byType(MeshseqMessage)).width, pendingWidth);
+      expect(tester.getSize(timeline).width, pendingTimelineWidth);
+      expect(tester.takeException(), isNull);
+    });
+  }
   testWidgets('loop can be changed before playing without opening audio', (tester) async {
     final semantics = tester.ensureSemantics();
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
