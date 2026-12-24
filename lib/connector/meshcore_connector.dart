@@ -110,6 +110,7 @@ import '../services/additional_identity_inbox.dart';
 import '../services/additional_identity_vault.dart' show AdditionalIdentityEntry;
 import '../helpers/direct_echo_crypto.dart';
 import '../helpers/direct_echo_recovery.dart';
+import '../helpers/direct_ack_packet.dart';
 import '../helpers/direct_flood_repeats.dart';
 import '../helpers/direct_message_progress_helper.dart';
 import '../helpers/channel_app_data_helper.dart';
@@ -20992,17 +20993,30 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       final raw = reader.readRemainingBytes();
       final packet = _parseRawPacket(raw);
       if (packet != null) { _mcoD0.m(this, _settingsSectionsService, raw); }
-      if (packet?.payloadType == payloadTypeACK) {
-        _noteHeardAck(packet!);
-        if (packet.payloadVer == 0 && packet.payload.length >= 4) {
-          final hash = ByteData.sublistView(packet.payload).getUint32(0, Endian.little);
+      if (packet != null && (packet.payloadType == payloadTypeACK ||
+          packet.payloadType == payloadTypeMULTIPART)) {
+        final ack = DirectAckPacket.payload(
+          type: packet.payloadType, version: packet.payloadVer, bytes: packet.payload,
+        );
+        if (ack != null) {
+          _noteHeardAck(ack);
+          final hash = ByteData.sublistView(ack).getUint32(0, Endian.little);
           additionalIdentityInbox?.acceptAck(hash);
         }
         return;
       }
       if (packet != null && packet.payloadVer == 0) {
         if (packet.payloadType == payloadTypePATH) {
-          final learned = additionalIdentityInbox?.acceptPathAck(packet.payload, _decryptPayload);
+          final radioKey = selfPublicKeyHex;
+          final revision = _channelInboxRevision;
+          final learned = additionalIdentityInbox?.acceptPath(
+            packet.payload, _decryptPayload,
+            primaryKey: radioKey,
+            contacts: () => allContactsUnfiltered,
+            isCurrent: () => !_disposed && isConnected && !isOfflineMode &&
+                !isReviewMode && revision == _channelInboxRevision &&
+                radioKey == selfPublicKeyHex,
+          );
           if (learned != null) {
             _learnAdditionalIdentityPath(learned.peer, learned.path, learned.width);
           }
@@ -21704,8 +21718,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
-  void _noteHeardAck(_RawPacket packet) {
-    final payload = packet.payload;
+  void _noteHeardAck(Uint8List payload) {
     if (payload.length < 4) return;
     _lastHeardAck = (
       ackHash:

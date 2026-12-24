@@ -192,6 +192,23 @@ abstract final class AdditionalIdentityTextPacket {
     return ByteData.sublistView(plaintext).getUint32(offset, Endian.little);
   }
 
+  /// Mesh::createPathReturn without extra data appends FF and four random
+  /// bytes. Such a return updates a route but does not confirm any message.
+  static ({Uint8List path, int width})? standalonePath(Uint8List plaintext) {
+    if (plaintext.isEmpty) return null;
+    final width = (plaintext.first >> 6) + 1;
+    final length = (plaintext.first & 63) * width;
+    final offset = 1 + length;
+    if (width > 3 || length > maxPathSize ||
+        plaintext.length < offset + 5 || plaintext[offset] != 0xff) {
+      return null;
+    }
+    return (
+      path: Uint8List.fromList(plaintext.sublist(1, offset)),
+      width: width,
+    );
+  }
+
   static ({int timestamp, bool canPost})? roomLoginResponse(
     Uint8List plaintext, {
     required bool inPath,

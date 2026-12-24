@@ -425,6 +425,52 @@ class AdditionalIdentityInbox extends ChangeNotifier {
     }
   }
 
+  ({Contact peer, Uint8List path, int width})? acceptPath(
+    Uint8List payload,
+    Uint8List? Function(Uint8List, Uint8List) decrypt, {
+    required String primaryKey,
+    required Iterable<Contact> Function() contacts,
+    required bool Function() isCurrent,
+  }) {
+    if (_disposed || !isCurrent()) return null;
+    final revision = _revision;
+    final acknowledged = acceptPathAck(payload, decrypt);
+    if (acknowledged != null) return acknowledged;
+    if (primaryKey.isEmpty || payload.length < 20 ||
+        (payload.length - 4) % 16 != 0) {
+      return null;
+    }
+    final recipients = _recipients[payload.first];
+    if (recipients == null) return null;
+    final candidates = <String, Contact>{
+      for (final contact in contacts())
+        if ((contact.type == advTypeChat || contact.type == advTypeRoom) &&
+            contact.publicKey.length == pubKeySize &&
+            contact.publicKey.first == payload[1] &&
+            contact.publicKeyHex != primaryKey &&
+            !_ownKeys.contains(contact.publicKeyHex))
+          contact.publicKeyHex: contact,
+    };
+    final encrypted = Uint8List.sublistView(payload, 2);
+    ({Contact peer, Uint8List path, int width})? match;
+    for (final recipient in recipients) {
+      if (recipient.entry.identity.publicKeyHex == primaryKey) continue;
+      for (final peer in candidates.values) {
+        final secret = recipient.secretFor(peer);
+        if (secret == null) continue;
+        final plaintext = decrypt(secret, encrypted);
+        if (plaintext == null) continue;
+        final path = AdditionalIdentityTextPacket.standalonePath(plaintext);
+        if (path == null) continue;
+        // Do not publish a route until all matching identities/peers have
+        // been considered. Ambiguous packets have no routing side effects.
+        if (match != null) return null;
+        match = (peer: peer, path: path.path, width: path.width);
+      }
+    }
+    return !_disposed && revision == _revision && isCurrent() ? match : null;
+  }
+
   ({Contact peer, Uint8List path, int width})? acceptPathAck(
     Uint8List payload,
     Uint8List? Function(Uint8List, Uint8List) decrypt,
