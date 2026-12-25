@@ -1796,6 +1796,11 @@ WHERE node_key = ? ORDER BY channel_index
     return [for (final row in rows) row.read<String>('channel_json')];
   }
 
+  Future<List<String>> readNodeChannelKeys() async {
+    final rows = await customSelect('SELECT DISTINCT node_key FROM node_channels ORDER BY node_key').get();
+    return [for (final row in rows) row.read<String>('node_key')];
+  }
+
   Future<void> writeNodeChannels({
     required String nodeKey,
     required Map<int, String> upserts,

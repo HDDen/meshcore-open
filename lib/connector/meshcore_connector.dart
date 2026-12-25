@@ -854,7 +854,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   final NotificationService _notificationService = NotificationService();
   BleDebugLogService? _bleDebugLogService;
   AppDebugLogService? _appDebugLogService;
-  final ChannelMessageStore _channelMessageStore = ChannelMessageStore();
+  final ChannelMessageStore _channelMessageStore = _McoE1();
   final MessageFilterService? _messageFilterService;
   List<FilterRule>? _observedMessageFilterRules;
   late final _channelRuleVerdictWriter = ChannelRuleVerdictWriter(
@@ -882,7 +882,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   final Set<String> _contactEstimatesCleared = {};
   final Set<String> _discoveredEstimatesCleared = {};
 
-  final ChannelStore _channelStore = ChannelStore();
+  final ChannelStore _channelStore = _McoE6();
   final ConnectionTransportPreferenceStore _transportPreferenceStore =
       ConnectionTransportPreferenceStore();
   final NodeIdentityStore _nodeIdentityStore = NodeIdentityStore();
@@ -1339,7 +1339,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   bool get isConnected => _state == MeshCoreConnectionState.connected;
   bool get isLegacyOfflineSession => _isOfflineMode;
   bool get isOfflineMode => _isOfflineMode || (!isConnected && hasRadioData);
-  bool get isOfflineSharedMode => _isOfflineMode && _isOfflineSharedMode;
+  bool get isOfflineSharedMode => (_isOfflineMode && _isOfflineSharedMode) || _mcoE0.h(this);
   String? get offlineHistoryScope => _offlineHistoryScope;
   bool get hasReadableSession => isConnected || isOfflineMode || hasRadioData;
   bool get wasManuallyDisconnected => _manualDisconnect;

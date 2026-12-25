@@ -1292,6 +1292,8 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
     return _database!.readNodeChannels(nodeKey.toLowerCase());
   }
 
+  Future<List<String>> mcoE3() async => hasDatabase ? _database!.readNodeChannelKeys() : const [];
+
   Future<void> writeNodeChannels({
     required String nodeKey,
     required Map<int, String> upserts,

@@ -1,12 +1,22 @@
 import 'dart:typed_data';
 
 class McoE3 {
-  const McoE3({required this.a, required this.b, this.c, this.d});
+  const McoE3({required this.a, required this.b, this.c, this.d, this.e});
   final Object? Function() a;
   final List<McoE4> Function(int, int, int?) b;
   final List<(String, String)> Function()? c;
   final Future<bool> Function(String)? d;
+  final Future<bool> Function()? e;
 }
+
+class McoE8<T> {
+  const McoE8(this.a, this.b, this.c);
+  final String a, b;
+  final T c;
+}
+
+Future<Map<String, List<McoE8<T>>>?> mcoE9<T>(Iterable<String> p0,
+    Future<List<McoE8<T>>> Function(String) p1, bool Function() p2) async => null;
 
 class McoE4 {
   const McoE4({required this.a, required this.b, required this.c, required this.d});

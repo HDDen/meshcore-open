@@ -1,22 +1,173 @@
 part of '../connector/meshcore_connector.dart';
 
+class _McoE1 extends ChannelMessageStore {
+  final a = <int, (String, String)>{};
+  final b = <(int, String), (ChannelMessageStore, int)>{};
+
+  @override
+  set setPublicKeyHex(String value) { a.clear(); b.clear(); super.setPublicKeyHex = value; }
+
+  @override
+  Future<void> saveChannelMessage(int channelIndex, ChannelMessage message, {bool requireBinding = false}) {
+    final q0 = b[(channelIndex, message.messageId)];
+    return q0 == null ? super.saveChannelMessage(channelIndex, message, requireBinding: requireBinding)
+      : q0.$1.saveChannelMessage(q0.$2, message.copyWith(channelIndex: q0.$2), requireBinding: requireBinding);
+  }
+
+  @override
+  Future<void> saveChannelMessages(int channelIndex, List<ChannelMessage> messages, {bool orderMessages = true}) async {
+    if (a.isEmpty) { return super.saveChannelMessages(channelIndex, messages, orderMessages: orderMessages); }
+    for (final q0 in messages) { await saveChannelMessage(channelIndex, q0, requireBinding: true); }
+  }
+
+  @override
+  String? channelStorageKey(String keyPrefix, int channelIndex) => super.channelStorageKey(
+    a.containsKey(channelIndex) ? 'channel_messages_${a[channelIndex]!.$1}' : keyPrefix, channelIndex);
+
+  @override
+  List<String> channelStorageKeys(String keyPrefix, int channelIndex) => super.channelStorageKeys(
+    a.containsKey(channelIndex) ? 'channel_messages_${a[channelIndex]!.$1}' : keyPrefix, channelIndex);
+}
+
+class _McoE6 extends ChannelStore {
+  final a = <int, (ChannelStore, List<Channel>, int)>{};
+
+  @override
+  set setPublicKeyHex(String value) { a.clear(); super.setPublicKeyHex = value; }
+
+  @override
+  Future<void> saveChannels(List<Channel> channels) async {
+    if (a.isEmpty) { return super.saveChannels(channels); }
+    final q0 = <ChannelStore, List<Channel>>{};
+    for (final q1 in channels) {
+      final q2 = a[q1.index];
+      if (q2 == null) { continue; }
+      for (final q3 in q2.$2) {
+        if (q3.index == q2.$3) { q3.unreadCount = q1.unreadCount; }
+      }
+      q0[q2.$1] = q2.$2;
+    }
+    for (final q1 in q0.entries) { await q1.key.saveChannels(q1.value); }
+  }
+}
+
 class _McoE0 {
   void Function()? _a;
   bool _g = false;
+  (String, int)? _h;
+  Future<bool>? _j;
+
+  bool h(MeshCoreConnector p0) => !p0._disposed &&
+    p0._state == MeshCoreConnectionState.disconnected &&
+    _h == (p0.selfPublicKeyHex, p0._channelInboxRevision);
 
   void a(MeshCoreConnector p0) {
     _a = mcoE7(McoE3(
-      a: () => _g || p0._disposed || p0.isReviewMode || p0._isOfflineSharedMode ||
+      a: () => _g || p0._disposed || p0.isReviewMode || (p0._isOfflineSharedMode && !h(p0)) ||
           (p0._selfPublicKey == null && !p0._hasLoadedCachedChannelStorage) ||
           p0.selfPublicKeyHex.isEmpty ? null : (p0.selfPublicKeyHex, p0._channelInboxRevision),
       b: (q0, q1, q2) => b(p0, q0, q1, q2),
       c: () => p0._disposed || p0.isReviewMode || p0._state != MeshCoreConnectionState.disconnected
         ? [] : f(p0),
       d: (q0) => e(p0, q0),
+      e: () => g(p0),
     ));
   }
 
   void z() { _a?.call(); _a = null; }
+
+  Future<bool> g(MeshCoreConnector p0) => _j ??= i(p0).whenComplete(() { _j = null; });
+
+  Future<bool> i(MeshCoreConnector p0) async {
+    if (p0._disposed || p0.isReviewMode || _g) { return false; }
+    if (p0._state != MeshCoreConnectionState.disconnected || h(p0)) { return true; }
+    final q0 = p0._channelInboxRevision;
+    final q1 = p0.selfPublicKeyHex;
+    bool q2() => !p0._disposed && !p0.isReviewMode &&
+      p0._state == MeshCoreConnectionState.disconnected &&
+      p0._channelInboxRevision == q0 && p0.selfPublicKeyHex == q1;
+    _g = true;
+    try {
+      final q3 = <String, (ChannelStore, List<Channel>)>{};
+      final q17 = <String, ChannelMessageStore>{};
+      final q15 = {...f(p0).map((q) => q.$1), ...await MessageHistoryStorage.instance.mcoE3()};
+      final q4 = await mcoE9<(Channel, List<ChannelMessage>)>(q15, (q5) async {
+        final q6 = ChannelStore()..setPublicKeyHex = q5;
+        final q7 = await q6.loadChannels(allowLegacyMigration: false);
+        q3[q5] = (q6, q7);
+        final q8 = ChannelMessageStore()..setPublicKeyHex = q5..replaceChannels(q7);
+        q17[q5] = q8;
+        final q9 = <McoE8<(Channel, List<ChannelMessage>)>>[];
+        for (final q10 in q7.where((q) => !q.isEmpty && q.name.trim().isNotEmpty)) {
+          if (!q2()) { return []; }
+          final q11 = await q8.loadLatestChannelMessages(q10.index,
+            limit: MeshCoreConnector._offlineSharedHistoryWindowSize, allowLegacyMigration: false);
+          q9.add(McoE8(q5, q10.pskHex, (q10, q11)));
+        }
+        return q9;
+      }, q2);
+      if (q4 == null || q4.isEmpty || !q2()) { return false; }
+      await p0._unreadStore.flush();
+      if (!q2()) { return false; }
+      final q5 = <Channel>[];
+      final q6 = <int, List<ChannelMessage>>{};
+      final q7 = <int, (String, String)>{};
+      final q8 = <int, (ChannelStore, List<Channel>, int)>{};
+      final q18 = <(int, String), (ChannelMessageStore, int)>{};
+      for (final q9 in q4.values) {
+        final q10 = q9.first;
+        final q11 = q10.c.$1;
+        final q12 = q5.length;
+        q5.add(Channel(index: q12, name: q11.name, psk: Uint8List.fromList(q11.psk),
+          unreadCount: q11.unreadCount));
+        var q13 = <ChannelMessage>[];
+        for (final q14 in q9) {
+          for (final q15 in q14.c.$2) {
+            q18.putIfAbsent((q12, q15.messageId), () => (q17[q14.a]!, q14.c.$1.index));
+          }
+          q13 = p0._mergeChannelMessages(q13, [for (final q15 in q14.c.$2)
+            q15.copyWith(channelIndex: q12)]);
+        }
+        final q16 = p0._orderedChannelMessages(q13);
+        q6[q12] = q16.length > MeshCoreConnector._offlineSharedHistoryWindowSize
+          ? q16.sublist(q16.length - MeshCoreConnector._offlineSharedHistoryWindowSize) : q16;
+        q7[q12] = (q10.a, q11.name);
+        final q14 = q3[q10.a]!;
+        q8[q12] = (q14.$1, q14.$2, q11.index);
+      }
+      p0._clearDirectEchoKey('E02');
+      p0._channelInboxRevision++;
+      p0._clearSharedMessageHistoryState();
+      p0._channels.clear(); p0._cachedChannels.clear();
+      p0._channelMessages.clear(); p0._channelOrder.clear();
+      p0._activeChannelIndex = null;
+      p0._confirmedEmptyChannelSlots.clear();
+      p0._heardChannelPackets.clear();
+      p0._processedChannelReactions.clear();
+      p0._mc1Pending.clear();
+      p0._isOfflineMode = false;
+      p0._isOfflineSharedMode = false;
+      p0._offlinePublicKeyHex = null;
+      p0._offlineHistoryScope = null;
+      p0._offlineSharedScopes = q15.toList()..sort();
+      p0._selfPublicKey = null; p0._selfPublicKeyHex = '';
+      p0._offlineScopeKeyHex = q1.isEmpty ? q4.values.first.first.a.padRight(pubKeySize * 2, '0') : q1;
+      p0._selfName = null;
+      p0._bindStoresToPublicKey(p0.selfPublicKeyHex);
+      p0._channels.addAll(q5); p0._cachedChannels.addAll(q5);
+      p0._channelMessages.addAll(q6);
+      p0._replaceChannelStorageBindings(q5);
+      final q19 = p0._channelMessageStore as _McoE1;
+      q19.a.addAll(q7);
+      q19.b.addAll(q18);
+      (p0._channelStore as _McoE6).a.addAll(q8);
+      p0._hasLoadedCachedChannelStorage = true;
+      p0._hasLoadedChannels = true;
+      p0._cachedChannelsUnreadTotal = q5.fold(0, (q9, q10) => q9 + q10.unreadCount);
+      _h = (p0.selfPublicKeyHex, p0._channelInboxRevision);
+      return true;
+    } finally { _g = false; if (!p0._disposed) { p0.notifyListeners(); } }
+  }
 
   List<(String, String)> f(MeshCoreConnector p0) {
     final q0 = <String>{
@@ -114,7 +265,7 @@ class _McoE0 {
       packetRegionNotMatched: q2.notMatched, canApply: p5)) { return 2; }
     var q10 = false;
     try {
-      var q7 = q3.copyWith(receivedAt: p4.a, mcoE1: p4.c,
+      var q7 = q3.copyWith(channelIndex: p1.index, receivedAt: p4.a, mcoE1: p4.c,
         pathObservations: ChannelPathSignalHelper.includeReading(
           observations: q3.pathObservations, pathBytes: q6, snr: p4.b, rssi: null),
         pathBytes: q6, pathLength: q0.isFlood ? q0.hopCount : 0,
