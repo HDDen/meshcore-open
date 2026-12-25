@@ -89,6 +89,7 @@ class Message {
   /// In-memory origin identity, or the legacy node-history storage scope.
   final String? sharedHistorySourceKey;
   final String? sourceLabel;
+  final String? mcoE1;
 
   // NEW: Retry logic fields
   final String messageId;
@@ -207,6 +208,7 @@ class Message {
     this.sharedHistorySourceName,
     this.sharedHistorySourceKey,
     this.sourceLabel,
+    this.mcoE1,
     this.retryCount = 0,
     this.sendAttemptLimit,
     this.estimatedTimeoutMs,
@@ -316,6 +318,7 @@ class Message {
     Object? sharedHistorySourceName = _unset,
     Object? sharedHistorySourceKey = _unset,
     Object? sourceLabel = _unset,
+    Object? mcoE1 = _unset,
     bool? isOutgoing,
     Map<String, List<String?>>? reactions,
     Map<String, MessageStatus>? reactionStatuses,
@@ -398,6 +401,7 @@ class Message {
       sourceLabel: sourceLabel == _unset
           ? this.sourceLabel
           : sourceLabel as String?,
+      mcoE1: mcoE1 == _unset ? this.mcoE1 : mcoE1 as String?,
       retryCount: retryCount ?? this.retryCount,
       sendAttemptLimit: sendAttemptLimit ?? this.sendAttemptLimit,
       estimatedTimeoutMs: estimatedTimeoutMs ?? this.estimatedTimeoutMs,

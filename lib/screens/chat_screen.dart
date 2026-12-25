@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart' show mcoE8;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -3785,6 +3786,7 @@ class ContactMessageBubble extends StatelessWidget {
                             ),
                           ),
                         ],
+                        mcoE8(context, message.mcoE1),
                         if (sourceLabel != null && sourceLabel.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Padding(

@@ -456,6 +456,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
               // capture the screen's context — not the itemBuilder's menu
               // context, which is deactivated by then.
               itemBuilder: (menuContext) => <PopupMenuEntry<dynamic>>[
+                ...QuickSwitchBar.mcoE2(context, (index) => _handleQuickSwitch(index, context)),
                 if (BlockedSenders.instance.enabled) PopupMenuItem(
                   child: PopupMenuRow(
                     icon: Icons.block,

@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:file_selector/file_selector.dart' as file_selector;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart' show mcoE8;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart' as image_picker;
@@ -2741,6 +2742,7 @@ class _ChannelChatScreenState extends State<ChannelChatScreen> {
                               ),
                             ),
                           ],
+                          mcoE8(context, message.mcoE1),
                           if (sourceLabel != null && sourceLabel.isNotEmpty) ...[
                             const SizedBox(height: 3),
                             Padding(

@@ -698,6 +698,7 @@ class _ContactsScreenState extends State<ContactsScreen>
                 itemBuilder: (context) {
                   if (connector.isOfflineMode) {
                     return <PopupMenuEntry<dynamic>>[
+                      ...QuickSwitchBar.mcoE2(this.context, (index) => _handleQuickSwitch(index, this.context)),
                       PopupMenuItem(
                         child: PopupMenuRow(
                           icon: Icons.logout,
@@ -727,6 +728,7 @@ class _ContactsScreenState extends State<ContactsScreen>
                     ];
                   }
                   return <PopupMenuEntry<dynamic>>[
+                    ...QuickSwitchBar.mcoE2(this.context, (index) => _handleQuickSwitch(index, this.context)),
                     PopupMenuItem(
                       child: PopupMenuRow(
                         icon: Icons.person_add_rounded,

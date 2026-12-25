@@ -1,11 +1,13 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:mco_service/mco_service.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/mesh_theme.dart';
 import '../theme/theme_icons.dart';
 import 'themed_icon.dart';
+import 'popup_menu_row.dart';
 
 class QuickSwitchBar extends StatelessWidget {
   final int selectedIndex;
@@ -23,8 +25,23 @@ class QuickSwitchBar extends StatelessWidget {
     this.highContrast = false,
   });
 
+  static void _open(BuildContext context, McoE0 entry, ValueChanged<int> onSelected) {
+    entry.open(context, (routeContext) => SafeArea(top: false, child: QuickSwitchBar(
+      selectedIndex: -1, onDestinationSelected: (index) {
+        Navigator.of(routeContext).pop(); onSelected(index);
+      })));
+  }
+
+  static List<PopupMenuEntry<dynamic>> mcoE2(BuildContext context, ValueChanged<int> onSelected) {
+    final entry = mcoE1(context);
+    if (entry == null) { return const []; }
+    return [PopupMenuItem(child: PopupMenuRow(icon: entry.icon, text: entry.label),
+      onTap: () => _open(context, entry, onSelected))];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final entry = mcoE1(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final brightness = theme.brightness;
@@ -83,10 +100,14 @@ class QuickSwitchBar extends StatelessWidget {
               ),
               child: NavigationBar(
                 height: 60,
-                selectedIndex: selectedIndex,
+                selectedIndex: entry == null ? (selectedIndex < 0 ? 0 : selectedIndex) : (selectedIndex < 0 ? 2 : selectedIndex == 2 ? 3 : selectedIndex),
                 onDestinationSelected: (index) {
                   FocusManager.instance.primaryFocus?.unfocus();
-                  onDestinationSelected(index);
+                  if (entry != null && index == 2) {
+                    if (selectedIndex >= 0) { _open(context, entry, onDestinationSelected); }
+                  } else {
+                    onDestinationSelected(entry != null && index > 2 ? index - 1 : index);
+                  }
                 },
                 destinations: [
                   NavigationDestination(
@@ -111,6 +132,7 @@ class QuickSwitchBar extends StatelessWidget {
                     ),
                     label: context.l10n.nav_channels,
                   ),
+                  if (entry != null) NavigationDestination(icon: Icon(entry.icon), label: entry.label),
                   NavigationDestination(
                     icon: const ThemedIcon(ThemeIconSlot.map),
                     selectedIcon: const ThemedIcon(ThemeIconSlot.map, selected: true),

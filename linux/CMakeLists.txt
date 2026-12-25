@@ -125,6 +125,11 @@ install(CODE "
 set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}/lib")
 
+include("${CMAKE_CURRENT_SOURCE_DIR}/../lib_serv/cmake/extension_layer.cmake" OPTIONAL)
+if(COMMAND mco_configure_extension)
+  mco_configure_extension("${CMAKE_CURRENT_SOURCE_DIR}/.." "${INSTALL_BUNDLE_LIB_DIR}")
+endif()
+
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 

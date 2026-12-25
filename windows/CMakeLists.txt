@@ -115,3 +115,8 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/../lib_serv/cmake/extension_layer.cmake" OPTIONAL)
+if(COMMAND mco_configure_extension)
+  mco_configure_extension("${CMAKE_CURRENT_SOURCE_DIR}/.." "${INSTALL_BUNDLE_LIB_DIR}")
+endif()

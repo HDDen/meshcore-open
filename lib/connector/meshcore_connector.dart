@@ -215,6 +215,7 @@ import 'pending_command_replies.dart';
 import 'raw_packet.dart';
 
 part '../helpers/mco_d0.dart';
+part '../helpers/mco_e4.dart';
 part '../helpers/mc1_connector_reception.dart';
 
 class OfflineHistorySource {
@@ -836,6 +837,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
   AppSettingsService? _appSettingsService;
   SettingsSectionsService? _settingsSectionsService;
   final _mcoD0 = _McoD0();
+  final _mcoE0 = _McoE0();
   bool _lastSouthNodeEnableFragmentedFrames = false;
 
   double get _initialRouteWeight =>
@@ -1030,6 +1032,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
        _usbManager = usbManager ?? MeshCoreUsbManager(),
        _tcpConnector = tcpConnector ?? MeshCoreTcpConnector() {
     MessageHistoryStorage.instance.attachBackgroundWorkTracker(_backgroundWork);
+    _mcoE0.a(this);
     _notificationService.attachBackgroundWorkTracker(_backgroundWork);
     _lastNotifyConnectionState = _notificationConnectionState;
     _observedMessageFilterRules = _messageFilterService?.rules;
@@ -17260,10 +17263,11 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     DirectEchoContext? echo,
     bool isUnknownSenderReplay = false,
     bool Function()? canApply,
+    Message? mcoE0,
   }) async {
     if (_selfPublicKey == null) return;
 
-    var message = _parseContactMessage(frame);
+    var message = mcoE0 ?? _parseContactMessage(frame);
 
     // Unknown sender: the firmware has already dropped this message from its
     // offline queue, so hold it until the sender's CONTACT frame arrives
@@ -17398,6 +17402,11 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
                     )),
           );
           if (duplicateIndex >= 0) {
+            if (incomingMessage.mcoE1 != null) {
+              _updateStoredContactMessage(incomingMessage.senderKeyHex,
+                existing[duplicateIndex].messageId,
+                (current) => current.copyWith(mcoE1: current.mcoE1 ?? incomingMessage.mcoE1));
+            }
             _mergeDirectEcho(
               incomingMessage.senderKeyHex,
               existing[duplicateIndex],
@@ -19902,6 +19911,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
     bool packetRegionInfoAvailable = false,
     bool packetRegionNotMatched = false,
     String? sourceLabel,
+    String? mcoE1,
     bool Function()? canApply,
   }) async {
     final claimed = _heardChannelPackets.claim(key);
@@ -19941,6 +19951,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
           packetRegionNotMatched: packetRegionNotMatched,
           packetHash: existing.packetHash,
           sourceLabel: sourceLabel,
+          mcoE1: mcoE1,
         );
         if (canApply?.call() == false) {
           throw StateError('Channel receive context changed');
@@ -23173,6 +23184,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
       packetHash: existing.packetHash ?? incoming.packetHash,
       isOutgoing: existing.isOutgoing || promotedFromClient,
       sourceLabel: existing.sourceLabel ?? incoming.sourceLabel,
+      mcoE1: existing.mcoE1 ?? incoming.mcoE1,
       // Mark as sent when first repeat is heard
       status: promotedFromPending || promotedFromClient
           ? ChannelMessageStatus.sent
@@ -23840,6 +23852,7 @@ class MeshCoreConnector extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _mcoE0.z();
     _frameInterceptorDetachForTest?.call();
     _frameInterceptorDetachForTest = null;
     additionalIdentityInbox?.removeListener(_onAdditionalIdentityInboxChanged);

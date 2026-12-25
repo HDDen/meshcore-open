@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:mco_service/mco_service.dart' show McoE4;
 import 'package:flutter/foundation.dart' show ChangeNotifier, VoidCallback, setEquals;
 
 import '../connector/meshcore_protocol.dart';
@@ -15,6 +16,8 @@ import '../models/message.dart';
 import '../models/path_selection.dart';
 import '../storage/message_history_storage.dart';
 import 'additional_identity_vault.dart';
+
+part '../helpers/mco_e2.dart';
 
 typedef AdditionalIdentityReceipt = ({
   Contact contact,
@@ -82,6 +85,9 @@ class AdditionalIdentityInbox extends ChangeNotifier {
 
   bool get isUnlocked => _recipients.isNotEmpty;
   List<AdditionalIdentityEntry> get entries => _entries;
+
+  List<McoE4> mcoE0(int a, int b, Iterable<Contact> c, String d,
+      Uint8List? Function(Uint8List, Uint8List) e) => _McoE2.a(this, a, b, c, d, e);
 
   AdditionalIdentityEntry? entryFor(String key) => entries
       .where((entry) => entry.identity.publicKeyHex == key)

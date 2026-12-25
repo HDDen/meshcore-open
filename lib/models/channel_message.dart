@@ -145,6 +145,7 @@ class ChannelMessage {
   final Map<String, List<String?>> reactions;
   final String? sharedHistorySourceName;
   final String? sourceLabel;
+  final String? mcoE1;
 
   ChannelMessage({
     this.senderKey,
@@ -212,6 +213,7 @@ class ChannelMessage {
     Map<String, List<String?>>? reactions,
     this.sharedHistorySourceName,
     this.sourceLabel,
+    this.mcoE1,
   }) : receivedAt = receivedAt ?? DateTime.now(),
        messageId =
            messageId ??
@@ -301,6 +303,7 @@ class ChannelMessage {
     Uint8List? rawPayload,
     Object? sharedHistorySourceName = _unset,
     Object? sourceLabel = _unset,
+    Object? mcoE1 = _unset,
     DateTime? receivedAt,
     Object? sentByRadioAt = _unset,
     List<int>? sentByRadioWaitSeconds,
@@ -374,6 +377,7 @@ class ChannelMessage {
       sourceLabel: sourceLabel == _unset
           ? this.sourceLabel
           : sourceLabel as String?,
+      mcoE1: mcoE1 == _unset ? this.mcoE1 : mcoE1 as String?,
       timestamp: timestamp ?? this.timestamp,
       receivedAt: receivedAt ?? this.receivedAt,
       sentByRadioAt: sentByRadioAt == _unset

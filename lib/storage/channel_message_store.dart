@@ -559,6 +559,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
       'replyIsExact': msg.replyIsExact,
       'reactions': msg.reactions,
       'sourceLabel': msg.sourceLabel,
+      'mcoE1': ?msg.mcoE1,
     };
   }
 
@@ -729,6 +730,7 @@ class ChannelMessageStore with ChannelNameKeyedStore {
           ) ??
           {},
       sourceLabel: json['sourceLabel'] as String?,
+      mcoE1: json['mcoE1'] as String?,
     );
   }
 

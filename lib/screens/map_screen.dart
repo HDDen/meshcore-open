@@ -1320,6 +1320,7 @@ class _MapScreenState extends State<MapScreen>
                   ),
                 PopupMenuButton(
                   itemBuilder: (context) => <PopupMenuEntry<dynamic>>[
+                    ...QuickSwitchBar.mcoE2(this.context, (index) => _handleQuickSwitch(index, this.context)),
                     if (!connector.isOfflineMode &&
                         !_isBuildingPathTrace &&
                         selfDisplayPosition != null)
