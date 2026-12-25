@@ -2,16 +2,55 @@ part of '../connector/meshcore_connector.dart';
 
 class _McoE0 {
   void Function()? _a;
+  bool _g = false;
 
   void a(MeshCoreConnector p0) {
     _a = mcoE7(McoE3(
-      a: () => p0._disposed || p0.isReviewMode || p0._isOfflineSharedMode ||
+      a: () => _g || p0._disposed || p0.isReviewMode || p0._isOfflineSharedMode ||
+          (p0._selfPublicKey == null && !p0._hasLoadedCachedChannelStorage) ||
           p0.selfPublicKeyHex.isEmpty ? null : (p0.selfPublicKeyHex, p0._channelInboxRevision),
       b: (q0, q1, q2) => b(p0, q0, q1, q2),
+      c: () => p0._disposed || p0.isReviewMode || p0._state != MeshCoreConnectionState.disconnected
+        ? [] : f(p0),
+      d: (q0) => e(p0, q0),
     ));
   }
 
   void z() { _a?.call(); _a = null; }
+
+  List<(String, String)> f(MeshCoreConnector p0) {
+    final q0 = <String>{
+      for (final q1 in p0.offlineHistorySources) q1.scope,
+      ...MessageHistoryStorage.instance.mcoE2,
+      if (p0.lastRadio != null) SharedMessageHistoryHelper.scopeFor(p0.lastRadio!.publicKeyHex),
+    };
+    return [for (final q1 in q0.toList()..sort())
+      if (RegExp(r'^[0-9a-f]{10}$').hasMatch(q1))
+        (q1, (NodeIdentityStore()..setPublicKeyHex = q1).loadName() ?? q1.toUpperCase())];
+  }
+
+  Future<bool> e(MeshCoreConnector p0, String p1) async {
+    bool q0() => !p0._disposed && !p0.isReviewMode &&
+      p0._state == MeshCoreConnectionState.disconnected;
+    if (_g || !q0() || !f(p0).any((q1) => q1.$1 == p1)) { return false; }
+    _g = true;
+    try {
+      await p0._unreadStore.flush();
+      if (!q0()) { return false; }
+      if (p0.isLegacyOfflineSession) { await p0.exitOfflineHistory(); }
+      if (!q0()) { return false; }
+      p0._channelInboxRevision++;
+      p0._clearDirectEchoKey('E01');
+      p0._clearOfflineHistoryData();
+      final q1 = p1.padRight(pubKeySize * 2, '0');
+      p0._offlineScopeKeyHex = q1;
+      p0._selfPublicKey = null; p0._selfPublicKeyHex = '';
+      p0._selfName = (NodeIdentityStore()..setPublicKeyHex = p1).loadName();
+      p0._hasLoadedCachedChannelStorage = false;
+      await p0._loadOfflineState(q1);
+      return q0() && p0.selfPublicKeyHex == q1 && p0._hasLoadedCachedChannelStorage;
+    } finally { _g = false; }
+  }
 
   List<McoE4> b(MeshCoreConnector p0, int q0, int q1, int? q2) {
     if (p0._disposed) { return []; }

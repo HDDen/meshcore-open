@@ -1529,6 +1529,7 @@ class MessageHistoryStorage implements PendingChannelFrameRepository {
 
   /// The node's own name as last saved, from the cache read at startup.
   String? nodeName(String nodeKey) => _nodeNames[nodeKey.toLowerCase()];
+  List<String> get mcoE2 => List.unmodifiable(_nodeNames.keys);
 
   Future<void> saveNodeName(String nodeKey, String name) async {
     _requireInitialized();

@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
 class McoE3 {
-  const McoE3({required this.a, required this.b});
+  const McoE3({required this.a, required this.b, this.c, this.d});
   final Object? Function() a;
   final List<McoE4> Function(int, int, int?) b;
+  final List<(String, String)> Function()? c;
+  final Future<bool> Function(String)? d;
 }
 
 class McoE4 {
