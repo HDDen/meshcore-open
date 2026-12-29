@@ -4,6 +4,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mco_service/mco_service.dart' show mcoE10;
+import '../helpers/qr_picture_decoder.dart' show decodeQrPicture;
 import 'package:meshcore_open/storage/channel_message_store.dart';
 import 'package:meshcore_open/utils/keys.dart';
 import 'package:meshcore_open/utils/platform_info.dart';
@@ -567,6 +569,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                             ),
                           ),
                         ),
+                        ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture),
                       ],
                     );
                   }
@@ -1487,6 +1490,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
               ),
             ),
           ),
+          ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture),
         ],
       );
     }
@@ -1509,6 +1513,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
         minimumPosition: sortUnreadFirst ? entries.takeWhile(
           (entry) => _unreadCountForScreenEntry(connector, entry) > 0).length : 0);
       return ReorderableListView.builder(
+        footer: Column(children: mcoE10(context, viewState.channelsSearchText, decodeQrPicture)),
         padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 88),
         buildDefaultDragHandles: false,
         itemCount: cliLayout.entries.length,
@@ -1621,7 +1626,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
     }
     return ListView(
       padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 88),
-      children: children,
+      children: [...children, ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture)],
     );
   }
 
@@ -1679,6 +1684,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
               ),
             ),
           ),
+          ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture),
         ],
       );
     }
@@ -1791,6 +1797,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
               listIndex: i,
               margin: const EdgeInsets.symmetric(vertical: 4),
             ),
+          ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture),
         ],
       );
     }
@@ -1844,7 +1851,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
     }
     return ListView(
       padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 88),
-      children: children,
+      children: [...children, ...mcoE10(context, viewState.channelsSearchText, decodeQrPicture)],
     );
   }
 
