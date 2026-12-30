@@ -71,6 +71,15 @@ class _McoE0 {
         ? [] : f(p0),
       d: (q0) => e(p0, q0),
       e: () => g(p0),
+      f: () => p0._disposed ? [] : [for (final q0 in p0.contacts)
+        (a: List<int>.of(q0.publicKey), b: q0.name, c: q0.type)],
+      g: () => p0._disposed ? [] : [for (final q0 in p0.discoveredContacts) if (q0.publicKeyHex != p0.storageKeyHex)
+        (a: List<int>.of(q0.publicKey), b: q0.name, c: q0.type)],
+      h: (q0) {
+        if (p0._disposed) { return () {}; }
+        p0.addListener(q0);
+        return () => p0.removeListener(q0);
+      },
     ));
   }
 

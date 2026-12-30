@@ -20,4 +20,5 @@ abstract class McoF1 {
   DateTime get e;
   Widget f(DateTime a);
   List<(String, String)> g(BuildContext a);
+  double? get h => null;
 }

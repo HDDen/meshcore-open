@@ -1595,6 +1595,7 @@ class _MapScreenState extends State<MapScreen>
                         onTap: (repeater) =>
                             _showOnlineRepeater(context, connector, repeater),
                       ),
+                    if (_mcoF0 case final source?) mcoF4(source, _mcoF4),
                     CoincidentRepeaterMarkerLayer(
                       maxZoom: _mapMaxZoom,
                       repeaterKeys: {

@@ -6,6 +6,13 @@ import '../theme/mesh_theme.dart';
 import '../widgets/mesh_ui.dart';
 import '../widgets/node_info_sheet.dart';
 
+Widget mcoF4(McoF0 source, List<McoF1> items) => IgnorePointer(child: CircleLayer(circles: [
+  for (final item in items)
+    if (item.h case final radius? when radius.isFinite && radius > 0)
+      CircleMarker(point: LatLng(item.c, item.d), radius: radius, useRadiusInMeter: true,
+        color: source.f.withValues(alpha: 0.1), borderStrokeWidth: 0),
+]));
+
 List<Marker> mcoF1(BuildContext context, McoF0 source, List<McoF1> items, {
   required bool showLabels, required bool interactive,
   required Marker Function(Key, LatLng, String) buildLabel,
