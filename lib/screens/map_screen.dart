@@ -61,6 +61,7 @@ import '../helpers/mcmp_app_codec.dart';
 import '../helpers/map_location_helper.dart';
 import '../helpers/map_session_zoom.dart';
 import '../helpers/network_map_filters.dart';
+import '../helpers/mco_f1.dart';
 import '../helpers/last_value_memo.dart';
 import '../helpers/neighbor_map_focus.dart';
 import '../helpers/wardrive_coverage_helper.dart';
@@ -226,6 +227,10 @@ class _MapScreenState extends State<MapScreen>
   final FocusNode _pathEditFocus = FocusNode();
   bool _mapControlsCollapsed = true;
   bool _statsExpanded = false;
+  McoF0? _mcoF0;
+  List<McoF1> _mcoF4 = const [];
+  bool _mcoF6 = false;
+  void _mcoF5() { if (mounted) { setState(() {}); } }
   bool _showNodeLabels = true;
   double _zoom = 10.0;
   String? _selectedKey;
@@ -349,6 +354,9 @@ class _MapScreenState extends State<MapScreen>
   void initState() {
     super.initState();
     _regionRequestTarget = widget.regionRequestTarget;
+    _mcoF0 = mcoF0();
+    _mcoF0?.addListener(_mcoF5);
+    unawaited(_mcoF0?.a());
     _nodeFiltersExpanded =
         PrefsManager.instance.getBool(_nodeFiltersExpandedKey) ?? true;
     _loadRemovedMarkers();
@@ -434,6 +442,8 @@ class _MapScreenState extends State<MapScreen>
   @override
   void dispose() {
     _locationRequest?.cancel();
+    _mcoF0?.removeListener(_mcoF5);
+    _mcoF0?.dispose();
     appRouteObserver.unsubscribe(this);
     _removeMapSnackBarOverlay();
     _searchDebounce?.cancel();
@@ -812,6 +822,7 @@ class _MapScreenState extends State<MapScreen>
 
         // Filter by time
         final now = DateTime.now();
+        _mcoF4 = showLocal ? _mcoF0?.b('', settings.mapTimeFilterHours, _freshness.index, now) ?? const [] : const [];
         final filteredByTime = settings.mapTimeFilterHours == 0
             ? contacts
             : contacts.where((c) {
@@ -1079,6 +1090,7 @@ class _MapScreenState extends State<MapScreen>
               )
             : const <LatLng>[];
         final hasMapContent =
+            _mcoF4.isNotEmpty ||
             contactsWithLocation.isNotEmpty ||
             sharedMarkers.isNotEmpty ||
             locatedRepeaterGuesses.isNotEmpty ||
@@ -1087,11 +1099,12 @@ class _MapScreenState extends State<MapScreen>
             _points.isNotEmpty ||
             _isSelectingPoi ||
             highlightPosition != null;
-        if (contactsWithLocation.isNotEmpty ||
+        if (_mcoF4.isNotEmpty || contactsWithLocation.isNotEmpty ||
             sharedMarkers.isNotEmpty ||
             wardriveSamplePoints.isNotEmpty ||
             selfDisplayPosition != null) {
           final allPoints = <LatLng>[
+            for (final item in _mcoF4) LatLng(item.c, item.d),
             ...contactsWithLocation.map(
               (c) => LatLng(c.latitude!, c.longitude!),
             ),
@@ -1215,13 +1228,14 @@ class _MapScreenState extends State<MapScreen>
         // Re center map after removed markers have loaded
         if (!_hasInitializedMap &&
             _removedMarkersLoaded &&
-            _mapLocationResolutionReady) {
+            _mapLocationResolutionReady &&
+            (hasMapContent || !showLocal || _mcoF0?.i != true || _mcoF6)) {
           _hasInitializedMap = true;
           _showNodeLabels = initialZoom >= _labelZoomThreshold;
           _zoom = initialZoom;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
-              if (hasMapContent) {
+              if (hasMapContent && !_mcoF6) {
                 _mapController.move(center, initialZoom);
               }
               _fitInitialTraceViewport();
@@ -1251,7 +1265,7 @@ class _MapScreenState extends State<MapScreen>
           }
         }
         final locatedTotal = allContacts.where((c) => c.hasLocation).length;
-        final hiddenCount = max(0, locatedTotal - visibleContacts.length);
+        final hiddenCount = max<int>(0, locatedTotal - visibleContacts.length) + max<int>(0, (_mcoF0?.h ?? 0) - _mcoF4.length);
         final onlineCount = visibleContacts
             .where((c) => _ageOf(c) == _NodeAge.online)
             .length;
@@ -1513,6 +1527,7 @@ class _MapScreenState extends State<MapScreen>
                       }
                     },
                     onPositionChanged: (camera, hasGesture) {
+                      if (hasGesture) { _mcoF6 = true; }
                       MapSessionZoom.remember(camera.zoom);
                       if (_usesMainMapCenterMemory) {
                         _sessionCenter = camera.center;
@@ -1583,12 +1598,17 @@ class _MapScreenState extends State<MapScreen>
                     CoincidentRepeaterMarkerLayer(
                       maxZoom: _mapMaxZoom,
                       repeaterKeys: {
+                        for (final item in _mcoF4) item.a,
                         if (showLocal)
                           for (final contact in visibleContacts)
                             if (contact.type == advTypeRepeater)
                               contact.publicKeyHex,
                       },
                       markers: [
+                        if (_mcoF0 case final source?) ...mcoF1(context, source, _mcoF4,
+                          showLabels: _showNodeLabels,
+                          interactive: !_isBuildingPathTrace && !widget.routePickerMode && !widget.locationPickerMode,
+                          buildLabel: (key, point, label) => _buildNodeLabelMarker(key: key, point: point, label: label)),
                         if (highlightPosition != null &&
                             widget.showHighlightPin)
                           Marker(
@@ -1721,12 +1741,12 @@ class _MapScreenState extends State<MapScreen>
                     allContacts: allContacts,
                     guessedLocations: allGuessedLocations,
                     visibleCount:
-                        visibleContacts.length +
+                        _mcoF4.length + visibleContacts.length +
                         ((settings.mapShowGuessedLocations ||
                                 locatedRepeaterGuesses.isNotEmpty)
                             ? allGuessedLocations.length
                             : 0),
-                    onlineCount: onlineCount,
+                    onlineCount: onlineCount + _mcoF4.where((item) => now.difference(item.e).inMinutes <= 60).length,
                     repeaterCount: repeaterCount,
                     hiddenCount: hiddenCount,
                     pinCount: sharedMarkers.length,
@@ -1848,6 +1868,7 @@ class _MapScreenState extends State<MapScreen>
           const SizedBox(height: 12),
         ],
         FloatingActionButton(
+          heroTag: null,
           onPressed: () => _showFilterDialog(context, settingsService),
           tooltip: context.l10n.map_filterNodes,
           child: showFilterCountBadge
@@ -4702,13 +4723,13 @@ class _MapScreenState extends State<MapScreen>
     }
   }
 
-  Widget _buildLegendItem(IconData icon, String label, Color color) {
+  Widget _buildLegendItem(IconData? icon, String label, Color color, {Widget? image}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: color),
+          image ?? Icon(icon, size: 15, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -4771,6 +4792,8 @@ class _MapScreenState extends State<MapScreen>
   }) {
     final settings = settingsService.settings;
     final hasQuery = _searchQuery.trim().isNotEmpty;
+    final mcoF7 = mapSource == MapSourceOption.online ? const <McoF1>[] :
+      _mcoF0?.b(_searchQuery, settings.mapTimeFilterHours, _freshness.index, DateTime.now()) ?? const <McoF1>[];
     final brightness = Theme.of(context).brightness;
     final panelColor = MapPalette.panelOn(brightness);
     final panelBorder = MapPalette.borderOn(brightness);
@@ -4955,6 +4978,8 @@ class _MapScreenState extends State<MapScreen>
                       !settings.mapClusterNodes,
                     ),
                   ),
+                  if (_mcoF0 case final source?) _mapChip(label: source.e, selected: source.c,
+                    color: source.f, onTap: () => source.d(!source.c)),
                 ],
               ];
 
@@ -4969,7 +4994,15 @@ class _MapScreenState extends State<MapScreen>
             },
           ),
           if (hasQuery)
-            _buildSearchResults(context, allContacts, guessedLocations)
+            Column(children: [
+              _buildSearchResults(context, allContacts, guessedLocations, allowEmpty: mcoF7.isEmpty),
+              if (_mcoF0 case final source? when mcoF7.isNotEmpty)
+                mcoF3(context, source, mcoF7, (item) {
+                  _searchFocus.unfocus();
+                  _mapController.move(LatLng(item.c, item.d), max(_zoom, 14));
+                  mcoF2(context, source, item);
+                }),
+            ])
           else if (_statsExpanded)
             Align(
               alignment: Alignment.centerRight,
@@ -5139,7 +5172,7 @@ class _MapScreenState extends State<MapScreen>
   Widget _buildSearchResults(
     BuildContext context,
     List<Contact> allContacts,
-    List<_GuessedLocation> guessedLocations,
+    List<_GuessedLocation> guessedLocations, {bool allowEmpty = true}
   ) {
     final query = _searchQuery.trim().toLowerCase();
     final matches =
@@ -5151,6 +5184,7 @@ class _MapScreenState extends State<MapScreen>
             return b.lastHeard.compareTo(a.lastHeard);
           });
     final results = matches.take(8).toList();
+    if (results.isEmpty && !allowEmpty) { return const SizedBox.shrink(); }
     final brightness = Theme.of(context).brightness;
     final panelColor = MapPalette.panelOn(brightness);
     final panelBorder = MapPalette.borderOn(brightness);
@@ -5319,6 +5353,7 @@ class _MapScreenState extends State<MapScreen>
           ),
           _statRow(context.l10n.map_hidden, hiddenCount, MapPalette.offline),
           _statRow(context.l10n.map_markers, pinCount, MapPalette.shared),
+          if (_mcoF0 case final source?) _statRow(source.e, _mcoF4.length, source.f),
           Divider(height: 16, color: MapPalette.borderOn(brightness)),
           _buildLegendItem(
             Icons.person,
@@ -5351,6 +5386,7 @@ class _MapScreenState extends State<MapScreen>
               context.l10n.map_guessedLocation,
               MapPalette.textMuted,
             ),
+          if (_mcoF0 case final source?) _buildLegendItem(null, source.e, source.f, image: source.g(15)),
         ],
       ),
     );
@@ -7498,6 +7534,9 @@ class _MapScreenState extends State<MapScreen>
                           onChanged: (value) =>
                               service.setMapShowOtherNodes(value),
                         ),
+                        if (_mcoF0 case final source?) ListenableBuilder(listenable: source,
+                          builder: (context, _) => SwitchListTile(title: Text(source.e), value: source.c,
+                            dense: true, onChanged: source.d)),
                         if (showOnlineFilters)
                           SwitchListTile(
                             title: Text(sheetContext.l10n.map_showOnlineLinks),

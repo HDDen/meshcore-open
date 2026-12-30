@@ -6,6 +6,7 @@ export 'contact_action_contract.dart';
 export 'mco_t0.dart';
 export 'mco_e0.dart';
 export 'mco_e3.dart';
+export 'mco_f0.dart';
 
 import 'contact_action_contract.dart';
 

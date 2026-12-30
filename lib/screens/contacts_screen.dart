@@ -869,6 +869,7 @@ class _ContactsScreenState extends State<ContactsScreen>
             widget.batchOperationsMode || connector.isOfflineMode
             ? null
             : FloatingActionButton(
+                heroTag: null,
                 onPressed: connector.isLoadingContacts
                     ? null
                     : () => _showAddContactSheet(context),

@@ -398,6 +398,28 @@ void main() {
     }
   });
 
+  testWidgets('map actions coexist with a host FAB when another route opens', (tester) async {
+    try {
+      await _Harness.pump(tester, nodes: [], zoom: 15,
+        screenOverride: Scaffold(
+          body: const MapScreen(),
+          floatingActionButton: FloatingActionButton(onPressed: () {}, child: const Icon(Icons.add)),
+        ));
+      final context = tester.element(find.byType(MapScreen));
+      final route = MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Next page')));
+      unawaited(Navigator.of(context).push(route));
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Next page'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Next page'))).pop();
+      await _pumpFrames(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip(AppLocalizations.of(tester.element(find.byType(MapScreen))).map_filterNodes), findsOneWidget);
+    } finally {
+      await _Harness.unmount(tester);
+    }
+  });
+
   testWidgets('unread counts update without replacing map layers', (tester) async {
     try {
       final harness = await _Harness.pump(

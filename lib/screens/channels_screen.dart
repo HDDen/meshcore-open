@@ -662,6 +662,7 @@ class _ChannelsScreenState extends State<ChannelsScreen>
         floatingActionButton: connector.isOfflineMode
             ? null
             : FloatingActionButton(
+                heroTag: null,
                 onPressed: () => _showAddChannelDialog(context),
                 tooltip: context.l10n.channels_addChannel,
                 child: const Icon(Icons.add),
