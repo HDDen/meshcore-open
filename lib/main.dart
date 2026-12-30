@@ -251,6 +251,7 @@ Future<void> _startApplication() async {
   final translationService = TranslationService(appSettingsService);
   final uiViewStateService = UiViewStateService();
   final settingsSectionsService = SettingsSectionsService();
+  settingsSectionsService.mcoY9(DataRoot.path);
   settingsSectionsService.mcoY7((language) =>
     lookupAppLocalizations(Locale(language)).quickActions_extraHops);
   final timeoutPredictionService = TimeoutPredictionService(storage);

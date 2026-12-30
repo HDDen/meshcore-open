@@ -26,6 +26,8 @@ class McoBatteryChemistryProfile {
 }
 
 class SettingsSectionsService extends ChangeNotifier {
+  void mcoY9(String? a) {}
+
   Future<void> initialize() async {}
 
   Map<String, Object?> mcoB0() => const {};
