@@ -35,6 +35,7 @@ class McoG3 extends McoG0 {
     final metadata = [value.detail, if (settings.showLastHopSignal) value.signal, if (settings.showHops) value.route]
       .where((part) => part.isNotEmpty).join(' · ');
     return GestureDetector(onLongPress: value.onLongPress, onTap: value.onTap,
+      onSecondaryTapUp: value.onSecondaryTap == null ? null : (_) => value.onSecondaryTap!(),
       child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: LayoutBuilder(builder: (context, bounds) =>
       Row(mainAxisAlignment: outgoing ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -63,7 +64,7 @@ class McoG3 extends McoG0 {
                 fontSize: 11 * settings.senderNameScale)),
               SizedBox(height: 4 * settings.senderNameGapScale),
             ],
-            if (value.onLongPress == null) SelectableText(value.text, style: TextStyle(color: ink, fontSize: 14))
+            if (value.onLongPress == null && value.onSecondaryTap == null) SelectableText(value.text, style: TextStyle(color: ink, fontSize: 14))
             else Text(value.text, style: TextStyle(color: ink, fontSize: 14)),
             McoaMessageMetadataSpacing(height: outgoing ? 0 : style.incomingMetadataSpacing.toDouble(),
               messageBottomPadding: style.separateMetadataFor(outgoing) ? 8 : 0,

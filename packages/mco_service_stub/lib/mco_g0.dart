@@ -10,8 +10,8 @@ abstract class McoG0 {
 
 class McoG1 {
   const McoG1({required this.title, required this.text, required this.time, this.detail = '', this.signal = '', this.route = '', this.outgoing = false,
-    this.onLongPress, this.onTap});
-  final VoidCallback? onLongPress, onTap;
+    this.onLongPress, this.onTap, this.onSecondaryTap});
+  final VoidCallback? onLongPress, onTap, onSecondaryTap;
   final bool outgoing;
   final String title, text, detail, signal, route;
   final DateTime time;
